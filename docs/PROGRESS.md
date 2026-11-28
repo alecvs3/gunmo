@@ -1531,3 +1531,22 @@ hurts a little, like other melee enemies, except while it dashes, is stunned or 
 | Touch hit on the players it touches every `touch_interval` (Charger: 8 damage every 1 s, push 300), with the same fair-contact check as melee | Done, tested | `enemies/behaviours/charge_attack.gd` (`touch`), `enemies/chaser.gd` (`_touch`), `enemies/data/charger.tres` |
 | Never during a dash, its stun or recovery, so punishing it after a dash stays free | Done, tested | `enemies/chaser.gd` |
 | Counted in its melee danger for the wave difficulty (only the share of a cycle it's free) | Done, tested | `enemies/behaviours/charge_attack.gd` (`add_stats`) |
+
+## Early waves superbuffed ⚠️ (#212; played solo, more playtests to do)
+
+Waves 1–9 were a warm-up: waves 1–2 were 3 grunts (180 health for two players), and only grunts
+came until wave 3. Now the curve starts about twice as high and new enemy types arrive sooner.
+Wave 15 onwards is unchanged.
+
+| What | Status | Where |
+|---|---|---|
+| Curve starts at 2.0 instead of 0.91; `power` 1.85 → 2.21 so waves 15–25 stay where they were (waves 10–14 are about +0.3) | Done | `modes/waves/data/default_waves.tres` |
+| Enemies arrive earlier: Runner wave 3 → 2, Charger 4 → 3, Shooter 6 → 4 | Done | `enemies/data/runner.tres`, `charger.tres`, `shooter.tres` |
+| Waves 1–9 have 8–11 enemies (was 3–7); 2-player difficulty 2.0–3.0 (was 1.0–2.5) | Done | `.\tools\wave_report.ps1` |
+| Early strain target -30 → -18 (the team is still ahead early, but by less) | Done | `modes/waves/data/progression/progression_model.tres` |
+
+### Known limitations
+- **Not played yet**, only measured. If it's still too easy, raise `first` in `default_waves.tres`
+  (and lower `power` a little to keep late waves the same).
+- Early waves pay more bounty (wave 1: 24 → 64), so a team buys upgrades a little sooner. Credits
+  by wave 22 still pass the balance-pass test.
