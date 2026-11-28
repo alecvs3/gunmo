@@ -1520,3 +1520,14 @@ aside. The enemy moves, never the player, so a player's own prediction stays exa
   (like any enemy movement).
 - A first try pushed the player instead: smoke H and I failed (a lagging player's own position was
   wrong whenever an enemy touched them), so it was turned around.
+
+## Charger: light touch damage outside its dash ✅ (#209)
+
+The Charger only hurt with its dash, so walking straight through it was free. Now touching it
+hurts a little, like other melee enemies, except while it dashes, is stunned or recovers.
+
+| What | Status | Where |
+|---|---|---|
+| Touch hit on the players it touches every `touch_interval` (Charger: 8 damage every 1 s, push 300), with the same fair-contact check as melee | Done, tested | `enemies/behaviours/charge_attack.gd` (`touch`), `enemies/chaser.gd` (`_touch`), `enemies/data/charger.tres` |
+| Never during a dash, its stun or recovery, so punishing it after a dash stays free | Done, tested | `enemies/chaser.gd` |
+| Counted in its melee danger for the wave difficulty (only the share of a cycle it's free) | Done, tested | `enemies/behaviours/charge_attack.gd` (`add_stats`) |
