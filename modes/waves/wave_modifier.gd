@@ -18,7 +18,7 @@ extends Resource
 ## Share of max health healed per second (0.05 = 5%), times each enemy's heal_received.
 @export_range(0.0, 1.0) var regen_per_second: float = 0.0
 ## display_names of modifiers that never share a wave with this one (either side may list it).
-@export var conflicts_with: PackedStringArray = []
+@export var conflicts_with: PackedStringArray = PackedStringArray()
 
 
 func conflicts(other: WaveModifier) -> bool:

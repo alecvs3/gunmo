@@ -1586,3 +1586,22 @@ Tailscale.
   `Handshake.PROTOCOL` wasn't bumped. Send a new .exe after pulling.
 - In one local test both copies closed after ~10 s for an unknown reason; a second test stayed
   connected. The joiner also logged one Godot `on_despawn_receive … ERR_UNAUTHORIZED` error.
+
+## Exported builds keep their list settings: bosses are back (#217)
+
+The exported .exe had no bosses. Exporting converts every `.tres` to a binary file, and that
+dropped the value of every `@export` packed array declared with a plain `= []` starting value,
+so the exported `default_waves` had no boss waves. The editor reads the `.tres` itself, so only
+exported builds were wrong.
+
+| What | Status | Where |
+|---|---|---|
+| The 7 packed-array settings start as their typed empty array (`= PackedInt32Array()` …) and survive the export: boss waves, role shares, after-boss dips, overrides, team-size scale, modifier conflicts | Done, checked in a fresh export | `modes/waves/wave_schedule.gd`, `modes/waves/difficulty/difficulty_curve.gd`, `modes/waves/wave_modifier.gd` |
+| A test fails on any `@export` packed array declared `= []` | Done, tested | `tests/test_project_consistency.gd` |
+| Export steps say to delete `.godot/exported` first: Godot reuses a converted file until its `.tres` changes, so without that this script-only fix doesn't reach the .exe | Done, checked | `README.md` |
+
+### Known limitations
+- Why Godot's export drops these values is not known; the test only catches this one pattern.
+  Nothing checks an actual export automatically.
+- Copies of the .exe exported before this fix still have no bosses: export again (cache folder
+  deleted first) and send it on.

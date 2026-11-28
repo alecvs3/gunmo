@@ -9,14 +9,14 @@ extends Resource
 ## Every enemy type the waves may use.
 @export var enemy_types: Array[EnemyData] = []
 ## Boss waves: bosses[i] comes first in wave boss_waves[i] and counts toward its difficulty.
-@export var boss_waves: PackedInt32Array = []
+@export var boss_waves: PackedInt32Array = PackedInt32Array()
 @export var bosses: Array[EnemyData] = []
 ## Share of the wave (by each enemy's own difficulty, DifficultyModel.solo) the composer pulls
 ## each EnemyData.Role (frontline, ranged, swarm, support) toward, in wave 1 and in the last
 ## wave, blended in between. A role with no type available yet passes its share on to the
 ## others. Empty = everything frontline.
-@export var shares_first: PackedFloat32Array = []
-@export var shares_last: PackedFloat32Array = []
+@export var shares_first: PackedFloat32Array = PackedFloat32Array()
+@export var shares_last: PackedFloat32Array = PackedFloat32Array()
 ## Seconds between spawns in wave 1, and in the last wave (blended in between).
 @export_range(0.05, 10.0) var first_spawn_interval: float = 1.0
 @export_range(0.05, 10.0) var last_spawn_interval: float = 1.0
