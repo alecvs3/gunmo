@@ -53,6 +53,8 @@ var _locked_shots: Array[Shot] = []
 var _locked_fire_tick: int = 0
 ## Host: a Charger's dash (ChargeAttack); idle for every other enemy.
 var _dash := EnemyDash.new()
+## Host: seconds until a Charger's next touch hit may land.
+var _touch_left: float = 0.0
 ## Host: a Bomber already exploded (so its death doesn't pop a second blast).
 var _detonated: bool = false
 ## Every peer: draws its type's look (null = it has none).
@@ -127,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	var target: Node2D = _find_nearest_target()
 	_move(target, delta)
 	_attack(target, delta)
+	_touch(delta)
 
 
 ## Every peer turns the sprite smoothly towards the facing (where it walks, plus flinches).
@@ -312,6 +315,17 @@ func _wind_up(attack: EnemyAttack, target: Node2D, delta: float) -> void:
 		EnemyNetState.to_telegraph(_windup_left, _windup_total)
 		/ float(EnemyNetState.TELEGRAPH_STEPS)
 	)
+
+
+## Host: a Charger's touch hit (ChargeAttack.touch) every touch_interval while it touches a
+## player. Never during a dash, its stun or recovery: _physics_process skips it then.
+func _touch(delta: float) -> void:
+	var charge := enemy_data.attack_in(_phase) as ChargeAttack
+	if charge == null or charge.touch_damage <= 0:
+		return
+	_touch_left = maxf(_touch_left - delta, 0.0)
+	if _touch_left <= 0.0 and charge.touch(self, _touching_hitboxes()):
+		_touch_left = charge.touch_interval
 
 
 ## Host: build the volley now and tell every peer, so its bullets reach them before they leave.

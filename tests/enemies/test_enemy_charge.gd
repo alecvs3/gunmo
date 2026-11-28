@@ -83,3 +83,70 @@ func test_idle_dash_changes_nothing() -> void:
 	dash.hit_player()
 	dash.step(1.0)
 	assert_false(dash.is_busy())
+
+
+func test_touch_hits_count_only_outside_the_dash() -> void:
+	var charge: ChargeAttack = _charge()
+	charge.touch_damage = 8
+	charge.touch_interval = 1.0
+	var stats := EnemyStats.new()
+	charge.add_stats(stats, 1.0)
+	# free for 1.0 cooldown + 0.8 windup of the 2.7 s cycle
+	var touch: float = 8.0 * 1.8 / 2.7
+	assert_almost_eq(stats.value(EnemyStats.MELEE_DPS), 25.0 / 2.7 + touch, 0.001)
+
+
+## A real Charger (its own dash hit does nothing) touching a player-like hitbox.
+func _charger_touching() -> Dictionary:
+	var enemy: ChaserEnemy = (load("res://enemies/chaser.tscn") as PackedScene).instantiate()
+	var data: EnemyData = (load("res://enemies/data/charger.tres") as EnemyData).duplicate()
+	var charge := (data.attack as ChargeAttack).duplicate() as ChargeAttack
+	charge.damage = 0
+	charge.knockback = 0.0
+	charge.touch_knockback = 0.0
+	data.attack = charge
+	data.move_speed = 0.0
+	enemy.enemy_data = data
+	enemy.position = Vector2(200, 200)
+	add_child_autofree(enemy)
+	var health := HealthComponent.new()
+	health.max_health = 100
+	var hitbox := HitboxComponent.new()
+	hitbox.health = health
+	hitbox.team = &"players"
+	hitbox.collision_layer = 8
+	hitbox.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	shape.shape = CircleShape2D.new()
+	(shape.shape as CircleShape2D).radius = 12.0
+	hitbox.add_child(shape)
+	hitbox.position = Vector2(225, 200)
+	add_child_autofree(health)
+	add_child_autofree(hitbox)
+	health.reset()
+	return {"enemy": enemy, "health": health, "charge": charge}
+
+
+func test_touching_a_charger_hurts_on_its_interval() -> void:
+	var setup: Dictionary = _charger_touching()
+	var health: HealthComponent = setup["health"]
+	await wait_physics_frames(3)
+	assert_eq(health.current_health, 92, "one touch hit")
+	await wait_physics_frames(30)
+	assert_eq(health.current_health, 92, "not again within a second")
+	await wait_physics_frames(35)
+	assert_eq(health.current_health, 84, "again after touch_interval")
+
+
+func test_no_touch_hits_during_a_dash_or_its_recovery() -> void:
+	var setup: Dictionary = _charger_touching()
+	var enemy: ChaserEnemy = setup["enemy"]
+	var health: HealthComponent = setup["health"]
+	var charge: ChargeAttack = setup["charge"]
+	charge.dash_distance = 0.0
+	charge.recover_seconds = 0.5
+	enemy.start_dash(charge)
+	await wait_physics_frames(20)
+	assert_eq(health.current_health, 100, "busy with its dash: touching it is free")
+	await wait_physics_frames(20)
+	assert_eq(health.current_health, 92, "free again: the touch hit lands")
