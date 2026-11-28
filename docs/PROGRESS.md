@@ -1551,6 +1551,23 @@ Wave 15 onwards is unchanged.
 - Early waves pay more bounty (wave 1: 24 → 64), so a team buys upgrades a little sooner. Credits
   by wave 22 still pass the balance-pass test.
 
+## Big enemies path round corners ✅ (#211)
+
+Bosses got stuck on crate and wall corners, so a player could stand behind a crate and shoot
+them for free. The walking map (navigation mesh) keeps 20 px from walls, which fits a normal
+enemy's body, but a boss's body reaches 40 to 50 px, so its path cut corners it couldn't get round.
+
+| What | Status | Where |
+|---|---|---|
+| The host bakes a second walking map with `large_body_clearance` (50 px) from the same obstacles, on its own navigation map so its edges never mix with the normal one | Done, tested | `levels/level.gd` (`_add_large_body_region`) |
+| Enemies with `body_scale` above 1 (the bosses) path on it; `Level.add_enemy` hands them that map | Done, tested | `levels/level.gd` (`add_enemy`), `enemies/chaser.gd` (`needs_large_navigation`, `navigation_map`) |
+| Every map leaves room for every enemy's body (`body_reach`) on the map it paths on | Done, tested | `tests/levels/test_map_check.gd` |
+
+### Known limitations
+- A gap narrower than a boss has no path for it: the boss walks round the long way, or (with no
+  way round at all) straight at its target.
+- Host only, like all enemy AI; nothing new goes over the network.
+
 ## Windows export (#215)
 
 A friend who isn't in the repo can now play: export a single `.exe`, send it, and they join over

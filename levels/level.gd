@@ -21,12 +21,49 @@ const BOT_CONTROLLER: Script = preload("res://bots/bot_controller.gd")
 ## Where enemies can walk. Baked on the host when the level starts, from the static colliders
 ## in the "navigation_obstacles" group (walls, pillars); clients don't need it.
 @export var navigation_region: NavigationRegion2D
+## How far the big-body walking map keeps from walls (px). It must be at least the farthest any
+## enemy's body reaches (ChaserEnemy.body_reach), or that enemy's path cuts corners its body
+## can't get around and it gets stuck on them (#211).
+@export var large_body_clearance: float = 50.0
+
+## Host only: the walking map for big bodies (bosses), a copy of navigation_region baked with
+## large_body_clearance. It sits on its own navigation map, so its edges never mix with the
+## normal map's. Null on clients and before the level is ready.
+var large_body_region: NavigationRegion2D
+
+var _large_body_map: RID
 
 
 func _ready() -> void:
 	add_child(PetEffects.new())
 	if multiplayer.is_server() and navigation_region != null:
+		_add_large_body_region()
 		navigation_region.bake_navigation_polygon(false)
+		large_body_region.bake_navigation_polygon(false)
+
+
+func _exit_tree() -> void:
+	if _large_body_map.is_valid():
+		NavigationServer2D.free_rid(_large_body_map)
+		_large_body_map = RID()
+
+
+## Same outline and obstacles as the normal map, baked with large_body_clearance instead.
+func _add_large_body_region() -> void:
+	var normal_map: RID = navigation_region.get_navigation_map()
+	_large_body_map = NavigationServer2D.map_create()
+	NavigationServer2D.map_set_cell_size(
+		_large_body_map, NavigationServer2D.map_get_cell_size(normal_map)
+	)
+	NavigationServer2D.map_set_active(_large_body_map, true)
+	var polygon := navigation_region.navigation_polygon.duplicate() as NavigationPolygon
+	polygon.agent_radius = large_body_clearance
+	large_body_region = NavigationRegion2D.new()
+	large_body_region.name = "LargeBodyNavigation"
+	large_body_region.navigation_polygon = polygon
+	large_body_region.transform = navigation_region.transform
+	large_body_region.set_navigation_map(_large_body_map)
+	navigation_region.add_sibling(large_body_region)
 
 
 ## `display_name` reaches every client with the spawn.
@@ -138,7 +175,15 @@ func enemy_spawn_positions() -> Array[Vector2]:
 	return positions
 
 
+## Big bodies (bosses) path on the big-body walking map (#211).
 func add_enemy(enemy: Node2D) -> void:
+	var chaser := enemy as ChaserEnemy
+	if (
+		chaser != null
+		and _large_body_map.is_valid()
+		and ChaserEnemy.needs_large_navigation(chaser.enemy_data)
+	):
+		chaser.navigation_map = _large_body_map
 	enemies_root.add_child(enemy, true)
 
 
