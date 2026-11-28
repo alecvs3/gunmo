@@ -1550,3 +1550,22 @@ Wave 15 onwards is unchanged.
   (and lower `power` a little to keep late waves the same).
 - Early waves pay more bounty (wave 1: 24 → 64), so a team buys upgrades a little sooner. Credits
   by wave 22 still pass the balance-pass test.
+
+## Windows export (#215)
+
+A friend who isn't in the repo can now play: export a single `.exe`, send it, and they join over
+Tailscale.
+
+| What | Status | Where |
+|---|---|---|
+| "Windows Desktop" export preset: 64-bit, game data packed into the .exe, leaves out `tests/`, `tools/`, `docs/` and GUT | Done, exported and joined locally (2 copies of the .exe) | `export_presets.cfg` |
+| How to export and share it | Done | `README.md` ("Playing with someone who isn't in the repo") |
+| The folder check skips the `export/` output folder | Done, tested | `tests/tools/test_check_scope.gd` |
+
+### Known limitations
+- **Not played over Tailscale with a second PC yet.**
+- Exports are made by hand, and each Godot version needs its export templates installed once.
+- An exported build skips the build id check, so an old .exe can join a newer host if
+  `Handshake.PROTOCOL` wasn't bumped. Send a new .exe after pulling.
+- In one local test both copies closed after ~10 s for an unknown reason; a second test stayed
+  connected. The joiner also logged one Godot `on_despawn_receive … ERR_UNAUTHORIZED` error.

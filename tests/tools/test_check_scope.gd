@@ -2,7 +2,7 @@ extends GutTest
 ## The rules that pick a change's smoke scenarios (tools/check_scope.json) and how they decide.
 
 const SMOKE_RUNNER: String = "res://tests/net/run_smoke.ps1"
-const SKIP_FOLDERS: Array[String] = [".godot", ".git"]
+const SKIP_FOLDERS: Array[String] = [".godot", ".git", "export"]
 
 var rules: Dictionary
 
