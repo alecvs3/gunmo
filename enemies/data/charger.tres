@@ -35,6 +35,7 @@ attack = SubResource("Resource_charge")
 knockback_friction = 1800.0
 knockback_bounce = 0.3
 knockback_taken = 0.4
+body_push = 40.0
 first_wave = 4
 spawn_weight = 0.8
 bounty = 25

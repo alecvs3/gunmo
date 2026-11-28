@@ -121,6 +121,7 @@ func _physics_process(delta: float) -> void:
 	)
 	_show_status(_status_flags_now(now))
 	_phase = phase_index()
+	_get_pushed_by_players()
 	if _dash.is_busy():
 		_dash_step(delta)
 		return
@@ -451,6 +452,27 @@ func _add_look() -> void:
 ## (not judged on their view: the host's own player, a bot, or fair contact off).
 func judged_tick(hitbox: HitboxComponent) -> int:
 	return _judged_ticks.get(hitbox, -1)
+
+
+## Host: a player whose body overlaps its body shoves it aside, straight away from the player
+## (body_push), so walking into an enemy doesn't feel like walking through air. Only its body,
+## not its larger touch area, so a melee enemy still reaches the player it was pushed off. The
+## enemy moves, never the player, so the players' own prediction is untouched.
+func _get_pushed_by_players() -> void:
+	if enemy_data.body_push <= 0.0:
+		return
+	var half: Vector2 = Vector2.ONE * BODY_HALF_SIZE * enemy_data.body_scale
+	for area in _contact_area.get_overlapping_areas():
+		var hitbox := area as HitboxComponent
+		if hitbox == null:
+			continue
+		var player: Vector2 = hitbox.center()
+		if not ContactJudge.touches(global_position, half, player, hitbox.circle_radius()):
+			continue
+		var away: Vector2 = player.direction_to(global_position)
+		if away == Vector2.ZERO:
+			away = -Vector2.from_angle(_facing_target)
+		_knockback.push_at_least(away, enemy_data.body_push)
 
 
 ## The player hitboxes it touches. With the mode's LatencyPolicy.fair_contact on, a remote human

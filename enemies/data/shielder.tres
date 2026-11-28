@@ -36,6 +36,7 @@ shield = SubResource("Resource_shield")
 knockback_friction = 2000.0
 knockback_bounce = 0.3
 knockback_taken = 0.4
+body_push = 60.0
 flinch_degrees = 0.0
 first_wave = 7
 spawn_weight = 0.7

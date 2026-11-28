@@ -35,6 +35,16 @@ func apply(impulse: Vector2) -> void:
 	pushed.emit(added)
 
 
+## Host: tops the push up so it moves at least `speed` (after `taken`) along `direction` (unit
+## length); a push already that fast that way is left alone. Repeating it every tick (a player's
+## body shoving an enemy aside) holds that speed instead of building up. Not a hit: no `pushed`.
+func push_at_least(direction: Vector2, speed: float) -> void:
+	var along: float = velocity.dot(direction)
+	var wanted: float = speed * taken
+	if along < wanted:
+		velocity += direction * (wanted - along)
+
+
 func is_active() -> bool:
 	return velocity.length_squared() > MIN_SPEED * MIN_SPEED
 
