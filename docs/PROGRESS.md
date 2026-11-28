@@ -1531,3 +1531,20 @@ hurts a little, like other melee enemies, except while it dashes, is stunned or 
 | Touch hit on the players it touches every `touch_interval` (Charger: 8 damage every 1 s, push 300), with the same fair-contact check as melee | Done, tested | `enemies/behaviours/charge_attack.gd` (`touch`), `enemies/chaser.gd` (`_touch`), `enemies/data/charger.tres` |
 | Never during a dash, its stun or recovery, so punishing it after a dash stays free | Done, tested | `enemies/chaser.gd` |
 | Counted in its melee danger for the wave difficulty (only the share of a cycle it's free) | Done, tested | `enemies/behaviours/charge_attack.gd` (`add_stats`) |
+
+## Big enemies path round corners ✅ (#211)
+
+Bosses got stuck on crate and wall corners, so a player could stand behind a crate and shoot
+them for free. The walking map (navigation mesh) keeps 20 px from walls, which fits a normal
+enemy's body, but a boss's body reaches 40 to 50 px, so its path cut corners it couldn't get round.
+
+| What | Status | Where |
+|---|---|---|
+| The host bakes a second walking map with `large_body_clearance` (50 px) from the same obstacles, on its own navigation map so its edges never mix with the normal one | Done, tested | `levels/level.gd` (`_add_large_body_region`) |
+| Enemies with `body_scale` above 1 (the bosses) path on it; `Level.add_enemy` hands them that map | Done, tested | `levels/level.gd` (`add_enemy`), `enemies/chaser.gd` (`needs_large_navigation`, `navigation_map`) |
+| Every map leaves room for every enemy's body (`body_reach`) on the map it paths on | Done, tested | `tests/levels/test_map_check.gd` |
+
+### Known limitations
+- A gap narrower than a boss has no path for it: the boss walks round the long way, or (with no
+  way round at all) straight at its target.
+- Host only, like all enemy AI; nothing new goes over the network.
