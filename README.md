@@ -79,6 +79,22 @@ pull the same commit, and commit or discard local changes (including scenes the 
 before playing. Restart the game after pulling. To turn the check off while experimenting, untick
 `require_matching_build` in `shared/network/default_network_config.tres`.
 
+### Playing with someone who isn't in the repo
+
+Send them an exported `.exe`; they don't need Git or Godot.
+1. Once per Godot version, install the export templates: **Editor → Manage Export Templates →
+   Download and Install**.
+2. Export: **Project → Export → Windows Desktop → Export Project**, or from PowerShell:
+   `godot --headless --path . --export-release "Windows Desktop" export/windows/gunmo.exe`.
+   The result is one file, `export/windows/gunmo.exe` (git-ignored). Zip it and send it.
+3. They run it (Windows warns about an unsigned app: **More info → Run anyway**) and join your
+   Tailscale IP. Instead of adding them to your tailnet, share just your PC: in the Tailscale admin
+   console, **Machines → ⋯ next to your PC → Share**, and send them the link.
+
+An exported build skips the build id check, so it can join a host running from the editor. Only
+`Handshake.PROTOCOL` and `config/version` must match. **Export and send a new .exe whenever you
+pull changes**, or an old copy may join and behave strangely.
+
 If a join fails, the menu says why (no answer, refused, older build...). Network events are also
 logged as `[net hh:mm:ss] ...` lines in the Output panel and in `user://logs/godot.log`.
 

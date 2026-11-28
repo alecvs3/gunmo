@@ -1567,3 +1567,22 @@ enemy's body, but a boss's body reaches 40 to 50 px, so its path cut corners it 
 - A gap narrower than a boss has no path for it: the boss walks round the long way, or (with no
   way round at all) straight at its target.
 - Host only, like all enemy AI; nothing new goes over the network.
+
+## Windows export (#215)
+
+A friend who isn't in the repo can now play: export a single `.exe`, send it, and they join over
+Tailscale.
+
+| What | Status | Where |
+|---|---|---|
+| "Windows Desktop" export preset: 64-bit, game data packed into the .exe, leaves out `tests/`, `tools/`, `docs/` and GUT | Done, exported and joined locally (2 copies of the .exe) | `export_presets.cfg` |
+| How to export and share it | Done | `README.md` ("Playing with someone who isn't in the repo") |
+| The folder check skips the `export/` output folder | Done, tested | `tests/tools/test_check_scope.gd` |
+
+### Known limitations
+- **Not played over Tailscale with a second PC yet.**
+- Exports are made by hand, and each Godot version needs its export templates installed once.
+- An exported build skips the build id check, so an old .exe can join a newer host if
+  `Handshake.PROTOCOL` wasn't bumped. Send a new .exe after pulling.
+- In one local test both copies closed after ~10 s for an unknown reason; a second test stayed
+  connected. The joiner also logged one Godot `on_despawn_receive … ERR_UNAUTHORIZED` error.
