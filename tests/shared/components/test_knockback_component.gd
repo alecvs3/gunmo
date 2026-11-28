@@ -65,3 +65,22 @@ func test_deterministic_for_prediction() -> void:
 			component.step(TICK)
 		component.bounce_off(Vector2.UP.rotated(0.3))
 	assert_eq(knockback.velocity, other.velocity)
+
+
+func test_push_at_least_tops_up_without_building_up() -> void:
+	knockback.push_at_least(Vector2.RIGHT, 150.0)
+	assert_eq(knockback.velocity, Vector2(150, 0))
+	knockback.push_at_least(Vector2.RIGHT, 150.0)
+	assert_eq(knockback.velocity, Vector2(150, 0), "every tick holds the speed, never adds up")
+	knockback.velocity = Vector2(400, 0)
+	knockback.push_at_least(Vector2.RIGHT, 150.0)
+	assert_eq(knockback.velocity, Vector2(400, 0), "a bigger push that way is left alone")
+
+
+func test_push_at_least_keeps_the_sideways_part_and_respects_taken() -> void:
+	knockback.velocity = Vector2(-50, 80)
+	knockback.taken = 0.5
+	watch_signals(knockback)
+	knockback.push_at_least(Vector2.RIGHT, 150.0)
+	assert_eq(knockback.velocity, Vector2(75, 80), "50% of 150 that way; sideways untouched")
+	assert_signal_not_emitted(knockback, "pushed", "a shove is not a hit (no flinch)")

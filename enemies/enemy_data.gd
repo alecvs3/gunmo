@@ -58,6 +58,9 @@ enum Role { FRONTLINE, RANGED, SWARM, SUPPORT }
 @export_range(0.0, 1.0) var knockback_bounce: float = 0.3
 ## Multiplier on pushes received (0 = immovable; heavy or "armored" enemies use less).
 @export_range(0.0, 5.0) var knockback_taken: float = 1.0
+## How fast a player whose body overlaps its body shoves it aside (px/s, straight away from the
+## player, times knockback_taken: heavy enemies barely move; 0 = players walk through it).
+@export_range(0.0, 2000.0) var body_push: float = 150.0
 
 @export_group("Flinch")
 ## How far a hit twists it towards the way it was pushed (degrees; 0 = no flinch). Looks only.

@@ -1503,6 +1503,24 @@ big ones, crowds clogged doorways and knocked-back enemies bounced off their nei
   the others make room around it.
 - A Charger's dash now goes through other enemies instead of stopping on them.
 
+## Players shove enemies aside ✅ (#207)
+
+Players and enemies don't block each other (only walls do), so walking through an enemy felt
+like walking through air. Now a player whose body overlaps an enemy's body shoves the enemy
+aside. The enemy moves, never the player, so a player's own prediction stays exact.
+
+| What | Status | Where |
+|---|---|---|
+| Host: an enemy whose body (28 px box) a player overlaps gets pushed straight away from that player at `body_push` px/s (default 150, times `knockback_taken`, so heavy enemies barely move; 0 = off). Only the body, not the touch area, so melee enemies still reach you. Sent as the enemy's position, so nothing new goes over the network | Done, tested | `enemies/chaser.gd` (`_get_pushed_by_players`), `enemies/enemy_data.gd` (`body_push`) |
+| Heavy enemies budge less: Charger `body_push` 40 (16 px/s after its `knockback_taken`), Shielder 60 (24 px/s); the rest use the default | Done | `enemies/data/charger.tres`, `enemies/data/shielder.tres` |
+| `KnockbackComponent.push_at_least`: holds a push speed in one direction instead of adding up every tick; not a hit (no flinch) | Done, tested | `shared/components/knockback_component.gd` |
+
+### Known limitations
+- Judged where the host has everyone; a client with lag sees an enemy slide off them a moment late
+  (like any enemy movement).
+- A first try pushed the player instead: smoke H and I failed (a lagging player's own position was
+  wrong whenever an enemy touched them), so it was turned around.
+
 ## Charger: light touch damage outside its dash ✅ (#209)
 
 The Charger only hurt with its dash, so walking straight through it was free. Now touching it
