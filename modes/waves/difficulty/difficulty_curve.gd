@@ -14,15 +14,15 @@ extends Resource
 @export_range(0.0, 5.0) var boss_bonus: float = 0.0
 @export_range(0.0, 5.0) var last_wave_bonus: float = 0.0
 ## How much the 1st, 2nd... wave after a boss wave dips below the trend.
-@export var after_boss: PackedFloat32Array = []
+@export var after_boss: PackedFloat32Array = PackedFloat32Array()
 ## A wave counts as on target within this much either way.
 @export_range(0.0, 5.0) var tolerance: float = 0.3
 ## Pinned targets: overrides[w - 1] for wave w (0 = use the curve).
-@export var overrides: PackedFloat32Array = []
+@export var overrides: PackedFloat32Array = PackedFloat32Array()
 ## Target multiplier for n players: player_scale[n - 1] (more players than listed: the last
 ## entry; empty = 1 for everyone). n equal players have n / 2 times the raw strength of two,
 ## which scores (n / 2)^0.7 as much (DifficultyModel.exponent): that's the default shape.
-@export var player_scale: PackedFloat32Array = []
+@export var player_scale: PackedFloat32Array = PackedFloat32Array()
 
 
 ## The trend alone, without the boss rhythm.

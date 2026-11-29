@@ -4,8 +4,11 @@ extends GutTest
 ##     default when saving, which can silently zero a value)
 ##   - every mode scene a match can run, and every level, is in Main's spawners
 ##   - every EventBus signal is both emitted and connected somewhere in the game code
+##   - no exported packed array starts as `= []` (exported builds lose its value, #217)
 
 const SKIP_FOLDERS: Array[String] = ["res://.godot", "res://addons", "res://export"]
+## An `@export` packed array whose starting value is a plain `[]`.
+const UNTYPED_PACKED_DEFAULT: String = "@export.*:\\s*Packed\\w+Array\\s*=\\s*\\[\\]"
 
 
 func test_every_data_file_loads_and_is_valid() -> void:
@@ -47,6 +50,21 @@ func test_every_event_bus_signal_is_emitted_and_connected() -> void:
 		var name: String = info["name"]
 		assert_true(code.contains("EventBus.%s.emit" % name), "%s is emitted" % name)
 		assert_true(code.contains("EventBus.%s.connect" % name), "%s is connected" % name)
+
+
+## #217: exporting converts each .tres to binary, and that drops the value of an `@export`
+## packed array declared `= []` (the editor reads the .tres, so only exported builds break:
+## they had no boss waves). Declare it `= PackedInt32Array()` (or the matching type) instead.
+func test_no_exported_packed_array_starts_as_a_plain_list() -> void:
+	var pattern := RegEx.create_from_string(UNTYPED_PACKED_DEFAULT)
+	for path in _files("res://", ".gd"):
+		if path.begins_with("res://tests"):
+			continue
+		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+		for index in lines.size():
+			if pattern.search(lines[index]) != null:
+				fail_test("%s:%d starts a packed array as [] (#217)" % [path, index + 1])
+	assert_not_null(pattern.search("@export var a: PackedInt32Array = []"), "the check works")
 
 
 ## What is wrong with one data resource (empty = fine).

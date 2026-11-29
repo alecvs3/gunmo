@@ -84,7 +84,10 @@ before playing. Restart the game after pulling. To turn the check off while expe
 Send them an exported `.exe`; they don't need Git or Godot.
 1. Once per Godot version, install the export templates: **Editor → Manage Export Templates →
    Download and Install**.
-2. Export: **Project → Export → Windows Desktop → Export Project**, or from PowerShell:
+2. Close the editor and delete the `.godot/exported` folder first. Godot keeps converted data
+   files there and reuses one until its `.tres` changes, so a fix in a script alone can be
+   missing from the export (#217). Godot rebuilds the folder on every export.
+   Then export: **Project → Export → Windows Desktop → Export Project**, or from PowerShell:
    `godot --headless --path . --export-release "Windows Desktop" export/windows/gunmo.exe`.
    The result is one file, `export/windows/gunmo.exe` (git-ignored). Zip it and send it.
 3. They run it (Windows warns about an unsigned app: **More info → Run anyway**) and join your
