@@ -31,8 +31,8 @@ rules. Movement, aiming, firing and reloading are **not** requests: they're `Inp
    `tests/upgrades/test_shop_rules.gd`).
 6. **The result reaches clients through state they already get** (a snapshot or match state),
    not a reply.
-7. A new topic or payload is a network format change: bump `Handshake.PROTOCOL`
-   (`shared/network/handshake.gd`). Add a smoke check if it matters to play (see
+7. A new topic or payload is a network format change: run `.\tools\check.ps1 -Fast -Fix`, which
+   updates `shared/network/protocol_id.gd`, and commit it. Add a smoke check if it matters to play (see
    `tests/net/shop_smoke.gd`, which also sends purchases the host must refuse). Iterate with
    `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` before opening a PR, and add a
    JSON fragment in `docs/changelog.d/` (see `docs/changelog.d/README.md`).

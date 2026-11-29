@@ -28,7 +28,59 @@ if TOOLS_DIR not in sys.path:
 import arch_lint  # noqa: E402
 import build_progress  # noqa: E402
 import godot_graph  # noqa: E402
+import protocol_id  # noqa: E402
 import select_tests  # noqa: E402
+
+
+class TestEditHook(unittest.TestCase):
+    HOOK = os.path.join(TOOLS_DIR, "hooks", "arch_check_on_edit.py")
+
+    def _run(self, path: str) -> subprocess.CompletedProcess:
+        payload = json.dumps({"tool_input": {"file_path": path}})
+        return subprocess.run([sys.executable, self.HOOK], input=payload, capture_output=True, text=True)
+
+    def test_violation_exits_2_so_the_agent_sees_it(self) -> None:
+        bad = os.path.join(REPO_ROOT, "player", "zz_hook_test_tmp.gd")
+        try:
+            with open(bad, "w", encoding="utf-8") as fh:
+                fh.write("extends Node\n# TODO fix\n")
+            result = self._run(bad)
+        finally:
+            os.remove(bad)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("NO_UNLINKED_TODO", result.stderr)
+
+    def test_clean_file_is_silent(self) -> None:
+        result = self._run(os.path.join(REPO_ROOT, "player", "player_motor.gd"))
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+
+
+class TestProtocolId(unittest.TestCase):
+    def test_only_wire_files_count_and_comments_dont(self) -> None:
+        code = "func f() -> void:\n\tvar b := StreamPeerBuffer.new()\n"
+        base = protocol_id.wire_text("a.gd", code)
+        self.assertIsNotNone(base)
+        self.assertEqual(base, protocol_id.wire_text("a.gd", "# note\r\n\n" + code.replace("\n", "\r\n")))
+        self.assertNotEqual(base, protocol_id.wire_text("a.gd", code + "\tb.put_u8(1)\n"))
+        self.assertIsNone(protocol_id.wire_text("a.gd", "# StreamPeerBuffer\nvar x: int\n"))
+
+    def test_scene_counts_only_its_synced_properties(self) -> None:
+        scene = '[sub_resource type="SceneReplicationConfig" id="1"]\nproperties/0/path = NodePath(".:a")\n'
+        base = protocol_id.wire_text("a.tscn", scene)
+        self.assertEqual(base, protocol_id.wire_text("a.tscn", scene + "position = Vector2(1, 2)\n"))
+        self.assertNotEqual(base, protocol_id.wire_text("a.tscn", scene.replace(":a", ":b")))
+
+    def test_known_wire_files_are_found(self) -> None:
+        found = protocol_id.compute_hashes()
+        for path in (
+            "shared/network/net_codec.gd",
+            "shared/network/states/player_net_state.gd",
+            "weapons/shot.gd",
+            "pets/pet_effects.gd",
+            "modes/wave_mode.gd",
+            "player/player.tscn",
+        ):
+            self.assertIn(path, found)
 
 
 class TestArchLint(unittest.TestCase):

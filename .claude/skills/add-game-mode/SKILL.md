@@ -27,7 +27,7 @@ plan first and wait for an OK.
    (`shared/network/states/match_net_state.gd`) for its layout, and an entry in `MODES` in
    `ui/main_menu.gd` (Yusuf's area). The HUD, scoreboard and results choose a layout by
    `mode_kind` and never by mode class (rule 7). New mode fields in `MatchNetState` follow the
-   `add-networked-field` recipe and bump `Handshake.PROTOCOL`.
+   `add-networked-field` recipe (`.\tools\check.ps1 -Fast -Fix` updates the protocol id).
 6. **Smoke test:** a scenario in `tests/net/` that extends `tests/net/smoke_script.gd` and plays a
    quick match to the end with a host and a client (copy `tests/net/gun_smoke.gd`, with a quick
    `.tres` in `tests/net/data/`). Add it to `tests/net/run_smoke.ps1`.

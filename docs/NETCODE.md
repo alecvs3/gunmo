@@ -166,12 +166,13 @@ changing) are logged; windowed runs write each session's log to `user://logs/net
 4. Put it under a `MultiplayerSpawner` so clients get it.
 
 **A new replicated field** on an existing kind: add it to that `NetState` subclass (encode,
-decode, `byte_size`, `copy` if any), then **bump `Handshake.PROTOCOL`** so older builds are
-refused instead of misreading snapshots.
+decode, `byte_size`, `copy` if any), then run `.\tools\check.ps1 -Fast -Fix`, which
+updates the **protocol id** (`shared/network/protocol_id.gd`), so older builds are refused instead
+of misreading snapshots.
 
 **A new player action** (dash, grenade, interact): add a button bit to `InputCommand`, read it in
 `PlayerInputSource`, and handle it inside `Player.simulate()`. It is then predicted, replayed and
-validated automatically. Bump `Handshake.PROTOCOL`.
+validated automatically. Update the protocol id the same way.
 
 **Match state** (the game mode): `GameMode` lives under `Main/ModeContainer`, replicated by
 `ModeSpawner`, and carries a `NetEntity` of kind MATCH. Its `MatchNetState` (mode kind, phase, wave,
