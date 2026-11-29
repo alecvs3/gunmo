@@ -35,3 +35,6 @@ the same and only one is open at a time. Never build a menu's own hint, dim or w
      menu in `ui/` for the same hint and window look, a free hint slot, and one menu at a time.
    - Text built in static functions gets its own test (see `tests/ui/test_path_text.gd`).
 6. **Guides:** add the files to the table in `ui/CLAUDE.md`.
+7. **Verify and log:** iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed`
+   before opening a PR, and add a JSON fragment in `docs/changelog.d/` (see
+   `docs/changelog.d/README.md`).

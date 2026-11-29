@@ -88,39 +88,7 @@ func _netcode_lines() -> PackedStringArray:
 		)
 		lines.append("Others drawn %.0f ms behind (host view delay)" % smoothing_ms)
 	else:
-		(
-			lines
-			. append(
-				(
-					"Server tick ≈ %.0f · others drawn %.0f ms behind (%.0f latency + %.0f smoothing)"
-					% [
-						clock.server_tick_now(),
-						smoothing_ms,
-						clock.one_way_latency() * 1000.0,
-						clock.buffer_delay() * 1000.0,
-					]
-				)
-			)
-		)
-		(
-			lines
-			. append(
-				(
-					"Snapshot jitter %.1f ms · %d missed · smoothing ran dry %d×"
-					% [
-						clock.snapshot_jitter.jitter_seconds() * 1000.0,
-						stats.snapshots_missed,
-						clock.ran_dry_count,
-					]
-				)
-			)
-		)
-		lines.append(
-			(
-				"Prediction error %.1f px · %d unconfirmed inputs"
-				% [stats.prediction_error, stats.unconfirmed_commands]
-			)
-		)
+		lines.append_array(_client_netcode_lines(stats, clock, smoothing_ms))
 	var simulator: NetSimulator = NetworkManager.channel.simulator
 	if simulator.is_active():
 		var loss: float = simulator.loss * 100.0
@@ -128,6 +96,30 @@ func _netcode_lines() -> PackedStringArray:
 			"SIMULATED +%d ±%d ms, %.0f%% loss" % [simulator.latency_ms, simulator.jitter_ms, loss]
 		)
 	return lines
+
+
+func _client_netcode_lines(
+	stats: NetStats, clock: NetClock, smoothing_ms: float
+) -> PackedStringArray:
+	var latency_ms: float = clock.one_way_latency() * 1000.0
+	var buffer_ms: float = clock.buffer_delay() * 1000.0
+	var jitter_ms: float = clock.snapshot_jitter.jitter_seconds() * 1000.0
+	return PackedStringArray(
+		[
+			(
+				"Server tick ≈ %.0f · others drawn %.0f ms behind (%.0f latency + %.0f smoothing)"
+				% [clock.server_tick_now(), smoothing_ms, latency_ms, buffer_ms]
+			),
+			(
+				"Snapshot jitter %.1f ms · %d missed · smoothing ran dry %d×"
+				% [jitter_ms, stats.snapshots_missed, clock.ran_dry_count]
+			),
+			(
+				"Prediction error %.1f px · %d unconfirmed inputs"
+				% [stats.prediction_error, stats.unconfirmed_commands]
+			),
+		]
+	)
 
 
 static func _host_text(player_count: int) -> String:

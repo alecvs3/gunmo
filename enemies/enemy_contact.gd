@@ -1,0 +1,141 @@
+class_name EnemyContact
+extends RefCounted
+## Host: handles an enemy's physical contact queries — fair player touch detection
+## (ContactJudge), player body pushback, and crowd separation (EnemyCrowd).
+
+## How enemies push each other apart (they don't block each other).
+const CROWD: EnemyCrowd = preload("res://enemies/behaviours/data/crowd.tres")
+
+## Fair contact: player hitbox -> the tick of that player's own timeline its last touch
+## was judged on (only remote humans are judged that way).
+var _judged_ticks: Dictionary = {}
+
+
+## The tick of the victim's own timeline its last touch on `hitbox` was judged on, or -1
+## (not judged on their view: the host's own player, a bot, or fair contact off).
+func judged_tick(hitbox: HitboxComponent) -> int:
+	return _judged_ticks.get(hitbox, -1)
+
+
+## A player whose body overlaps its body shoves it aside, straight away from the player
+## (body_push), so walking into an enemy doesn't feel like walking through air. Only its body,
+## not its larger touch area, so a melee enemy still reaches the player it was pushed off. The
+## enemy moves, never the player, so the players' own prediction is untouched.
+func push_by_players(
+	enemy: ChaserEnemy,
+	contact_area: Area2D,
+	knockback: KnockbackComponent,
+	facing_angle: float,
+) -> void:
+	if enemy.enemy_data.body_push <= 0.0:
+		return
+	var half: Vector2 = Vector2.ONE * ChaserEnemy.BODY_HALF_SIZE * enemy.enemy_data.body_scale
+	for area in contact_area.get_overlapping_areas():
+		var hitbox := area as HitboxComponent
+		if hitbox == null:
+			continue
+		var player: Vector2 = hitbox.center()
+		if not ContactJudge.touches(enemy.global_position, half, player, hitbox.circle_radius()):
+			continue
+		var away: Vector2 = player.direction_to(enemy.global_position)
+		if away == Vector2.ZERO:
+			away = -Vector2.from_angle(facing_angle)
+		knockback.push_at_least(away, enemy.enemy_data.body_push)
+
+
+## The player hitboxes it touches. With the mode's LatencyPolicy.fair_contact on, a remote human
+## is touched only if, where they saw this enemy, it touched where their own inputs put them
+## (ContactJudge); everyone else (the host's own player, bots) by the contact area's overlap.
+func touching_hitboxes(
+	enemy: Node2D,
+	contact_area: Area2D,
+	hitbox_node: HitboxComponent,
+	contact_half: Vector2 = Vector2.ZERO,
+) -> Array[HitboxComponent]:
+	_judged_ticks.clear()
+	var overlapping: Array[HitboxComponent] = []
+	for area in contact_area.get_overlapping_areas():
+		var hitbox := area as HitboxComponent
+		if hitbox != null:
+			overlapping.append(hitbox)
+	if not NetworkManager.latency_policy.fair_contact:
+		return overlapping
+	var half: Vector2 = (
+		contact_half if contact_half != Vector2.ZERO else _contact_half(contact_area)
+	)
+	var touching: Array[HitboxComponent] = []
+	var remote: Array[Player] = _remote_humans(enemy)
+	for hitbox in overlapping:
+		if remote.all(func(player: Player) -> bool: return player.get_hitbox() != hitbox):
+			touching.append(hitbox)
+	for player in remote:
+		if _touches_as_seen(player, hitbox_node, half):
+			touching.append(player.get_hitbox())
+	return touching
+
+
+## Nearest living player to `enemy`, or null if none are alive.
+func nearest_living_player(enemy: Node2D) -> Node2D:
+	var nearest: Node2D = null
+	var nearest_distance: float = INF
+	for candidate: Node2D in enemy.get_tree().get_nodes_in_group(Groups.LIVING_PLAYERS):
+		var distance: float = enemy.global_position.distance_squared_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	return nearest
+
+
+## Half the size of the contact square, scaled like the body.
+func _contact_half(contact_area: Area2D) -> Vector2:
+	var shape := contact_area.get_node("CollisionShape2D") as CollisionShape2D
+	return (shape.shape as RectangleShape2D).size * shape.scale / 2.0
+
+
+## The push (px/s) from the enemies it overlaps (EnemyCrowd). Not while it stands still
+## for an attack (a locked volley leaves from where it stands).
+func crowd_push(enemy: ChaserEnemy, crowd_area: Area2D) -> Vector2:
+	var spots: Array[Vector2] = []
+	var scales: Array[float] = []
+	for body in crowd_area.get_overlapping_bodies():
+		var other := body as ChaserEnemy
+		if other != null and other != enemy:
+			spots.append(other.global_position)
+			scales.append(other.enemy_data.body_scale)
+	return (
+		CROWD
+		. push(
+			enemy.global_position,
+			enemy.enemy_data.body_scale,
+			spots,
+			scales,
+			enemy.get_instance_id(),
+		)
+	)
+
+
+## Living players whose inputs carry their own timeline (remote humans).
+func _remote_humans(enemy: Node2D) -> Array[Player]:
+	var found: Array[Player] = []
+	for node in enemy.get_tree().get_nodes_in_group(Groups.LIVING_PLAYERS):
+		var player := node as Player
+		if player != null and player.timeline != null:
+			found.append(player)
+	return found
+
+
+## Fair contact for one remote human: at their newest input, where they saw this enemy.
+func _touches_as_seen(player: Player, hitbox_node: HitboxComponent, contact_half: Vector2) -> bool:
+	var stamp: int = player.timeline.newest_tick()
+	if stamp < 0:
+		return false
+	var them: PositionHistory.Place = player.timeline.history.sample(stamp)
+	if not them.hittable:
+		return false
+	var lag: LagCompensator = NetworkManager.lag_compensator
+	var me: PositionHistory.Place = lag.position_at(hitbox_node, player.timeline.view_at(stamp))
+	var radius: float = player.get_hitbox().circle_radius()
+	if not ContactJudge.touches(me.position, contact_half, them.position, radius):
+		return false
+	_judged_ticks[player.get_hitbox()] = stamp
+	return true

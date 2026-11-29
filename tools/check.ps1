@@ -1,21 +1,22 @@
 # Runs every check and prints a short summary: only what failed, and why.
-#   import (retried: Godot 4.7.2's import sometimes crashes) -> GUT tests -> gdlint ->
-#   gdformat --check -> (with -Smoke) the multiplayer smoke test
+#   import (retried: Godot 4.7.2's import sometimes crashes) -> GUT tests + arch + gdlint +
+#   gdformat --check (parallel) -> (with -Smoke or -Changed) the multiplayer smoke test
 # Usage (from anywhere in the repo):
-#   .\tools\check.ps1                 everything except the smoke test (about 15 seconds)
-#   .\tools\check.ps1 -Smoke          also the smoke scenarios A-H (about 2.5 more minutes)
+#   .\tools\check.ps1 -Fast           sub-6s inner loop (changed lint/format + arch + 1-hop GUT)
+#   .\tools\check.ps1                 full local checks except smoke (about 25-30 seconds)
+#   .\tools\check.ps1 -Smoke          also the smoke scenarios A-I (about 2.5 more minutes)
 #   .\tools\check.ps1 -Smoke -Scenarios A,E   only those smoke scenarios
-#   .\tools\check.ps1 -Only tests     one step: import, tests, lint, format or smoke
+#   .\tools\check.ps1 -Only tests     one step: import, tests, arch, lint, format or smoke
 #   .\tools\check.ps1 -Fix            run gdformat (fixes formatting) before checking
-#   .\tools\check.ps1 -Changed        everything, plus only the smoke scenarios this branch's
-#                                     changes need (tools/check_scope.json); -Base sets what
-#                                     it compares with (default origin/main)
+#   .\tools\check.ps1 -Changed        full checks + only the smoke scenarios this branch needs
+#                                     (tools/check_scope.json); -Base sets compare ref (origin/main)
 # Godot is found from -Godot, the GODOT environment variable, PATH, or the usual folders.
 # gdtoolkit is found on PATH or run through Python. Exit code 0 = every step passed.
 param(
     [string]$Godot = "",
+    [switch]$Fast,
     [switch]$Smoke,
-    [ValidateSet("", "import", "tests", "lint", "format", "smoke")]
+    [ValidateSet("", "import", "tests", "arch", "lint", "format", "smoke")]
     [string]$Only = "",
     [switch]$Fix,
     [string[]]$Scenarios = @(),
@@ -30,6 +31,25 @@ New-Item -ItemType Directory -Force $LogDir | Out-Null
 $results = [ordered]@{}
 
 . (Join-Path $PSScriptRoot "find_godot.ps1")
+
+$exe = Find-Godot $Godot
+
+# Fast inner-loop mode: parallel changed-file lint/format + arch + changelog + 1-hop scoped GUT.
+if ($Fast) {
+    if (-not $exe) {
+        Write-Host "Godot 4.7.2 (console exe) not found. Pass -Godot <path> or set GODOT." -ForegroundColor Red
+        exit 2
+    }
+    $fastArgs = @(
+        (Join-Path $PSScriptRoot "fast_check.py"),
+        "--godot", $exe,
+        "--base", $Base,
+        "--log-dir", $LogDir
+    )
+    if ($Fix) { $fastArgs += "--fix" }
+    & python @fastArgs
+    exit $LASTEXITCODE
+}
 
 # gdlint/gdformat on PATH, or the same tools through Python (pip's Scripts folder is often
 # not on PATH on Windows).
@@ -80,9 +100,14 @@ function Get-Scope([string]$Exe) {
 }
 
 function Step-Import([string]$Exe) {
+    $stamp = Join-Path $LogDir "import_fingerprint.sha256"
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         & $Exe --headless --path $root --import *> (Join-Path $LogDir "import.log")
-        if ($LASTEXITCODE -eq 0) { return @{ Ok = $true; Detail = "" } }
+        if ($LASTEXITCODE -eq 0) {
+            # Record fingerprint so subsequent -Fast runs skip redundant imports.
+            & python -c "import sys; sys.path.insert(0, r'$PSScriptRoot'); import select_tests; select_tests.write_import_stamp(r'$stamp', select_tests.compute_import_fingerprint(r'$root'))" 2>$null
+            return @{ Ok = $true; Detail = "" }
+        }
     }
     return @{ Ok = $false; Detail = "crashed 3 times (log: $LogDir\import.log)" }
 }
@@ -109,6 +134,28 @@ function Step-Tests([string]$Exe) {
     }) + $errors
     $summary = "$($cases.Count - $failed.Count)/$($cases.Count) passed"
     return @{ Ok = ($failed.Count -eq 0 -and $errors.Count -eq 0); Detail = $summary; Lines = $lines }
+}
+
+function Step-Arch {
+    $out = @(& python (Join-Path $PSScriptRoot "arch_lint.py") 2>&1 | ForEach-Object { "$_" })
+    $archOk = $LASTEXITCODE -eq 0
+    $chlogScript = Join-Path $PSScriptRoot "build_progress.py"
+    $chlogOk = $true
+    $chlogOut = @()
+    if (Test-Path $chlogScript) {
+        $chlogOut = @(& python $chlogScript --check 2>&1 | ForEach-Object { "$_" })
+        $chlogOk = $LASTEXITCODE -eq 0
+    }
+    $toolTestScript = Join-Path $root "tests\tools\test_tooling.py"
+    $toolOk = $true
+    $toolOut = @()
+    if (Test-Path $toolTestScript) {
+        $toolOut = @(& python -m unittest $toolTestScript 2>&1 | ForEach-Object { "$_" })
+        $toolOk = $LASTEXITCODE -eq 0
+    }
+    if ($archOk -and $chlogOk -and $toolOk) { return @{ Ok = $true; Detail = "clean" } }
+    $lines = @($out) + @($chlogOut) + @($toolOut)
+    return @{ Ok = $false; Detail = "architecture/tooling violation(s)"; Lines = $lines }
 }
 
 function Step-Lint {
@@ -141,7 +188,6 @@ function Step-Smoke([string]$Exe) {
     return @{ Ok = $ok; Detail = "$passed roles passed (logs: $smokeLogs)"; Lines = $failures }
 }
 
-$exe = Find-Godot $Godot
 $needsGodot = (Wants "import") -or (Wants "tests") -or (Wants "smoke")
 if ($needsGodot -and -not $exe) {
     Write-Host "Godot 4.7.2 (console exe) not found. Pass -Godot <path> or set GODOT." -ForegroundColor Red
@@ -157,15 +203,54 @@ if ($Changed) {
 }
 
 if (Wants "import") { $results["import"] = Step-Import $exe }
-if ((Wants "tests") -and -not ($results["import"] -and -not $results["import"].Ok)) {
-    $results["tests"] = Step-Tests $exe
+
+$importOk = -not ($results["import"] -and -not $results["import"].Ok)
+$runParallelTestsAndLint = $importOk -and (Wants "tests") -and (Wants "lint") -and (Wants "format") -and (-not $Fix)
+
+if ($runParallelTestsAndLint) {
+    # Run GUT in a background process while arch + lint + format run on the main thread (~10s saved).
+    $xml = Join-Path $LogDir "gut.xml"
+    $gutLog = Join-Path $LogDir "gut.log"
+    $gutErr = Join-Path $LogDir "gut.err.log"
+    Remove-Item $xml -ErrorAction SilentlyContinue
+    $gutProc = Start-Process -FilePath $exe `
+        -ArgumentList @("--headless", "--path", "`"$root`"", "-s", "addons/gut/gut_cmdln.gd", "-gdir=res://tests", "-gexit", "`"-gjunit_xml_file=$xml`"") `
+        -NoNewWindow -PassThru -RedirectStandardOutput $gutLog -RedirectStandardError $gutErr
+
+    if (Wants "arch") { $results["arch"] = Step-Arch }
+    $results["lint"] = Step-Lint
+    $results["format"] = Step-Format
+
+    $gutProc.WaitForExit()
+    $log = @(Get-Content $gutLog -ErrorAction SilentlyContinue) + @(Get-Content $gutErr -ErrorAction SilentlyContinue)
+    $errors = @($log | Where-Object { $_ -match "SCRIPT ERROR|Parse Error|Failed to load" } | Select-Object -First 5)
+    if (-not (Test-Path $xml)) {
+        $results["tests"] = @{ Ok = $false; Detail = "no results (log: $gutLog)"; Lines = $errors }
+    } else {
+        [xml]$report = Get-Content $xml
+        $cases = @($report.SelectNodes("//testcase"))
+        $failed = @($report.SelectNodes("//testcase[failure]"))
+        $lines = @($failed | ForEach-Object {
+            $text = "$($_.failure.InnerText)"
+            if (-not $text.Trim()) { $text = "$($_.failure.message)" }
+            $message = ($text -replace "\e\[[0-9;]*m", "" -replace "\s+", " ").Trim()
+            "$($_.classname) :: $($_.name): $message"
+        }) + $errors
+        $summary = "$($cases.Count - $failed.Count)/$($cases.Count) passed"
+        $results["tests"] = @{ Ok = ($failed.Count -eq 0 -and $errors.Count -eq 0); Detail = $summary; Lines = $lines }
+    }
+} else {
+    if ((Wants "tests") -and $importOk) { $results["tests"] = Step-Tests $exe }
+    if (Wants "arch") { $results["arch"] = Step-Arch }
+    if (Wants "lint") { $results["lint"] = Step-Lint }
+    if (Wants "format") { $results["format"] = Step-Format }
 }
-if (Wants "lint") { $results["lint"] = Step-Lint }
-if (Wants "format") { $results["format"] = Step-Format }
+
 if (Wants "smoke") { $results["smoke"] = Step-Smoke $exe }
 
 $allOk = $true
-foreach ($name in $results.Keys) {
+foreach ($name in @("import", "tests", "arch", "lint", "format", "smoke")) {
+    if (-not $results.Contains($name)) { continue }
     $result = $results[$name]
     $mark = if ($result.Ok) { "PASS" } else { "FAIL" }
     $color = if ($result.Ok) { "Green" } else { "Red" }

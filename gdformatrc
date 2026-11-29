@@ -1,4 +1,5 @@
 excluded_directories: !!set
+  .claude: null
   .git: null
   .godot: null
   addons: null

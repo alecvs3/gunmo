@@ -6,6 +6,7 @@
 		"*.md": [],
 		".claude/": [],
 		".github/": "all",
+		".mcp.json": [],
 		"addons/": "all",
 		"assets/": [],
 		"autoloads/": "all",

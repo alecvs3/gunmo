@@ -42,5 +42,6 @@ never travels on the network: the host takes it from its own `WeaponData` or `Pe
 The forecast reads `CounterProfile` (`modes/waves/difficulty/counter_profile.gd`), which loops
 over every type, so it can name the new one ("Bring: <type>") without changes.
 
-Run `.\tools\check.ps1 -Changed` (a `shared/` change runs every smoke scenario; scenario E checks
-rockets deal Blast on the host) and update `docs/PROGRESS.md`.
+Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` before opening a PR (a
+`shared/` change runs every smoke scenario; scenario E checks rockets deal Blast on the host), and
+add a JSON fragment in `docs/changelog.d/` (see `docs/changelog.d/README.md`).

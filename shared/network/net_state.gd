@@ -3,8 +3,8 @@ extends RefCounted
 ## One entity's replicated state at one server tick. Each entity kind has a subclass that lists
 ## its fields, writes and reads them in a fixed binary layout, and says how two states blend.
 ## To add a replicated field: add it to the subclass (encode, decode, byte_size, copy, and the
-## public form if others need it) and bump Handshake.PROTOCOL so older builds are refused
-## instead of misreading snapshots. tests/shared/network/test_net_state_fields.gd checks it.
+## public form if others need it); Handshake.protocol() auto-hashes the wire-format scripts so
+## older builds are refused automatically. tests/shared/network/test_net_state_fields.gd checks it.
 ## A state may have a shorter public form for peers that only watch the entity (another
 ## player's private numbers go only to that player); by default the public form is the full one.
 

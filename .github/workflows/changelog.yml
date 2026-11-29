@@ -1,0 +1,46 @@
+# Rebuilds docs/PROGRESS.md from append-only JSON fragments in docs/changelog.d/
+# whenever fragments are pushed to main (or triggered manually).
+name: changelog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/changelog.d/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog-build
+  cancel-in-progress: false
+
+jobs:
+  build-progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate changelog fragments
+        run: python tools/build_progress.py --check
+
+      - name: Rebuild docs/PROGRESS.md
+        run: python tools/build_progress.py
+
+      - name: Commit and push updated PROGRESS.md
+        run: |
+          if ! git diff --quiet docs/PROGRESS.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/PROGRESS.md
+            git commit -m "docs: rebuild PROGRESS.md from changelog fragments [skip ci]"
+            git push
+          fi

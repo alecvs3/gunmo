@@ -24,6 +24,14 @@ static func lead(previous: Vector2, current: Vector2, max_length: float) -> Vect
 	return (current - previous).limit_length(max_length)
 
 
+## Enables own-player drawing, input sampling, and client prediction for the owning peer.
+func configure(is_owner: bool, is_server: bool) -> void:
+	set_process(is_owner)
+	set_physics_process(is_owner)
+	prediction.set_process(is_owner and not is_server)
+	prediction.input_source.set_process(is_owner)
+
+
 func _ready() -> void:
 	process_physics_priority = 40
 

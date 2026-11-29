@@ -15,10 +15,31 @@ const MIN_AIM_DISTANCE: float = 4.0
 var scripted: InputCommand = null
 
 var _sequence: int = 0
+var _commands := CommandQueue.new()
 
 
 func _process(_delta: float) -> void:
 	pivot.rotation = current_aim()
+
+
+func configure_queue(config: NetworkConfig) -> void:
+	_commands.configure(config)
+
+
+func receive_commands(data: PackedByteArray) -> void:
+	_commands.push(InputCommand.decode_batch(data), Time.get_ticks_usec() / 1000000.0)
+
+
+func take_host_commands(player: Player, is_local_host: bool) -> Array[InputCommand]:
+	if player.bot != null:
+		_commands.push([player.bot.next_command()])
+	elif is_local_host:
+		_commands.push([next_command()])
+	return _commands.take_for_tick()
+
+
+func report_remote_stats(peer_id: int, display_name: String) -> void:
+	NetworkManager.stats.report_inputs(peer_id, display_name, _commands)
 
 
 func current_aim() -> float:

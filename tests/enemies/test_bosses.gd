@@ -1,6 +1,5 @@
 extends GutTest
 
-const BOSSES: Array[String] = ["brood_mother", "warden", "overlord"]
 ## The worst healing the waves can give a boss: this many supports beside it, in a wave at the
 ## catalog's regeneration and health caps.
 const SUPPORTS_BESIDE: int = 2
@@ -14,6 +13,14 @@ func _phase(below: float, name: String = "") -> BossPhase:
 	phase.health_below = below
 	phase.display_name = name
 	return phase
+
+
+func _all_bosses() -> Array[EnemyData]:
+	var found: Array[EnemyData] = []
+	for res in ContentRegistry.load_all("res://enemies/data/bosses"):
+		if res is EnemyData:
+			found.append(res as EnemyData)
+	return found
 
 
 func _boss(boss_name: String) -> EnemyData:
@@ -95,8 +102,10 @@ func test_telegraph_byte_fills_over_the_windup() -> void:
 
 
 func test_every_boss_has_telegraphed_phases() -> void:
-	for boss_name in BOSSES:
-		var boss: EnemyData = _boss(boss_name)
+	var all_bosses: Array[EnemyData] = _all_bosses()
+	assert_gte(all_bosses.size(), 3, "discovers every boss .tres automatically")
+	for boss in all_bosses:
+		var boss_name: String = boss.display_name
 		assert_gte(boss.phases.size(), 2, boss_name + " has at least 2 phases")
 		assert_eq(boss.phases[0].health_below, 1.0, boss_name + " starts in phase 1")
 		var telegraphed: int = 0
@@ -131,8 +140,8 @@ func test_bosses_resist_percentage_healing() -> void:
 	var support: EnemyData = load("res://enemies/data/support.tres")
 	var pulse := support.attack as HealPulseAttack
 	var catalog: ModifierCatalog = ModifierCatalog.load_default()
-	for boss_name in BOSSES:
-		var boss: EnemyData = _boss(boss_name)
+	for boss in _all_bosses():
+		var boss_name: String = boss.display_name
 		var health: int = roundi(boss.max_health * catalog.max_health_multiplier)
 		var per_pulse: int = boss.received_heal(pulse.heal_amount(health))
 		var healed: float = (

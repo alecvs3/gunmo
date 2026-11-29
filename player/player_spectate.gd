@@ -20,6 +20,13 @@ static func next_peer(living_peer_ids: Array[int], current: int) -> int:
 	return sorted_ids[(index + 1) % sorted_ids.size()]
 
 
+## Enables spectating and camera processing for the owning peer only.
+func configure(is_owner: bool) -> void:
+	set_process(is_owner)
+	set_process_unhandled_input(is_owner)
+	camera.configure(player.player_data, is_owner)
+
+
 func _process(_delta: float) -> void:
 	if player.is_alive or player.is_downed():
 		if _target != null:

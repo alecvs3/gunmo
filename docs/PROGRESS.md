@@ -2,6 +2,24 @@
 
 Update this file in the same PR that finishes a feature or adds/fixes a known limitation.
 
+<!-- CHANGELOG_START -->
+## Recent Changes
+
+_Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
+
+### 2026-11-28 — Phase 3 AI-Native Game Architecture: God-Hub Decomposition, Auto-Protocol & ContentRegistry (`shared`, phase-3-ai-native-arch)
+Replaced manual Handshake.PROTOCOL bumps with deterministic auto-hashed Handshake.protocol() over wire-format scripts; added ContentRegistry for deterministic .tres discovery (auto-discovering bosses in tests) and lightweight StatModifiers/TagSet; decomposed chaser.gd (626->251 LOC, fan_out 31->14), wave_mode.gd (451->245 LOC, fan_out 27->11), player.gd (389->295 LOC, fan_out 32->14), bot_controller.gd (382->316 LOC), and net_overlay.gd, zeroing tools/arch_lint_baseline.json across the entire codebase.
+- **Verified:** check.ps1 (full GUT + zero-baseline arch_lint + tooling tests + lint + format) + multiplayer smoke scenarios A-E
+
+### 2026-11-28 — Phase 2 AI-Velocity Context Engine: Godot RepoGraph MCP, Spec Workflow & Tooling Tests (`tools`, phase-2-context-engine)
+Added pure-stdlib Godot RepoGraph indexer (tools/godot_graph.py) and stdio MCP server (tools/godot_graph_mcp.py, auto-registered via .mcp.json) exposing 4K-budget Hybrid EventBus+Slice PPR repo_map, symbol_callers (.gd/.tscn/.tres/EventBus), affected_tests, and resource_schema; added PostToolUse instant arch-lint hook, spec-workflow skill, changelog GitHub Action, and 10 automated Python tooling tests wired into check.ps1.
+- **Verified:** check.ps1 (703/703 GUT + 10/10 tooling/MCP tests + arch + lint + format)
+
+### 2026-11-28 — Phase 1 AI velocity framework: fast check loop, arch linter, changelog fragments, and slim docs (`tools`, phase1-ai-velocity)
+Added parallel TDAD inner-loop checks (`tools/check.ps1 -Fast`), excluded `.claude/` from gdlint/gdformat, introduced the remediation-injecting GDScript architecture linter (`tools/arch_lint.py`), migrated changelog updates to append-only JSON fragments in `docs/changelog.d/` compiled by `tools/build_progress.py`, and split root guidance into a slim `CLAUDE.md` plus `docs/ARCHITECTURE.md`.
+- **Verified:** python tools/build_progress.py --check, python tools/arch_lint.py
+<!-- CHANGELOG_END -->
+
 ## Milestone 1 — playable multiplayer core ✅ (merged)
 
 Neither game mode existed yet; this was a test arena.

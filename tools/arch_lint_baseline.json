@@ -1,0 +1,6 @@
+{
+  "about": "Strict ratchet baseline for grandfathered files exceeding architecture thresholds (350 LOC, 40 LOC/func, 15 fan-out). Cleared to zero in Phase 3; new files may never be added here.",
+  "file_loc": {},
+  "func_loc": {},
+  "fan_out": {}
+}

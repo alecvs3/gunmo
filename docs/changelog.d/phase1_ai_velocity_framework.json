@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-28",
+  "pr": "phase1-ai-velocity",
+  "title": "Phase 1 AI velocity framework: fast check loop, arch linter, changelog fragments, and slim docs",
+  "area": "tools",
+  "summary": "Added parallel TDAD inner-loop checks (`tools/check.ps1 -Fast`), excluded `.claude/` from gdlint/gdformat, introduced the remediation-injecting GDScript architecture linter (`tools/arch_lint.py`), migrated changelog updates to append-only JSON fragments in `docs/changelog.d/` compiled by `tools/build_progress.py`, and split root guidance into a slim `CLAUDE.md` plus `docs/ARCHITECTURE.md`.",
+  "verified": "python tools/build_progress.py --check, python tools/arch_lint.py"
+}

@@ -8,3 +8,7 @@
 
 # Personal Claude Code overrides (the shared settings are .claude/settings.json)
 .claude/settings.local.json
+
+# Python bytecode (tools/*.py)
+__pycache__/
+*.py[cod]
