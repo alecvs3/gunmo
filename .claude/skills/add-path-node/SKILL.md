@@ -25,4 +25,5 @@ Read `path/CLAUDE.md` first.
 4. **Tests:** the effect's numbers in `tests/path/test_path_effects.gd` (a new effect kind gets
    its own test), and `test_starter_branch_data`-style checks if a branch changes. A new effect
    that changes the network format (it shouldn't) bumps `Handshake.PROTOCOL`.
-5. Run `.\tools\check.ps1 -Changed` (smoke C and D) and add the node to `docs/PROGRESS.md`.
+5. Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` (smoke C and D) before
+   opening a PR, and add a JSON fragment in `docs/changelog.d/` (see `docs/changelog.d/README.md`).

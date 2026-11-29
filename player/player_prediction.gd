@@ -22,7 +22,8 @@ func _process(delta: float) -> void:
 
 
 ## The newest authoritative state wins; it is applied at the start of the next tick.
-func on_server_state(state: PlayerNetState) -> void:
+func on_server_state(raw_state: NetState) -> void:
+	var state := raw_state as PlayerNetState
 	if _pending_state == null or state.last_command >= _pending_state.last_command:
 		_pending_state = state
 

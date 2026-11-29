@@ -2,18 +2,47 @@ class_name Handshake
 extends RefCounted
 ## The messages exchanged before a peer may enter the game, and the host's rules for them.
 ## Pure logic with no networking, so it can be unit-tested; JoinGate does the sending.
+## The protocol id is auto-hashed from the wire-format scripts (PROTOCOL_SOURCES) so network
+## format changes never require manual version bumps or cause merge conflicts.
 
-## Bump when the hello/reply format or any network format (snapshots, commands, events) changes.
-const PROTOCOL: int = 27
+## Wire-format files whose contents define the network protocol. Changing any of these
+## automatically produces a new protocol id on every peer.
+const PROTOCOL_SOURCES: PackedStringArray = [
+	"res://shared/network/handshake.gd",
+	"res://shared/network/input_command.gd",
+	"res://shared/network/net_channel.gd",
+	"res://shared/network/snapshot_codec.gd",
+	"res://shared/network/states/enemy_net_state.gd",
+	"res://shared/network/states/match_net_state.gd",
+	"res://shared/network/states/player_net_state.gd",
+	"res://weapons/projectile_system.gd",
+]
 ## bytes_to_var needs at least a 4-byte type header.
 const MIN_PAYLOAD_SIZE: int = 4
 ## A hello or reply is a few short strings; anything bigger is dropped unread.
 const MAX_PAYLOAD_SIZE: int = 1024
 const MAX_NAME_LENGTH: int = 16
 
+static var _cached_protocol: int = 0
+
+
+## Deterministic positive 31-bit protocol id derived from the wire-format scripts.
+## Cached after the first call so joining costs nothing.
+static func protocol() -> int:
+	if _cached_protocol == 0:
+		_cached_protocol = protocol_for_files(PROTOCOL_SOURCES)
+	return _cached_protocol
+
+
+## Pure: computes a positive 31-bit protocol id from the contents of `paths`.
+static func protocol_for_files(paths: PackedStringArray) -> int:
+	var hex: String = BuildInfo.hash_files(paths)
+	var value: int = hex.left(8).hex_to_int() & 0x7FFFFFFF
+	return value if value > 0 else 1
+
 
 static func make_hello(version: String, build: String, player_name: String = "") -> Dictionary:
-	return {"protocol": PROTOCOL, "version": version, "build": build, "name": player_name}
+	return {"protocol": protocol(), "version": version, "build": build, "name": player_name}
 
 
 ## A display name that is safe to show: printable characters only, trimmed, at most
@@ -58,7 +87,7 @@ static func decode(data: PackedByteArray) -> Dictionary:
 static func check_hello(
 	hello: Dictionary, host_hello: Dictionary, player_count: int, max_players: int, same_build: bool
 ) -> String:
-	if hello.get("protocol") != PROTOCOL:
+	if hello.get("protocol") != protocol():
 		return "Incompatible game version. Pull the latest commit."
 	if hello.get("version") != host_hello["version"]:
 		var versions: Array = [host_hello["version"], hello.get("version")]

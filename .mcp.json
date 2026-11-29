@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "godot-graph": {
+      "command": "python",
+      "args": ["tools/godot_graph_mcp.py"]
+    }
+  }
+}

@@ -14,8 +14,18 @@ func test_matching_hello_is_accepted() -> void:
 
 func test_different_protocol_is_rejected() -> void:
 	var hello: Dictionary = host_hello.duplicate()
-	hello["protocol"] = Handshake.PROTOCOL + 1
+	hello["protocol"] = Handshake.protocol() + 1
 	assert_string_contains(Handshake.check_hello(hello, host_hello, 1, 8, true), "Incompatible")
+
+
+func test_protocol_is_auto_hashed_and_deterministic() -> void:
+	var first: int = Handshake.protocol()
+	assert_gt(first, 0)
+	assert_eq(first, Handshake.protocol())
+	var other: int = Handshake.protocol_for_files(
+		PackedStringArray(["res://shared/network/handshake.gd"])
+	)
+	assert_ne(first, other, "different wire-format file sets produce different protocol ids")
 
 
 func test_different_version_is_rejected_with_both_versions() -> void:

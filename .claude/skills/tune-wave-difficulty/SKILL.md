@@ -9,7 +9,9 @@ Area: `modes/waves/difficulty/`, `enemies/enemy_stats.gd` (no fixed owner; say w
 changing). How it works: `modes/CLAUDE.md`, "Wave difficulty".
 
 Every change ends the same way: run `.\tools\wave_report.ps1` before and after and paste both
-into the PR (the Target, Difficulty and H M P R S columns), then `.\tools\check.ps1 -Changed`.
+into the PR (the Target, Difficulty and H M P R S columns), iterate with `.\tools\check.ps1 -Fast`,
+run `.\tools\check.ps1 -Changed` before opening a PR, and add a JSON fragment in `docs/changelog.d/`
+(see `docs/changelog.d/README.md`).
 To see how the change lands against the players, also run `.\tools\balance_graphs.ps1`
 (progression and strain; `modes/CLAUDE.md`, "Progression and strain").
 

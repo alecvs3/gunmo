@@ -45,7 +45,9 @@ Area: **Alex** (`weapons/`, `upgrades/`). A weapon is data only, unless it needs
      `test_damage_types` there if it isn't Kinetic.
    - `tests/test_project_consistency.gd` already checks every `.tres` loads.
    - A new mechanic gets its own unit test in `tests/weapons/`.
-6. **Run** `.\tools\check.ps1 -Changed` and note it in `docs/PROGRESS.md`.
+6. **Verify and log:** iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed`
+   before opening a PR, and add a JSON fragment in `docs/changelog.d/` (see
+   `docs/changelog.d/README.md`).
 
 Don't forget: a fourth pose would need a picture in every look (`player/looks/*.tres`,
 `player/character_look.gd`). Use an existing pose unless art for a new one exists.

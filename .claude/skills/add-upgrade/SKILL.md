@@ -32,4 +32,6 @@ Area: **Alex** (`upgrades/`).
 4. Add a test in `tests/upgrades/test_player_stats.gd`.
 
 Upgrade levels are already in the player's snapshot, so no network change is needed.
-Run `.\tools\check.ps1 -Changed` (scenario D is the shop) and update `docs/PROGRESS.md`.
+Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` (scenario D is the shop)
+before opening a PR, and add a JSON fragment in `docs/changelog.d/` (see
+`docs/changelog.d/README.md`).

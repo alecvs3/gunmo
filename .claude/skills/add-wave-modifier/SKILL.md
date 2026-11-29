@@ -45,4 +45,6 @@ scenarios).
 4. More than 8 modifiers means a wider mask: a network format change that bumps
    `Handshake.PROTOCOL` (`shared/network/handshake.gd`).
 
-Run `.\tools\check.ps1 -Changed` (scenario D checks modifiers reach the client) and update `docs/PROGRESS.md`.
+Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` (scenario D checks
+modifiers reach the client) before opening a PR, and add a JSON fragment in `docs/changelog.d/`
+(see `docs/changelog.d/README.md`).

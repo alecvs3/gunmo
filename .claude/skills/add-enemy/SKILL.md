@@ -48,8 +48,8 @@ threshold, a movement, an attack, a speed multiplier; first phase at 1.0, then l
 rings, `SummonAttack` calls enemies. `ends_wave_on_death` makes its death end the wave (the
 final boss). The HUD's boss bar (`ui/boss_bar.gd`) finds it through `Groups.BOSSES`.
 Give it a low `heal_received` (the bosses use 0.1): support pulses and Regenerating heal a
-share of max health, so a boss at 1.0 out-heals the players. Add it to `BOSSES` in
-`tests/enemies/test_bosses.gd`, which checks this.
+share of max health, so a boss at 1.0 out-heals the players. `tests/enemies/test_bosses.gd`
+auto-discovers every `.tres` in `enemies/data/bosses/` via `ContentRegistry` and checks this.
 A `body_scale` above 1 paths on the level's big-body walking map (`Level.large_body_clearance`,
 50 px), so it fits round corners. If the new body reaches farther (`ChaserEnemy.body_reach`),
 raise that clearance; `tests/levels/test_map_check.gd` fails until it fits.
@@ -91,4 +91,6 @@ raise that clearance; `tests/levels/test_map_check.gd` fails until it fits.
 - Death fires EventBus `enemy_killed`. Never call into the mode directly.
 - Plan first: this is bigger than a data change, so list the files and wait for an OK.
 
-Run `.\tools\check.ps1 -Changed` (scenario C plays the wave loop) and update `docs/PROGRESS.md`.
+Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` before opening a PR
+(scenario C plays the wave loop), and add a JSON fragment in `docs/changelog.d/` (see
+`docs/changelog.d/README.md`).

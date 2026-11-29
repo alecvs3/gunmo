@@ -54,7 +54,8 @@ func capture() -> PlayerNetState:
 
 
 ## Other clients: show this (interpolated) state.
-func show_state(state: PlayerNetState) -> void:
+func show_state(raw_state: NetState) -> void:
+	var state := raw_state as PlayerNetState
 	player.position = state.position
 	player.aim = state.aim
 	pivot.rotation = state.aim
@@ -69,7 +70,8 @@ func show_state(state: PlayerNetState) -> void:
 
 
 ## Owner client: jump back to the host's state before replaying unconfirmed commands.
-func restore(state: PlayerNetState) -> void:
+func restore(raw_state: NetState) -> void:
+	var state := raw_state as PlayerNetState
 	player.position = state.position
 	player.move_velocity = state.move_velocity
 	knockback.velocity = state.knockback

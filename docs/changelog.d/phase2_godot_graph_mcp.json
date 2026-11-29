@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-28",
+  "pr": "phase-2-context-engine",
+  "title": "Phase 2 AI-Velocity Context Engine: Godot RepoGraph MCP, Spec Workflow & Tooling Tests",
+  "area": "tools",
+  "summary": "Added pure-stdlib Godot RepoGraph indexer (tools/godot_graph.py) and stdio MCP server (tools/godot_graph_mcp.py, auto-registered via .mcp.json) exposing 4K-budget Hybrid EventBus+Slice PPR repo_map, symbol_callers (.gd/.tscn/.tres/EventBus), affected_tests, and resource_schema; added PostToolUse instant arch-lint hook, spec-workflow skill, changelog GitHub Action, and 10 automated Python tooling tests wired into check.ps1.",
+  "verified": "check.ps1 (703/703 GUT + 10/10 tooling/MCP tests + arch + lint + format)"
+}

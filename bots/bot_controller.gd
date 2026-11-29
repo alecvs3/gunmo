@@ -1,13 +1,11 @@
 class_name BotController
 extends Node
-## Host only: the "player" behind a bot. Added to a bot's Player by Level.spawn_bot; every
-## physics tick the Player asks it for an InputCommand and simulates that like any human's
+## Host only: the "player" behind a bot. Added to a bot's Player when the level spawns a bot;
+## every physics tick the Player asks it for an InputCommand and simulates that like any human's
 ## input, so bots move, aim, fire and get replicated exactly like players (rule 3).
-## It gathers what the bot can see (anything hittable on another team, so other players in
-## Gun Game and enemies in Waves, within its awareness range with a clear line of sight),
-## lets BotBrain decide, and adds the profile's human flaws: reaction time, aim error and
-## limited turn speed. Out of sight it walks the navigation mesh toward
-## where it last saw someone, or roams between the level's respawn points.
+## It gathers what the bot can see through BotSensors, lets BotBrain decide, and adds the
+## profile's human flaws: reaction time, aim error and limited turn speed. Out of sight it walks
+## the navigation mesh toward where it last saw someone, or roams between respawn points.
 ## Co-op (teammates on its own team): it prefers dangerous enemies (BotBrain.danger_of), walks
 ## over to revive a downed teammate (holding revive next to them, still shooting), and when
 ## nobody is in sight it stays with the team instead of roaming.
@@ -19,21 +17,14 @@ extends Node
 const PATH_POINT_REACHED: float = 24.0
 ## A goal that moved less than this keeps its path until the next repath (px).
 const REPLAN_DISTANCE: float = 64.0
-## Bullets farther than this aren't looked at for dodging (px).
-const DODGE_LOOK_DISTANCE: float = 500.0
 ## Hitbox radius plus a bullet's, for "about to hit me" (px).
 const DODGE_RADIUS: float = 30.0
 ## After taking cover it won't again for this long (s).
 const COVER_COOLDOWN: float = 8.0
-## A Wizard's hexed enemy counts this much more dangerous (bots focus it).
-const HEXED_DANGER: float = 2.0
-
-## Each enemy type's target danger (BotBrain.danger_of), worked out once.
-static var _danger: Dictionary = {}
 
 @export var profile: BotProfile
 
-## The level's respawn points to roam between (set by Level.spawn_bot).
+## The level's respawn points to roam between (set when the level spawns a bot).
 var roam_points: Array[Vector2] = []
 
 var _player: Player
@@ -105,16 +96,10 @@ func _tick_timers() -> void:
 
 ## Anything hittable on another team: players of other teams (Gun Game) or enemies (Waves).
 func _pick_target() -> HitboxComponent:
-	var candidates: Array[BotBrain.Candidate] = []
 	var by_id: Dictionary = {}
-	var own_team: StringName = HitboxComponent.team_for(_player.team_id)
-	for hitbox in NetworkManager.lag_compensator.hitboxes():
-		if hitbox.team == own_team or not hitbox.is_hittable():
-			continue
-		var id: int = hitbox.get_instance_id()
-		var at: Vector2 = hitbox.center()
-		candidates.append(BotBrain.Candidate.new(id, at, _can_see(at), _danger_of(hitbox)))
-		by_id[id] = hitbox
+	var candidates: Array[BotBrain.Candidate] = BotSensors.target_candidates(
+		_player, profile.awareness_range, by_id
+	)
 	var chosen: int = BotBrain.choose_target(
 		_player.global_position, candidates, profile.awareness_range, _target_id
 	)
@@ -125,19 +110,6 @@ func _pick_target() -> HitboxComponent:
 		return null
 	_target_seen_ticks += 1
 	return by_id[chosen]
-
-
-## How much killing it matters: an enemy's danger (BotBrain.danger_of; bosses and Supports
-## rank high), 1 for a player.
-static func _danger_of(hitbox: HitboxComponent) -> float:
-	var enemy := hitbox.get_parent() as ChaserEnemy
-	if enemy == null:
-		return 1.0
-	var hexed: bool = enemy.status.is_hexed(NetworkManager.clock.tick)
-	var data: EnemyData = enemy.enemy_data
-	if not _danger.has(data):
-		_danger[data] = BotBrain.danger_of(data, DifficultyModel.load_default())
-	return _danger[data] * (HEXED_DANGER if hexed else 1.0)
 
 
 ## Living players on our own team (co-op), not us.
@@ -229,24 +201,7 @@ func _lead(target: HitboxComponent) -> Vector2:
 func _roam(command: InputCommand) -> void:
 	if _last_seen != Vector2.INF and _player.global_position.distance_to(_last_seen) < 40.0:
 		_last_seen = Vector2.INF
-	var goal: Vector2 = _path_goal
-	var regroup: Vector2 = BotBrain.regroup_goal(
-		_player.global_position, _living_teammate_places(), profile.team_spread
-	)
-	if _last_seen != Vector2.INF:
-		goal = _last_seen
-	elif regroup != Vector2.INF:
-		goal = regroup
-	elif profile.hunts and _nearest_opponent() != Vector2.INF:
-		goal = BotBrain.flank_point(
-			_player.global_position,
-			_nearest_opponent(),
-			_flank_side,
-			deg_to_rad(profile.flank_degrees),
-			profile.preferred_distance
-		)
-	elif _path_goal == Vector2.INF or _path_index >= _path.size():
-		goal = _random_roam_point()
+	var goal: Vector2 = _pick_roam_goal()
 	if goal.distance_to(_path_goal) > REPLAN_DISTANCE or _repath_ticks <= 0:
 		_plan_path(goal)
 	var step: Array = BotBrain.follow_path(
@@ -259,6 +214,29 @@ func _roam(command: InputCommand) -> void:
 	var weapon: WeaponComponent = _player.get_loadout().weapon
 	if weapon.ammo < weapon.weapon_data.magazine_size:
 		command.buttons |= InputCommand.RELOAD
+
+
+func _pick_roam_goal() -> Vector2:
+	var regroup: Vector2 = BotBrain.regroup_goal(
+		_player.global_position, _living_teammate_places(), profile.team_spread
+	)
+	if _last_seen != Vector2.INF:
+		return _last_seen
+	if regroup != Vector2.INF:
+		return regroup
+	if profile.hunts:
+		var prey: Vector2 = BotSensors.nearest_opponent(_player)
+		if prey != Vector2.INF:
+			return BotBrain.flank_point(
+				_player.global_position,
+				prey,
+				_flank_side,
+				deg_to_rad(profile.flank_degrees),
+				profile.preferred_distance
+			)
+	if _path_goal == Vector2.INF or _path_index >= _path.size():
+		return _random_roam_point()
+	return _path_goal
 
 
 func _living_teammate_places() -> Array[Vector2]:
@@ -282,34 +260,11 @@ func _plan_path(goal: Vector2) -> void:
 	_path_index = 0
 
 
-## Every opponent's whereabouts are known to the host; a hunting bot heads for the nearest.
-func _nearest_opponent() -> Vector2:
-	var own_team: StringName = HitboxComponent.team_for(_player.team_id)
-	var best := Vector2.INF
-	for hitbox in NetworkManager.lag_compensator.hitboxes():
-		if hitbox.team == own_team or not hitbox.is_hittable():
-			continue
-		var at: Vector2 = hitbox.center()
-		if _player.global_position.distance_to(at) < _player.global_position.distance_to(best):
-			best = at
-	return best
-
-
 ## Sidestep bullets about to hit us, blended into the move by the profile's dodge.
 func _sidestep(command: InputCommand) -> void:
 	if profile.dodge <= 0.0:
 		return
-	var threats: Array[BotBrain.Threat] = []
-	var own_team: StringName = _player.get_hitbox().team
-	for node in get_tree().get_nodes_in_group(Groups.BULLETS):
-		var bullet := node as Bullet
-		if bullet == null or bullet.shot.team == own_team:
-			continue
-		if bullet.global_position.distance_to(_player.global_position) > DODGE_LOOK_DISTANCE:
-			continue
-		threats.append(
-			BotBrain.Threat.new(bullet.global_position, bullet.shot.direction, bullet.shot.speed)
-		)
+	var threats: Array[BotBrain.Threat] = BotSensors.gather_threats(_player, get_tree())
 	var away: Vector2 = BotBrain.dodge(
 		_player.global_position, threats, DODGE_RADIUS, profile.dodge_horizon
 	)
@@ -322,7 +277,7 @@ func _sidestep(command: InputCommand) -> void:
 func _take_cover(threat: Vector2, command: InputCommand) -> bool:
 	_cover_cooldown_ticks -= 1
 	if _cover_ticks <= 0 and _cover_cooldown_ticks <= 0 and _hurt():
-		_cover_goal = _pick_cover(threat)
+		_cover_goal = BotSensors.pick_cover(_player, roam_points, threat)
 		if _cover_goal != Vector2.INF:
 			_cover_ticks = roundi(profile.cover_seconds * NetClock.tick_rate())
 			_cover_cooldown_ticks = roundi(COVER_COOLDOWN * NetClock.tick_rate())
@@ -345,31 +300,10 @@ func _hurt() -> bool:
 	return stats.health < stats.max_health * profile.cover_health
 
 
-func _pick_cover(threat: Vector2) -> Vector2:
-	var exposed: Array[bool] = []
-	for point in roam_points:
-		exposed.append(_clear_line(point, threat))
-	return BotBrain.cover_point(_player.global_position, roam_points, exposed)
-
-
-func _clear_line(from: Vector2, to: Vector2) -> bool:
-	var query := PhysicsRayQueryParameters2D.create(from, to, Bullet.WORLD_MASK)
-	return _player.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
-
-
 func _random_roam_point() -> Vector2:
 	if roam_points.is_empty():
 		return _player.global_position
 	return roam_points[_rng.randi_range(0, roam_points.size() - 1)]
-
-
-func _can_see(point: Vector2) -> bool:
-	var from: Vector2 = _player.global_position
-	if from.distance_to(point) > profile.awareness_range * BotBrain.KEEP_TARGET_RANGE:
-		return false
-	var query := PhysicsRayQueryParameters2D.create(from, point, Bullet.WORLD_MASK)
-	query.collide_with_areas = false
-	return _player.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _turn_step() -> float:

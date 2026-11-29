@@ -45,6 +45,17 @@ func _ready() -> void:
 	EventBus.blast_shown.connect(_on_blast_shown)
 
 
+## Configures camera follow settings and owner processing flags.
+func configure(data: PlayerData, is_owner: bool) -> void:
+	enabled = is_owner
+	follow_time = data.camera_follow_time
+	spectate_follow_time = data.spectate_follow_time
+	view_size = data.view_size
+	view_max_crop = data.view_max_crop
+	set_process(is_owner)
+	set_physics_process(is_owner)
+
+
 ## Adds shake (0..1, capped at 1). Only the camera in use shows it.
 func add_shake(amount: float) -> void:
 	_shake = clampf(_shake + amount, 0.0, 1.0)
