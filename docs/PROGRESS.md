@@ -18,6 +18,10 @@ Added pure-stdlib Godot RepoGraph indexer (tools/godot_graph.py) and stdio MCP s
 ### 2026-11-28 — Phase 1 AI velocity framework: fast check loop, arch linter, changelog fragments, and slim docs (`tools`, phase1-ai-velocity)
 Added parallel TDAD inner-loop checks (`tools/check.ps1 -Fast`), excluded `.claude/` from gdlint/gdformat, introduced the remediation-injecting GDScript architecture linter (`tools/arch_lint.py`), migrated changelog updates to append-only JSON fragments in `docs/changelog.d/` compiled by `tools/build_progress.py`, and split root guidance into a slim `CLAUDE.md` plus `docs/ARCHITECTURE.md`.
 - **Verified:** python tools/build_progress.py --check, python tools/arch_lint.py
+
+### 2026-11-28 — Exported builds can join again; edit hook reaches Claude; dropped rules restored (`shared`, fix/protocol-hook-guides)
+The protocol id was hashed from .gd files that exported builds don't contain, so a .exe couldn't join an editor host and outdated .exes weren't refused. It now comes from generated hashes (shared/network/protocol_id.gd, kept current by tools/protocol_id.py), and check.ps1 exports a pack to prove both ids match. The architecture edit hook now exits 2 so Claude sees it, and the guides got back the rules dropped in #219.
+- **Verified:** check.ps1 -Smoke: 713 tests, lint, arch, export check and smoke A-I (22 roles) all passed; not tested as a real .exe between two PCs
 <!-- CHANGELOG_END -->
 
 ## Milestone 1 — playable multiplayer core ✅ (merged)
