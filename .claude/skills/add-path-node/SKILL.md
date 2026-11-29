@@ -24,6 +24,6 @@ Read `path/CLAUDE.md` first.
    At most 64 (`PathTree.MAX_NODES`).
 4. **Tests:** the effect's numbers in `tests/path/test_path_effects.gd` (a new effect kind gets
    its own test), and `test_starter_branch_data`-style checks if a branch changes. A new effect
-   that changes the network format (it shouldn't) bumps `Handshake.PROTOCOL`.
+   that changes the network format (it shouldn't) needs a new protocol id (`.\tools\check.ps1 -Fast -Fix`).
 5. Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` (smoke C and D) before
    opening a PR, and add a JSON fragment in `docs/changelog.d/` (see `docs/changelog.d/README.md`).

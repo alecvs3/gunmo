@@ -18,14 +18,17 @@ func test_different_protocol_is_rejected() -> void:
 	assert_string_contains(Handshake.check_hello(hello, host_hello, 1, 8, true), "Incompatible")
 
 
-func test_protocol_is_auto_hashed_and_deterministic() -> void:
-	var first: int = Handshake.protocol()
-	assert_gt(first, 0)
-	assert_eq(first, Handshake.protocol())
-	var other: int = Handshake.protocol_for_files(
-		PackedStringArray(["res://shared/network/handshake.gd"])
-	)
-	assert_ne(first, other, "different wire-format file sets produce different protocol ids")
+func test_protocol_comes_from_the_generated_hashes() -> void:
+	assert_gt(ProtocolId.HASHES.size(), 0)
+	assert_eq(Handshake.protocol(), Handshake.protocol_for(ProtocolId.HASHES))
+
+
+func test_protocol_changes_with_any_hash_but_not_with_order() -> void:
+	var base: int = Handshake.protocol_for({"a.gd": "1", "b.gd": "2"})
+	assert_gt(base, 0)
+	assert_eq(base, Handshake.protocol_for({"b.gd": "2", "a.gd": "1"}))
+	assert_ne(base, Handshake.protocol_for({"a.gd": "1", "b.gd": "3"}))
+	assert_ne(base, Handshake.protocol_for({"a.gd": "1"}))
 
 
 func test_different_version_is_rejected_with_both_versions() -> void:

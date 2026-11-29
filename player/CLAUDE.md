@@ -15,6 +15,7 @@ wallet, score, loadout.
 | File | Job |
 |---|---|
 | `player.gd` | Wiring, `simulate()` (one tick of movement, knockback and firing), respawn and death |
+| `player_setup.gd`, `player_shooter.gd` | Scene wiring on `_ready()`, and firing one shot (a bullet per pellet) |
 | `player_motor.gd` | The movement rule (pure, tested) |
 | `player_net_sync.gd` | The player's snapshot: `capture` (host), `show_state` (others), `restore` (owner) |
 | `player_timeline.gd` | Host: where a remote human's own inputs put them, for fair dodging |

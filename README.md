@@ -92,7 +92,7 @@ Send them an exported `.exe`; they don't need Git or Godot.
    console, **Machines → ⋯ next to your PC → Share**, and send them the link.
 
 An exported build skips the build id check, so it can join a host running from the editor. Only
-`Handshake.PROTOCOL` and `config/version` must match. **Export and send a new .exe whenever you
+the protocol id (`Handshake.protocol()`) and `config/version` must match. **Export and send a new .exe whenever you
 pull changes**, or an old copy may join and behave strangely.
 
 If a join fails, the menu says why (no answer, refused, older build...). Network events are also

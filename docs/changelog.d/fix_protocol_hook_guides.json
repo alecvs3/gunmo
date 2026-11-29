@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-28",
+  "pr": "fix/protocol-hook-guides",
+  "title": "Exported builds can join again; edit hook reaches Claude; dropped rules restored",
+  "area": "shared",
+  "summary": "The protocol id was hashed from .gd files that exported builds don't contain, so a .exe couldn't join an editor host and outdated .exes weren't refused. It now comes from generated hashes (shared/network/protocol_id.gd, kept current by tools/protocol_id.py), and check.ps1 exports a pack to prove both ids match. The architecture edit hook now exits 2 so Claude sees it, and the guides got back the rules dropped in #219.",
+  "verified": "check.ps1 -Smoke: 713 tests, lint, arch, export check and smoke A-I (22 roles) all passed; not tested as a real .exe between two PCs"
+}

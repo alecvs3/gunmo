@@ -67,7 +67,8 @@ guns are Kinetic. Recipe: `add-damage-type`.
   twice.
 - Weapons are referred to by **index in the shop catalog** (`upgrades/data/shop_catalog.tres`)
   everywhere on the network. Gun Game ladder entries must be in that catalog.
-- Changing an event's payload is a network format change: bump `Handshake.PROTOCOL`.
+- Changing an event's payload is a network format change: `.\tools\check.ps1 -Fast -Fix` updates
+  the protocol id.
 
 ## Recipes
 `add-weapon` (in `.claude/skills/`).

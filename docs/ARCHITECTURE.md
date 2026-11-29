@@ -43,8 +43,8 @@ tools/           check.ps1, fast_check.py, arch_lint.py, select_tests.py, build_
 - **Shot flow:** `simulate()` fires -> `EventBus.shot_fired` (host) or `shot_predicted` (owner) -> `ProjectileSystem` spawns a `Bullet` -> host decides hit and broadcasts bullet end.
 
 ## Architecture rules
-Rules marked **[linted]** are enforced mechanically in ~26 ms by `tools/arch_lint.py`.
-1. **Host decides everything that matters:** damage, health, kills, spawns, wave state, upgrades, ladder progress, bot/enemy AI. Clients only send inputs and requests.
+Rules marked **[linted]** are partly checked by `tools/arch_lint.py`. It misses some breaches (`/root/` paths, unseeded randomness outside player and bullet code, untyped code), so a clean lint is not proof.
+1. **Host decides everything that matters:** damage, health, kills, spawns, wave state, upgrades, ladder progress, bot/enemy AI. Clients only send inputs and requests, and the host checks them. Never trust a client to report damage or kills.
 2. **Multiplayer from day one:** test every gameplay feature with 2 instances (`Debug -> Customize Run Instances`).
 3. **Bots and enemies run only on the host** and replicate via `NetEntity`.
 4. **Composition over deep inheritance:** build players, bots, and enemies from `HealthComponent`, `HitboxComponent`, `WeaponComponent`.
@@ -52,7 +52,7 @@ Rules marked **[linted]** are enforced mechanically in ~26 ms by `tools/arch_lin
 6. **Tuning numbers live in Resources (`.tres`), never in code:** `WeaponData`, `UpgradeData`, `EnemyData`, `WaveSchedule`, `WaveModifier`, `BotProfile`, `MatchSettings`.
 7. **Mode logic stays in `modes/` [linted]:** shared systems never check which mode is running.
 8. **Only the three autoloads (`EventBus`, `NetworkManager`, `GameSettings`).** Ask before adding another.
-9. **Networking follows `docs/NETCODE.md` [linted]:** continuous state via `NetEntity` snapshots (never `MultiplayerSynchronizer`), player actions via `InputCommand`, one-off messages via `NetChannel`, deterministic `Player.simulate()`, and auto-hashed `Handshake.protocol()`.
+9. **Networking follows `docs/NETCODE.md` [linted]:** continuous state via `NetEntity` snapshots (never `MultiplayerSynchronizer`), player actions via `InputCommand`, one-off messages via `NetChannel`, deterministic `Player.simulate()`, and a protocol id generated from the wire-format files (`shared/network/protocol_id.gd`).
 
 ## Code style
 - `snake_case` files/vars/funcs, `PascalCase` `class_name`, `UPPER_SNAKE` constants, past-tense signals (`died`, `wave_cleared`).
@@ -60,7 +60,7 @@ Rules marked **[linted]** are enforced mechanically in ~26 ms by `tools/arch_lin
 - No commented-out or unused code; no `TODO` without an issue number (`# TODO(#42): ...`) **[linted]**.
 
 ## Verification tiers & CI rules
-- **Iterating (`.\tools\check.ps1 -Fast`, ~3–6 s):** skips unchanged `--import`, runs `arch_lint.py`, changelog validation, changed-file `gdlint`/`gdformat`, and 1-hop TDAD scoped GUT tests in parallel.
+- **Iterating (`.\tools\check.ps1 -Fast`):** skips unchanged `--import`, runs `arch_lint.py`, changelog validation, changed-file `gdlint`/`gdformat`, and 1-hop TDAD scoped GUT tests in parallel.
 - **Pre-PR (`.\tools\check.ps1 -Changed`):** runs full GUT, full `lint`/`format`/`arch`, plus the scoped smoke scenarios from `tools/check_scope.json` (docs-only runs none).
 - **Big change (`.\tools\check.ps1 -Smoke` + `full-checks` label):** netcode, autoloads, player, `main.tscn`, `project.godot`, `modes/game_mode.gd`, check tools, unmapped files, or >25 changed files.
 - **Timing scenarios (`F`, `G`, `H`, `I`):** unreliable locally if the Godot editor or a game window is open; let CI decide rather than loosening budgets.

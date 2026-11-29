@@ -8,7 +8,7 @@ description: Add a damage type (like Kinetic, Pierce, Blast, Arcane) or an enemy
 Area: `shared/components/` (both developers review), `enemies/`, `weapons/`. How counters work:
 every hit has a damage type (`shared/components/damage_type.gd`), every enemy has traits
 (`EnemyTrait`, `enemies/enemy_trait.gd`), and the host multiplies the damage by the target's
-traits for that type (`HealthComponent.type_multipliers`, set by `enemies/chaser.gd`). The type
+traits for that type (`HealthComponent.type_multipliers`, set by `enemies/enemy_visuals.gd`). The type
 never travels on the network: the host takes it from its own `WeaponData` or `PetData`.
 
 ## A new trait (data only)
@@ -34,7 +34,7 @@ never travels on the network: the host takes it from its own `WeaponData` or `Pe
    `add-weapon`) or a pet (`damage_type` in `pets/data/<pet>.tres`). A new source of damage
    passes the type to `HitboxComponent.hit(damage, source_id, push, damage_type)`.
 4. No network change: the type is host only. If a client ever needs to see it (a hit colour),
-   that is a network format change: bump `Handshake.PROTOCOL`.
+   that is a network format change: `.\tools\check.ps1 -Fast -Fix` updates the protocol id.
 5. **Tests:** `tests/enemies/test_enemy_trait.gd` (`test_every_type_has_a_name` and the table),
    and whatever deals it (`tests/weapons/test_weapon_set.gd` `test_damage_types`, or
    `tests/pets/test_pets.gd`).

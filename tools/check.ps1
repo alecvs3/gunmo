@@ -6,8 +6,8 @@
 #   .\tools\check.ps1                 full local checks except smoke (about 25-30 seconds)
 #   .\tools\check.ps1 -Smoke          also the smoke scenarios A-I (about 2.5 more minutes)
 #   .\tools\check.ps1 -Smoke -Scenarios A,E   only those smoke scenarios
-#   .\tools\check.ps1 -Only tests     one step: import, tests, arch, lint, format or smoke
-#   .\tools\check.ps1 -Fix            run gdformat (fixes formatting) before checking
+#   .\tools\check.ps1 -Only tests     one step: import, tests, arch, lint, format, export or smoke
+#   .\tools\check.ps1 -Fix            run gdformat and update the protocol id before checking
 #   .\tools\check.ps1 -Changed        full checks + only the smoke scenarios this branch needs
 #                                     (tools/check_scope.json); -Base sets compare ref (origin/main)
 # Godot is found from -Godot, the GODOT environment variable, PATH, or the usual folders.
@@ -16,7 +16,7 @@ param(
     [string]$Godot = "",
     [switch]$Fast,
     [switch]$Smoke,
-    [ValidateSet("", "import", "tests", "arch", "lint", "format", "smoke")]
+    [ValidateSet("", "import", "tests", "arch", "lint", "format", "export", "smoke")]
     [string]$Only = "",
     [switch]$Fix,
     [string[]]$Scenarios = @(),
@@ -146,6 +146,8 @@ function Step-Arch {
         $chlogOut = @(& python $chlogScript --check 2>&1 | ForEach-Object { "$_" })
         $chlogOk = $LASTEXITCODE -eq 0
     }
+    $protoOut = @(& python (Join-Path $PSScriptRoot "protocol_id.py") --check 2>&1 | ForEach-Object { "$_" })
+    $protoOk = $LASTEXITCODE -eq 0
     $toolTestScript = Join-Path $root "tests\tools\test_tooling.py"
     $toolOk = $true
     $toolOut = @()
@@ -153,8 +155,8 @@ function Step-Arch {
         $toolOut = @(& python -m unittest $toolTestScript 2>&1 | ForEach-Object { "$_" })
         $toolOk = $LASTEXITCODE -eq 0
     }
-    if ($archOk -and $chlogOk -and $toolOk) { return @{ Ok = $true; Detail = "clean" } }
-    $lines = @($out) + @($chlogOut) + @($toolOut)
+    if ($archOk -and $chlogOk -and $protoOk -and $toolOk) { return @{ Ok = $true; Detail = "clean" } }
+    $lines = @($out) + @($chlogOut) + @($protoOut) + @($toolOut)
     return @{ Ok = $false; Detail = "architecture/tooling violation(s)"; Lines = $lines }
 }
 
@@ -179,6 +181,13 @@ function Step-Format {
     }
 }
 
+# An exported build has no .gd sources, so it must still get the same protocol id.
+function Step-Export([string]$Exe) {
+    $out = @(& python (Join-Path $PSScriptRoot "check_export.py") --godot $Exe 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -eq 0) { return @{ Ok = $true; Detail = "$($out[-1])" } }
+    return @{ Ok = $false; Detail = "exported build check failed"; Lines = $out }
+}
+
 function Step-Smoke([string]$Exe) {
     $smokeLogs = Join-Path $LogDir "smoke"
     $output = & (Join-Path $root "tests\net\run_smoke.ps1") -Godot $Exe -LogDir $smokeLogs -Only $Scenarios *>&1
@@ -188,7 +197,7 @@ function Step-Smoke([string]$Exe) {
     return @{ Ok = $ok; Detail = "$passed roles passed (logs: $smokeLogs)"; Lines = $failures }
 }
 
-$needsGodot = (Wants "import") -or (Wants "tests") -or (Wants "smoke")
+$needsGodot = (Wants "import") -or (Wants "tests") -or (Wants "export") -or (Wants "smoke")
 if ($needsGodot -and -not $exe) {
     Write-Host "Godot 4.7.2 (console exe) not found. Pass -Godot <path> or set GODOT." -ForegroundColor Red
     exit 2
@@ -201,6 +210,9 @@ if ($Changed) {
     Write-Host "Smoke scenarios for this change (vs $Base): $($scope.Text)"
     foreach ($line in @($scope.Why | Select-Object -First 10)) { Write-Host "         $line" }
 }
+
+# Before any Godot step, so they all see the updated protocol id.
+if ($Fix) { & python (Join-Path $PSScriptRoot "protocol_id.py") --write | Out-Null }
 
 if (Wants "import") { $results["import"] = Step-Import $exe }
 
@@ -246,10 +258,12 @@ if ($runParallelTestsAndLint) {
     if (Wants "format") { $results["format"] = Step-Format }
 }
 
+if ((Wants "export") -and $importOk) { $results["export"] = Step-Export $exe }
+
 if (Wants "smoke") { $results["smoke"] = Step-Smoke $exe }
 
 $allOk = $true
-foreach ($name in @("import", "tests", "arch", "lint", "format", "smoke")) {
+foreach ($name in @("import", "tests", "arch", "lint", "format", "export", "smoke")) {
     if (-not $results.Contains($name)) { continue }
     $result = $results[$name]
     $mark = if ($result.Ok) { "PASS" } else { "FAIL" }

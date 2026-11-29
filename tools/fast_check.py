@@ -27,6 +27,7 @@ TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(TOOLS_DIR)
 sys.path.insert(0, TOOLS_DIR)
 
+import protocol_id  # noqa: E402
 import select_tests  # noqa: E402
 
 
@@ -84,6 +85,14 @@ def step_changelog() -> dict:
         return {"ok": True, "detail": "clean", "lines": [], "s": dt}
     lines = [ln for ln in (proc.stdout + "\n" + proc.stderr).splitlines() if ln.strip()]
     return {"ok": False, "detail": "invalid fragment(s)", "lines": lines[:10], "s": dt}
+
+
+def step_protocol() -> dict:
+    t0 = time.perf_counter()
+    ok = protocol_id.is_current()
+    lines = [] if ok else [f"{protocol_id.TARGET} is out of date: run check.ps1 -Fast -Fix and commit it"]
+    detail = "current" if ok else "out of date"
+    return {"ok": ok, "detail": detail, "lines": lines, "s": time.perf_counter() - t0}
 
 
 def step_lint(changed_gd: list[str]) -> dict:
@@ -195,6 +204,8 @@ def main() -> int:
     os.makedirs(args.log_dir, exist_ok=True)
     stamp_file = os.path.join(args.log_dir, "import_fingerprint.sha256")
 
+    if args.fix:
+        protocol_id.write()
     changed = select_tests.get_changed_files(REPO_ROOT, args.base)
     plan = select_tests.select_impacted_tests(REPO_ROOT, changed)
     imp_needed, fp = select_tests.is_import_needed(REPO_ROOT, stamp_file)
@@ -212,6 +223,7 @@ def main() -> int:
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
         f_arch = ex.submit(step_arch)
         f_chlog = ex.submit(step_changelog)
+        f_proto = ex.submit(step_protocol)
         f_lint = ex.submit(step_lint, plan["changed_gd"])
         f_fmt = ex.submit(step_format, plan["changed_gd"], args.fix)
         f_tests = ex.submit(step_tests, args.godot, args.log_dir, plan)
@@ -219,11 +231,12 @@ def main() -> int:
         results["tests"] = f_tests.result()
         results["arch"] = f_arch.result()
         results["changelog"] = f_chlog.result()
+        results["protocol"] = f_proto.result()
         results["lint"] = f_lint.result()
         results["format"] = f_fmt.result()
 
     all_ok = True
-    for name in ("import", "tests", "arch", "changelog", "lint", "format"):
+    for name in ("import", "tests", "arch", "changelog", "protocol", "lint", "format"):
         r = results[name]
         mark = "SKIP" if r.get("skipped") else ("PASS" if r["ok"] else "FAIL")
         print(f"{mark:<6} {name:<9} {r['detail']} ({r['s']:.2f}s)")

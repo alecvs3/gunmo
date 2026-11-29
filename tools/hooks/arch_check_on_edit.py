@@ -1,8 +1,8 @@
-"""Claude Code PostToolUse hook: instant (~26 ms) architecture guardrail after editing a .gd file.
+"""Claude Code PostToolUse hook: architecture guardrail after editing a .gd file.
 
 Reads the hook payload (JSON) from stdin. If the edited file is a production .gd script,
-runs tools/arch_lint.py and prints remediation instructions ONLY if that edited file has a
-violation (silent exit 0 when clean, adding zero context tokens on valid edits).
+runs tools/arch_lint.py and reports only that file's violations (exit 2, so the agent sees
+them; silent exit 0 when clean).
 """
 
 from __future__ import annotations
@@ -45,10 +45,10 @@ def main() -> int:
     if not mine:
         return 0
 
-    # Non-blocking remediation feedback directly in tool output so the agent fixes in 1 turn.
+    # Exit code 2 is what makes Claude Code show stderr to the agent (the edit itself stays).
     sys.stderr.write("Architecture lint alert on " + rel + ":\n")
     sys.stderr.write(arch_lint.format_remediation(mine) + "\n")
-    return 0
+    return 2
 
 
 if __name__ == "__main__":

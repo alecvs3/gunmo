@@ -25,9 +25,8 @@ spawn-time constants are a `SpawnSync` property.
      see it. `restore()` if prediction must rewind to it (anything `simulate()` reads or writes).
    - Enemy: `capture_net_state()` / `apply_net_state()` in its script.
    - Match: the mode sets it on `state` before `publish_state()`.
-4. **Protocol id:** `Handshake.protocol()` in `shared/network/handshake.gd` auto-hashes the
-   wire-format scripts (including `shared/network/states/`), so no manual bump is needed unless
-   you introduce a brand-new wire-format script not yet listed in `Handshake.PROTOCOL_SOURCES`.
+4. **Protocol id:** run `.\tools\check.ps1 -Fast -Fix` and commit `shared/network/protocol_id.gd`.
+   `tools/protocol_id.py` finds every wire-format file itself; the checks fail while it is stale.
 5. **Tests:**
    - `tests/shared/network/test_net_state_fields.gd` round-trips every field by reflection and
      fails if you missed encode/decode/copy.

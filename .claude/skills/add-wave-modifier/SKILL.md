@@ -39,11 +39,11 @@ scenarios).
    (`modes/waves/difficulty/*_axis.gd`, recipe `tune-wave-difficulty`), or its waves won't get
    any easier or harder on paper. Anything that changes damage taken goes through
    `WaveModifier.taken()`, which the score reads for Kinetic.
-2. Apply it in the enemy (`enemies/chaser.gd` `_apply_modifiers`), on the host for anything that
+2. Apply it in the enemy (`enemies/enemy_visuals.gd` `apply_modifiers`), on the host for anything that
    matters. Every peer may apply looks.
 3. Add a test for how it combines.
-4. More than 8 modifiers means a wider mask: a network format change that bumps
-   `Handshake.PROTOCOL` (`shared/network/handshake.gd`).
+4. More than 8 modifiers means a wider mask: a network format change
+   (`.\tools\check.ps1 -Fast -Fix` updates the protocol id).
 
 Iterate with `.\tools\check.ps1 -Fast`, run `.\tools\check.ps1 -Changed` (scenario D checks
 modifiers reach the client) before opening a PR, and add a JSON fragment in `docs/changelog.d/`

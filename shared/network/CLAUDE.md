@@ -23,7 +23,8 @@ Read `docs/NETCODE.md` for the full design. This page is the short version for w
 | `rate_limiter.gd` | Host: per-client limits on command packets and requests (NetChannel drops the extra; numbers in `NetworkConfig`) |
 | `command_queue.gd` | Host: one player's inputs waiting to run, with a small playout buffer only when they stall |
 | `lag_compensator.gd`, `position_history.gd` | Shots hit what the shooter saw (rewind up to `max_rewind`) |
-| `handshake.gd`, `join_gate.gd`, `build_info.gd` | Who may join: same `PROTOCOL` and build, lobby not full |
+| `handshake.gd`, `join_gate.gd`, `build_info.gd` | Who may join: same protocol id and build, lobby not full |
+| `protocol_id.gd` | Generated: a hash per wire-format file, where the protocol id comes from |
 | `ping_tracker.gd`, `net_stats.gd`, `jitter_meter.gd`, `net_log.gd` | Measurements for F3, the logs and the latency checks |
 | `latency_budget.gd`, `latency_budget.tres` | The input-delay and smoothing goals, checked by smoke scenario G |
 | `latency_policy.gd`, `default_latency_policy.tres` | How a match hides latency (predicted hit effects, fair contact...): each mode sets its own (`modes/data/*_latency.tres`); read it from `NetworkManager.latency_policy`, never by asking which mode runs. The default turns everything off |
@@ -32,8 +33,9 @@ Read `docs/NETCODE.md` for the full design. This page is the short version for w
 Tuning lives in `default_network_config.tres` (`NetworkConfig`), never in code.
 
 ## Rules that aren't obvious
-- **Changing a network format means bumping `Handshake.PROTOCOL`** in `handshake.gd`, so older
-  builds are refused instead of misreading packets. Formats include any `NetState` layout,
+- **Changing a network format means a new protocol id**: run `.\tools\check.ps1 -Fast -Fix` and
+  commit `protocol_id.gd`, so older builds are refused instead of misreading packets. Never read
+  scripts at runtime for this: exported builds have none (`tools/check_export.py` checks). Formats include any `NetState` layout,
   `InputCommand`, the snapshot header, and event or request payloads.
 - **Never use a continuous `MultiplayerSynchronizer`.** Spawn-time properties (`SpawnSync`) are fine.
 - **Clients' data is untrusted.** Clamp and check everything decoded from a client: sizes,

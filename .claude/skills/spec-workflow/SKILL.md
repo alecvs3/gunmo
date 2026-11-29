@@ -24,7 +24,7 @@ Before editing code, distill orientation into a compact `SPEC.json` handoff in y
 
 - **`goal`**: 1–2 sentence problem statement.
 - **`files_create` / `files_modify`**: Exact file paths to touch and why.
-- **`contracts`**: Public signatures, signals, `@export` fields, or wire-protocol changes (and whether `Handshake.PROTOCOL` in `shared/network/handshake.gd` must bump).
+- **`contracts`**: Public signatures, signals, `@export` fields, or wire-protocol changes (a wire change means `.\tools\check.ps1 -Fast -Fix` to update `shared/network/protocol_id.gd`).
 - **`invariants`**: Host authority, deterministic simulation RNG, architecture limits (`tools/arch_lint.py`), and mode isolation.
 - **`acceptance_checks`**: Concrete behavioral assertions and the exact test files / checks that verify them.
 

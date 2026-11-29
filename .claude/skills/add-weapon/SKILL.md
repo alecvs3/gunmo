@@ -38,7 +38,7 @@ Area: **Alex** (`weapons/`, `upgrades/`). A weapon is data only, unless it needs
      or `weapons/bullet.gd`.
    - Keep `Player.simulate()` deterministic: randomness comes from `WeaponComponent.shot_seed`.
    - If the shot announcement must carry it, change the event in `weapons/projectile_system.gd`
-     and bump `Handshake.PROTOCOL` (`shared/network/handshake.gd`).
+     and update the protocol id (`.\tools\check.ps1 -Fast -Fix`).
    - If it changes stats under upgrades, update `upgrades/player_stats.gd` and its tests.
 5. **Tests:**
    - Add what makes it different to `tests/weapons/test_weapon_set.gd`, and its damage type to
