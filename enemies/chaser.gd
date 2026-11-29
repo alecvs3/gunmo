@@ -32,6 +32,9 @@ const CROWD := preload("res://enemies/behaviours/data/crowd.tres")
 var data_path: String = ""
 ## The wave's modifiers (bitmask); set before spawning, synced once.
 var modifier_mask: int = 0
+## Host: the navigation map to path on, set before spawning (Level.add_enemy gives big bodies
+## the big-body map). Invalid = the world's default map.
+var navigation_map: RID
 ## Host: slowed and hexed by pets (EnemyStatus). Clients: the flags from the snapshot.
 var status := EnemyStatus.new()
 
@@ -61,6 +64,12 @@ static func body_reach(data: EnemyData) -> float:
 	return BODY_HALF_SIZE * data.body_scale * sqrt(2.0)
 
 
+## Pure: whether a `data` enemy needs the level's big-body walking map. The normal map fits the
+## standard body; anything bigger (bosses) snags on corners there (#211).
+static func needs_large_navigation(data: EnemyData) -> bool:
+	return data.body_scale > 1.0
+
+
 func _ready() -> void:
 	if not multiplayer.is_server():
 		_load_data_from_host()
@@ -86,6 +95,8 @@ func _ready() -> void:
 			EventBus.enemy_damaged.emit(self, amount, source_id)
 	)
 	add_to_group(Groups.ENEMIES)
+	if navigation_map.is_valid():
+		_agent.set_navigation_map(navigation_map)
 	_motion.configure(enemy_data)
 	if enemy_data.shield != null:
 		hitbox().guard = _shield_blocks

@@ -50,6 +50,9 @@ final boss). The HUD's boss bar (`ui/boss_bar.gd`) finds it through `Groups.BOSS
 Give it a low `heal_received` (the bosses use 0.1): support pulses and Regenerating heal a
 share of max health, so a boss at 1.0 out-heals the players. `tests/enemies/test_bosses.gd`
 auto-discovers every `.tres` in `enemies/data/bosses/` via `ContentRegistry` and checks this.
+A `body_scale` above 1 paths on the level's big-body walking map (`Level.large_body_clearance`,
+50 px), so it fits round corners. If the new body reaches farther (`ChaserEnemy.body_reach`),
+raise that clearance; `tests/levels/test_map_check.gd` fails until it fits.
 
 ## A new behaviour (keeps distance, ranged, ...)
 - **Movement:** extend `EnemyMovement` (`enemies/behaviours/enemy_movement.gd`) and override

@@ -3,6 +3,7 @@ extends GutTest
 ## the navigation mesh, not inside a wall, and can reach every other one.
 
 const MAPS_FOLDER: String = "res://levels/data/"
+const ENEMIES_FOLDER: String = "res://enemies/data/"
 
 
 func _maps() -> Array[MapData]:
@@ -12,6 +13,19 @@ func _maps() -> Array[MapData]:
 			var map := load(MAPS_FOLDER + file) as MapData
 			if map != null:
 				found.append(map)
+	return found
+
+
+## Every EnemyData under `folder`, subfolders included.
+func _enemies(folder: String) -> Array[EnemyData]:
+	var found: Array[EnemyData] = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".tres"):
+			var data := load(folder + file) as EnemyData
+			if data != null:
+				found.append(data)
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(_enemies(folder + sub + "/"))
 	return found
 
 
@@ -80,3 +94,21 @@ func test_match_settings_pick_a_map() -> void:
 		var settings: MatchSettings = load(path)
 		assert_not_null(settings.map, path + " names its map")
 		assert_true(settings.map.scene.can_instantiate())
+
+
+## #211: the big-body walking map leaves room for the biggest enemy, or it snags on corners.
+func test_every_enemy_fits_every_maps_large_body_map() -> void:
+	var enemies: Array[EnemyData] = _enemies(ENEMIES_FOLDER)
+	assert_gt(enemies.size(), 0, "found the enemies")
+	for map in _maps():
+		var level: Level = await _load(map)
+		assert_not_null(level.large_body_region, map.display_name + " has a big-body map")
+		for data in enemies:
+			var reach: float = ChaserEnemy.body_reach(data)
+			var room: float = level.large_body_clearance
+			if not ChaserEnemy.needs_large_navigation(data):
+				room = level.navigation_region.navigation_polygon.agent_radius
+			assert_lte(reach, room, "%s fits on %s" % [data.display_name, map.display_name])
+		remove_child(level)
+		level.free()
+		await wait_physics_frames(2)
