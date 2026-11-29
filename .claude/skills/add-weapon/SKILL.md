@@ -8,7 +8,8 @@ description: Add a new gun to the game (shop, Gun Game ladder or both). Use when
 Area: **Alex** (`weapons/`, `upgrades/`). A weapon is data only, unless it needs a new mechanic.
 
 1. **Create `weapons/data/<name>.tres`** (a `WeaponData`, `weapons/weapon_data.gd`). Copy the
-   closest existing weapon and change its numbers: `display_name`, `pose` (GUN, MACHINE or
+   closest existing weapon and change its numbers: `display_name`, `slot` (PRIMARY,
+   SECONDARY or UTILITY: which key it sits on, `player/weapon_slots.gd`), `pose` (GUN, MACHINE or
    SILENCER: how the character holds it), `price`, `pellets`, `pierce`, `damage`, `fire_rate`,
    `bullet_speed`, `bullet_lifetime`, `spread`, `magazine_size`, `reload_time`, `bullet_radius`,
    `knockback`, `damage_type` (Kinetic for an ordinary gun; Pierce, Blast or Arcane make it a

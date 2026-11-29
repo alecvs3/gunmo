@@ -45,6 +45,9 @@ func capture() -> PlayerNetState:
 	state.teleport_count = player.teleport_count
 	state.last_command = player.last_command
 	state.weapon_index = loadout.weapon_index
+	state.slot_weapons = loadout.slots.weapons.duplicate()
+	state.active_slot = loadout.slots.active
+	state.slot_ammo = loadout.slots.ammo.duplicate()
 	state.upgrade_levels = loadout.levels.duplicate()
 	state.credits = wallet.credits
 	state.path_owned = loadout.path.owned
@@ -76,7 +79,8 @@ func restore(raw_state: NetState) -> void:
 	player.move_velocity = state.move_velocity
 	knockback.velocity = state.knockback
 	player.aim = state.aim
-	loadout.load_state(state.weapon_index, state.upgrade_levels)
+	var slots := WeaponSlots.from_state(state.slot_weapons, state.active_slot, state.slot_ammo)
+	loadout.load_state(state.weapon_index, state.upgrade_levels, slots)
 	wallet.apply_replicated(state.credits)
 	weapon.restore(state.ammo, state.cooldown_left, state.reload_left)
 	health.apply_replicated(state.health)

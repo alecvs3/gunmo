@@ -22,6 +22,9 @@ const NOT_PUBLIC: Array[String] = [
 	"PlayerNetState.buff_move",
 	"PlayerNetState.cores",
 	"PlayerNetState.path_stepped",
+	"PlayerNetState.slot_weapons",
+	"PlayerNetState.active_slot",
+	"PlayerNetState.slot_ammo",
 ]
 const KINDS: Array[int] = [NetKinds.PLAYER, NetKinds.ENEMY, NetKinds.MATCH]
 ## Integer fields packed into fewer bits: "Class.field" -> how many values fit.
@@ -99,11 +102,11 @@ func _value_unlike(current: Variant) -> Variant:
 			return current + _rng.randi_range(1, 400) * 0.25
 		TYPE_VECTOR2:
 			return current + Vector2(_rng.randi_range(1, 400), -_rng.randi_range(1, 400)) * 0.25
-		TYPE_PACKED_BYTE_ARRAY:
-			var bytes: PackedByteArray = (current as PackedByteArray).duplicate()
-			for i in bytes.size():
-				bytes[i] = _rng.randi_range(1, 200)
-			return bytes
+		TYPE_PACKED_BYTE_ARRAY, TYPE_PACKED_INT32_ARRAY:
+			var numbers: Variant = current.duplicate()
+			for i in numbers.size():
+				numbers[i] = _rng.randi_range(1, 200)
+			return numbers
 	fail_test("no test value for type %d" % typeof(current))
 	return current
 

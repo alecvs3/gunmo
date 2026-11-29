@@ -155,12 +155,23 @@ func simulate(command: InputCommand, replaying: bool) -> void:
 	move_and_slide()
 	_net_sync.knockback.bounce_off_collisions(self)
 	_net_sync.knockback.step(delta)
+	_switch_slot(command.slot_request(), stats.swap_time)
 	var wants_fire: bool = command.has(InputCommand.FIRE)
 	var fired: bool = _loadout.weapon.step(delta, wants_fire, command.has(InputCommand.RELOAD))
 	if fired and not replaying:
 		PlayerShooter.fire(
 			self, _loadout.weapon, _loadout.look, _hitbox.team, command, multiplayer.is_server()
 		)
+
+
+## Keys 1-3 ask for a slot, the mouse wheel for the next or previous filled one.
+func _switch_slot(request: int, swap_time: float) -> void:
+	if request == InputCommand.NO_SLOT:
+		return
+	var slots: WeaponSlots = _loadout.slots
+	if request == InputCommand.NEXT_SLOT or request == InputCommand.PREVIOUS_SLOT:
+		request = slots.cycled(1 if request == InputCommand.NEXT_SLOT else -1)
+	_loadout.switch_to(request, swap_time)
 
 
 ## What the HUD shows about this player.

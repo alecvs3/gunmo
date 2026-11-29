@@ -86,7 +86,7 @@ func _purchase_problem(
 		)
 	if kind == ShopRules.KIND_WEAPON:
 		return ShopRules.check_weapon(
-			shop_open, catalog, index, loadout.weapon_index, wallet.credits
+			shop_open, catalog, index, loadout.held_in_slot_of(index), wallet.credits
 		)
 	if kind == ShopRules.KIND_PET:
 		return ShopRules.check_pet(

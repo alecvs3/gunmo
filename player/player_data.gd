@@ -12,6 +12,9 @@ extends Resource
 ## Seconds from top speed to a stop after letting go (0 = instant).
 @export_range(0.0, 2.0) var deceleration_time: float = 0.0
 
+## Seconds after switching weapon slots before the new gun can fire (a reload in progress is
+## cancelled; WeaponSlots).
+@export_range(0.0, 2.0) var swap_time: float = 0.3
 ## Seconds the camera takes to catch up with the player. 0 = locked on (no camera lag).
 @export_range(0.0, 1.0) var camera_follow_time: float = 0.0
 ## Seconds the camera takes to catch up with a teammate you spectate while down.

@@ -65,6 +65,9 @@ guns are Kinetic. Recipe: `add-damage-type`.
   your screen the hurt sound and marker play at once (`reached_us`,
   `LatencyPolicy.predict_own_hurt`); the host's `EVENT_HURT` names the shot, so they don't play
   twice.
+- `WeaponData.slot` (primary, secondary or utility) is the slot a gun goes in
+  (`player/weapon_slots.gd`): the pistol is the secondary, the rest are primaries. A new gun
+  sets it.
 - Weapons are referred to by **index in the shop catalog** (`upgrades/data/shop_catalog.tres`)
   everywhere on the network. Gun Game ladder entries must be in that catalog.
 - Changing an event's payload is a network format change: `.\tools\check.ps1 -Fast -Fix` updates

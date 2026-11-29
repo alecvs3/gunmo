@@ -31,7 +31,8 @@ static func check_upgrade(
 	return ""
 
 
-## "" if the weapon may be bought, otherwise why not.
+## "" if the weapon may be bought, otherwise why not. `current_index` is the gun already in the
+## slot this weapon goes in (PlayerLoadout.held_in_slot_of).
 static func check_weapon(
 	shop_open: bool, catalog: ShopCatalog, index: int, current_index: int, credits: int
 ) -> String:

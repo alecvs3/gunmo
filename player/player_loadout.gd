@@ -23,7 +23,12 @@ var pet_tier: int = 0
 ## the snapshot carries them to the predicting owner.
 var fire_rate_bonus: float = 0.0
 var move_bonus: float = 0.0
-var weapon_index: int = 0
+## The gun in each slot and which one is in hand (the owner's snapshot carries all of it).
+var slots := WeaponSlots.new()
+## The gun in hand (index into the ShopCatalog's weapons); what others see you carry.
+var weapon_index: int:
+	get:
+		return slots.active_weapon()
 ## One level per catalog upgrade (fixed size, so it fits the snapshot).
 var levels := PackedByteArray()
 ## The player's base data with upgrades applied (move speed, max health).
@@ -34,6 +39,7 @@ var _base_player: PlayerData
 
 func _init() -> void:
 	levels.resize(ShopCatalog.MAX_UPGRADES)
+	_hold_starting_gun()
 
 
 ## Called by the player with its base data, before anything reads effective_player.
@@ -42,11 +48,43 @@ func configure(base_player: PlayerData) -> void:
 	_apply(true)
 
 
-## Host: switch weapons (full magazine; upgrades carry over).
+## Host: put a gun in its slot (replacing what was there) and take it in hand, with a full
+## magazine; upgrades carry over. The gun put away keeps its ammo.
 func equip_weapon(index: int) -> void:
+	if not catalog.is_weapon_index(index):
+		return
+	var slot: int = catalog.weapon(index).slot
+	slots.ammo[slots.active] = weapon.ammo
+	slots.put(slot, index)
+	slots.active = slot
+	_apply(true)
+
+
+## Host: hold only this gun, every other slot empty (a mode with one gun at a time).
+func equip_only(index: int) -> void:
 	if catalog.is_weapon_index(index):
-		weapon_index = index
-		_apply(true)
+		slots.clear()
+		equip_weapon(index)
+
+
+## Host and predicting owner (Player.simulate): take the gun in `slot` in hand. It comes out
+## with the ammo it was put away with and can't fire for `swap_time` seconds; a reload in
+## progress is cancelled. Returns false when there's nothing to switch to.
+func switch_to(slot: int, swap_time: float) -> bool:
+	if not slots.can_switch(slot):
+		return false
+	slots.ammo[slots.active] = weapon.ammo
+	slots.active = slot
+	_apply(true)
+	weapon.ammo = slots.ammo_in(slot, weapon.weapon_data.magazine_size)
+	weapon.cooldown_left = swap_time
+	return true
+
+
+## The gun already in the slot weapon `index` goes in (WeaponSlots.EMPTY if none): buying it
+## again is refused.
+func held_in_slot_of(index: int) -> int:
+	return slots.weapon(catalog.weapon(index).slot) if catalog.is_weapon_index(index) else -1
 
 
 ## Host: one more level of an upgrade. Returns false at the cap. More max health heals by the
@@ -116,9 +154,9 @@ func load_pet(pet: int, tier: int) -> void:
 	pet_tier = clampi(tier, 0, PetData.TIERS) if pet_index >= 0 else 0
 
 
-## Back to the starting weapon with no upgrades, no pet and an empty Path.
+## Back to the starting weapon (alone, in its slot) with no upgrades, no pet and an empty Path.
 func reset() -> void:
-	weapon_index = 0
+	_hold_starting_gun()
 	levels.fill(0)
 	pet_index = -1
 	pet_tier = 0
@@ -126,12 +164,19 @@ func reset() -> void:
 	_apply(true)
 
 
-## Clients: take the host's loadout from a snapshot (only does work when it changed).
-func load_state(index: int, state_levels: PackedByteArray) -> void:
-	var weapon_changed: bool = index != weapon_index and catalog.is_weapon_index(index)
+## Clients: take the host's loadout from a snapshot (only does work when it changed). Others
+## only learn the gun in hand (`held`); the owner also gets every slot (`state_slots`).
+func load_state(held: int, state_levels: PackedByteArray, state_slots: WeaponSlots = null) -> void:
+	var before: int = weapon_index
+	if state_slots != null and catalog.is_weapon_index(state_slots.active_weapon()):
+		slots = state_slots
+	elif state_slots == null and held != weapon_index and catalog.is_weapon_index(held):
+		slots.clear()
+		slots.put(catalog.weapon(held).slot, held)
+		slots.active = catalog.weapon(held).slot
+	var weapon_changed: bool = weapon_index != before
 	if not weapon_changed and state_levels == levels:
 		return
-	weapon_index = index if weapon_changed else weapon_index
 	levels = state_levels.duplicate()
 	levels.resize(ShopCatalog.MAX_UPGRADES)
 	_apply(weapon_changed)
@@ -149,6 +194,14 @@ func max_level(upgrade_index: int) -> int:
 
 func current_weapon() -> WeaponData:
 	return catalog.weapon(weapon_index)
+
+
+## Weapon 0 alone, in its own slot and in hand.
+func _hold_starting_gun() -> void:
+	var slot: int = catalog.weapon(0).slot
+	slots.clear()
+	slots.put(slot, 0)
+	slots.active = slot
 
 
 func _apply(new_weapon: bool) -> void:

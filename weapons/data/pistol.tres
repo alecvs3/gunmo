@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_wdata")
 display_name = "Pistol"
+slot = 1
 price = 0
 pellets = 1
 pierce = 0

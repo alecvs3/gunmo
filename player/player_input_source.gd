@@ -16,10 +16,20 @@ var scripted: InputCommand = null
 
 var _sequence: int = 0
 var _commands := CommandQueue.new()
+## A mouse-wheel turn waiting for the next command (InputCommand.NEXT_SLOT / PREVIOUS_SLOT).
+var _wheel_request: int = InputCommand.NO_SLOT
 
 
 func _process(_delta: float) -> void:
 	pivot.rotation = current_aim()
+
+
+## Only reaches here when no menu took the event, so scrolling a menu doesn't switch guns.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("slot_next"):
+		_wheel_request = InputCommand.NEXT_SLOT
+	elif event.is_action_pressed("slot_previous"):
+		_wheel_request = InputCommand.PREVIOUS_SLOT
 
 
 func configure_queue(config: NetworkConfig) -> void:
@@ -84,6 +94,11 @@ func _read_live_input(command: InputCommand) -> void:
 		command.buttons |= InputCommand.RELOAD
 	if Input.is_action_pressed("revive"):
 		command.buttons |= InputCommand.REVIVE
+	command.request_slot(_wheel_request)
+	_wheel_request = InputCommand.NO_SLOT
+	for slot in WeaponSlots.COUNT:
+		if Input.is_action_pressed("slot_%d" % (slot + 1)):
+			command.request_slot(slot)
 
 
 func _mouse_world_position() -> Vector2:
