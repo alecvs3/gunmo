@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "ui/map-picker",
+  "title": "Map picker in the main menu",
+  "area": "ui",
+  "summary": "The host picks the map (Test Arena, Outpost or The Pit) next to the mode. The menu lists every MapData in levels/data/ that supports the mode and starts on the mode's own map; clients get the host's map.",
+  "verified": "check.ps1 (864 tests); hosted all three maps in Waves, Gun Game and a rehearsal; no second player, no smoke"
+}
