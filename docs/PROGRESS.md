@@ -103,6 +103,10 @@ Added LiveWireAbility (12 s tether, 160-440 px safe band, solo arena stake varia
 Added understudy_profile.tres (5 acts: I Prologue through V Encore, 210 s target length), UnderstudyFactory wiring Strike/Supper/ShellGame/Shield/LateSelf/Click/Pull/Encore, and UnderstudyLook theatrical renderer with orbiting rattling half-masks.
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Weapon slots: primary, secondary, utility and switching (`weapons`, #221)
+Players carry a gun per slot (WeaponData.slot; the pistol is the secondary) and switch with keys 1/2/3 or the mouse wheel. Switching takes 0.3 s (PlayerData.swap_time), cancels a reload and keeps each gun's magazine; the request rides in the InputCommand buttons and the owner's snapshot carries every slot (131 / 35 bytes). Waves starts with the pistol and an empty primary; buying a gun puts it in its slot; Gun Game holds only the ladder gun (equip_only). The gun logic lives in PlayerArsenal (loadout.arsenal), keeping PlayerLoadout within its size limits.
+- **Verified:** check.ps1 -Fast, -Changed, -Smoke
+
 ### 2026-11-29 — Boss revamp PR 21: Shell Game and Encore abilities (`enemies`, feat/boss-pr21-shell-encore)
 Added ShellGameAbility (deterministic seeded 4-swap shuffle so every peer sees the same shuffle, BLAST anti-cheese guard, 4 s Vulnerable on correct pick) and EncoreAbility (deterministic 4-wedge musical sequence).
 - **Verified:** check.ps1 -Fast -Fix
