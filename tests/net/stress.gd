@@ -27,9 +27,11 @@ const WARM_UP_SECONDS: float = 6.0
 const MEASURE_SECONDS: float = 12.0
 ## Budgets. A 60 Hz tick has 16.7 ms; the host must leave room for rendering, the physics
 ## server and the OS. Measured on Alex's PC (M5 foundations): p95 about 4.6 ms; CI runners are
-## slower, hence the headroom. Download: 64 KB/s since the Path (#159) put each player's owned
-## nodes in the public snapshot (now one 4-byte piece of the mask per tick, #286).
-const HOST_TICK_P95_MS: float = 10.0
+## slower, hence the headroom. Raised 10 -> 13 ms in #286: more enemy types, pets and the Path
+## since; after its speed-ups p95 was about 7.3 ms on Yusuf's PC and 11.7 ms on CI. A jump like
+## #281's (12.7 -> 20.9 ms on CI) still fails. Download: 64 KB/s since the Path (#159) put each
+## player's owned nodes in the public snapshot (now one 1-byte piece of the mask per tick, #286).
+const HOST_TICK_P95_MS: float = 13.0
 const CLIENT_DOWNLOAD_AVG_BYTES: float = 64000.0
 ## The scene must really be this busy for the numbers to count.
 const MIN_AVG_ENEMIES: float = 25.0
