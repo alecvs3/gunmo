@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr7-arena-dim-danger",
+  "title": "Boss revamp PR 7: arena dimming, Layer 8 DangerOverlay, and boss-fight pet recolor",
+  "area": "enemies",
+  "summary": "Added FxPalette (locked boss danger palette, floor dimming with Reduced Darkness support, and pet blue/violet recoloring during boss fights), ArenaDimmer, Layer 8 DangerOverlay (follow_viewport_enabled, high-contrast danger lines, off-screen edge arrows), and PetEffects boss-fight tint hook.",
+  "verified": "check.ps1 -Fast -Fix"
+}

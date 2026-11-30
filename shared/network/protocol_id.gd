@@ -13,7 +13,7 @@ const HASHES: Dictionary = {
 	"modes/gun_game/gun_game_mode.tscn": "0eb46264785b",
 	"modes/wave_mode.gd": "8ee5903919fd",
 	"modes/wave_mode.tscn": "0eb46264785b",
-	"pets/pet_effects.gd": "12044901ff42",
+	"pets/pet_effects.gd": "66c6e3de0eb0",
 	"player/player.tscn": "1ac185e322b9",
 	"shared/feedback/feedback_system.gd": "419e2a525db4",
 	"shared/network/handshake.gd": "1a50bcfc8798",

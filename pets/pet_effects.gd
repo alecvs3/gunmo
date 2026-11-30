@@ -124,10 +124,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var boss_active: bool = not get_tree().get_nodes_in_group(Groups.BOSSES).is_empty()
 	for shown in _shown:
 		var progress: float = clampf(shown.age / shown.seconds, 0.0, 1.0)
 		var fade: float = 1.0 - progress
-		var color := Color(COLORS.get(shown.kind, Color.WHITE), fade)
+		var base_color: Color = COLORS.get(shown.kind, Color.WHITE)
+		if boss_active:
+			base_color = FxPalette.boss_pet_tint(shown.kind, base_color)
+		var color := Color(base_color, fade)
 		match shown.kind:
 			Kind.HEAL:
 				_draw_heal(shown, color)
