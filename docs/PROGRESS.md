@@ -15,6 +15,10 @@ Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, show
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
 
+### 2026-11-29 — Boss revamp PR 9: generic BotBossOrders for boss danger zones (`bots`, feat/boss-pr9-bot-orders)
+Added pure BotBossOrders (leave, stay_out, focus, hold_fire, bait, keep_distance) driven solely by BossDirector's published danger zones so bots react to Strike, Pull, Shield, Hold Your Fire, and Live Wire without boss-specific bot code.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 8: Strike ability, midpoint lightning VFX, and 0.4 s audio silence (`enemies`, feat/boss-pr8-strike)
 Implemented StrikeRules (flat/% max-HP floor with sqrt(armor), never one-shots from full, 220 px/s + 160 ms escape guarantee), StrikeAbility host runner, deterministic BoltGeometry midpoint-displacement lightning, StrikeFx presenter (8 px visual margin, 3-pass lightning, 9 s scorch, reduced_flash support), and BossAudio 0.4 s Strike silence dip/restore.
 - **Verified:** check.ps1 -Fast -Fix
