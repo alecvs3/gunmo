@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr12-force-fields",
+  "title": "Boss revamp PR 12: predicted deterministic ForceFields",
+  "area": "shared",
+  "summary": "Added shared/network/force_fields.gd for deterministic tick-indexed Pull force fields (0.7 speed-build scaling, personal PNR ring solver, 1.0 s rewind linger, 0.30 s early snap-shut lead, client_tick clamping) with host/client replay tests verifying < 8 px prediction error.",
+  "verified": "check.ps1 -Fast -Fix"
+}
