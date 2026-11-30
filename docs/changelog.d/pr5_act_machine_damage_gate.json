@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr5-act-machine-gate",
+  "title": "Boss revamp PR 5: pure ActMachine, AbilityBag, and DamageGate rules",
+  "area": "enemies",
+  "summary": "Added pure host-side boss rules under enemies/boss/: seeded AbilityBag (no back-to-back repeats), ActMachine (locked acts, 6 s minimum duration, soft enrage, healing exhaustion, diminishing stun returns), and DamageGate (shield routing, Tempest 0.5% act-HP cap, 2.0x damage-taken cap, act-floor clamping) with full unit tests.",
+  "verified": "check.ps1 -Fast -Fix"
+}
