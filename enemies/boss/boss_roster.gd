@@ -6,14 +6,12 @@ extends RefCounted
 const DUO_HP_BY_BOSS: Dictionary = {1: 9000, 2: 68000, 3: 236000}
 
 
-static func boss_id_for_wave(wave: int, rehearsal_boss_id: int = 0) -> int:
+## The revamped fight that takes over a boss with `data` (0 = none: a classic boss). A
+## rehearsal always runs its own fight.
+static func boss_id_for(data: EnemyData, rehearsal_boss_id: int = 0) -> int:
 	if rehearsal_boss_id > 0:
 		return rehearsal_boss_id
-	if wave <= 10:
-		return 1
-	if wave <= 20:
-		return 2
-	return 3
+	return data.revamp_boss_id if data != null else 0
 
 
 static func duo_hp_for(boss_id: int) -> int:
