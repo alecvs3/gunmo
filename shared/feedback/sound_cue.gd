@@ -12,3 +12,7 @@ extends Resource
 @export_range(1, 32) var max_at_once: int = 4
 ## World sounds: beyond this distance from the camera it is silent (pixels).
 @export_range(100.0, 5000.0) var max_distance: float = 1400.0
+## Audio bus to route this cue to (empty uses World for play_at and UI for play).
+@export var bus: StringName = &""
+## Mixing priority (higher values win when voice limits or ducking apply).
+@export_range(0, 10) var priority: int = 2

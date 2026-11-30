@@ -1,0 +1,299 @@
+{
+ "global": {
+  "hp_scale": {
+   "foster": [
+    0.6,
+    1,
+    1.37,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0
+   ],
+   "listener": [
+    0.6,
+    1,
+    1.37,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0
+   ],
+   "understudy": [
+    0.38,
+    1,
+    1.2,
+    2.05,
+    2.5,
+    2.95,
+    3.45,
+    3.9
+   ]
+  },
+  "add_scale": [
+   0.6,
+   1,
+   1.3,
+   1.6,
+   1.9,
+   2.2,
+   2.5,
+   2.8
+  ],
+  "crowd_dmg": [
+   0.8,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "basic_rate": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "bleed_fatigue": 4,
+  "add_bite": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "revive_fatigue": 1.0,
+  "free_revives": 2
+ },
+ "foster": {
+  "hp2": 9000,
+  "target": 88,
+  "add_hp": 18,
+  "add_dps": 0.35,
+  "opening_adds": 8,
+  "shield": 2100,
+  "shield2": 0.6,
+  "interrupt": 1,
+  "basic": {
+   "every": 1.6,
+   "dmg": 35,
+   "pct": 0.38
+  },
+  "dmg": {
+   "strike": 45,
+   "pct": 0.7,
+   "click": 45,
+   "bolt": 12,
+   "bite": 30
+  },
+  "acts": [
+   {
+    "share": 0.25,
+    "gap": 2.5,
+    "bag": [
+     "strike"
+    ],
+    "adds": 12
+   },
+   {
+    "share": 0.25,
+    "gap": 2.5,
+    "open": [
+     "shield"
+    ],
+    "bag": [
+     "supper",
+     "strike"
+    ],
+    "adds": 12
+   },
+   {
+    "share": 0.25,
+    "gap": 2.5,
+    "bag": [
+     "supper",
+     "strike"
+    ],
+    "adds": 10
+   },
+   {
+    "share": 0.25,
+    "gap": 2.0,
+    "open": [
+     "shield"
+    ],
+    "bag": [
+     "heart"
+    ]
+   }
+  ],
+  "revive_hp": 0.5
+ },
+ "listener": {
+  "hp2": 68000,
+  "target": 135,
+  "add_hp": 35,
+  "add_dps": 1.6,
+  "opening_adds": 12,
+  "shield": 7000,
+  "rotating": true,
+  "interrupt": 2500,
+  "basic": {
+   "every": 1.6,
+   "dmg": 15,
+   "pct": 0.28
+  },
+  "dmg": {
+   "strike": 60,
+   "pct": 0.64,
+   "click": 60,
+   "bolt": 16,
+   "bite": 40
+  },
+  "acts": [
+   {
+    "share": 0.2,
+    "gap": 2.5,
+    "bag": [
+     "strike",
+     "click"
+    ],
+    "adds": 5
+   },
+   {
+    "share": 0.22,
+    "gap": 2.5,
+    "open": [
+     "pull@.85"
+    ],
+    "bag": [
+     "strike",
+     "pull@.85"
+    ],
+    "adds": 8
+   },
+   {
+    "share": 0.2,
+    "gap": 2.5,
+    "open": [
+     "shield"
+    ],
+    "bag": [
+     "hold",
+     "click"
+    ],
+    "adds": 8
+   },
+   {
+    "share": 0.2,
+    "gap": 2.5,
+    "open": [
+     "blackout",
+     "pull@1"
+    ],
+    "bag": [
+     "strike",
+     "halo"
+    ],
+    "adds": 8
+   },
+   {
+    "share": 0.18,
+    "gap": 1.5,
+    "bag": [
+     "click",
+     "halo",
+     "pull@1"
+    ]
+   }
+  ]
+ },
+ "understudy": {
+  "hp2": 236000,
+  "target": 210,
+  "add_hp": 50,
+  "add_dps": 2.4,
+  "opening_adds": 14,
+  "shield": 18000,
+  "hollow": true,
+  "interrupt": 5500,
+  "basic": {
+   "every": 1.6,
+   "dmg": 15,
+   "pct": 0.25
+  },
+  "dmg": {
+   "strike": 75,
+   "pct": 0.69,
+   "click": 70,
+   "bolt": 20,
+   "bite": 50
+  },
+  "acts": [
+   {
+    "share": 0.18,
+    "gap": 2.5,
+    "bag": [
+     "strike",
+     "supper"
+    ],
+    "adds": 10
+   },
+   {
+    "share": 0.2,
+    "gap": 2.5,
+    "open": [
+     "shell"
+    ],
+    "bag": [
+     "strike",
+     "strike"
+    ],
+    "adds": 14
+   },
+   {
+    "share": 0.2,
+    "gap": 2.5,
+    "open": [
+     "wire",
+     "shield"
+    ],
+    "bag": [
+     "strike",
+     "hold"
+    ],
+    "adds": 6
+   },
+   {
+    "share": 0.24,
+    "gap": 2.5,
+    "bag": [
+     "late",
+     "strike",
+     "click"
+    ],
+    "adds": 0
+   },
+   {
+    "share": 0.18,
+    "gap": 1.5,
+    "bag": [
+     "encore",
+     "pull@1.2",
+     "late"
+    ]
+   }
+  ]
+ }
+}
