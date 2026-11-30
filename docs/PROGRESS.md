@@ -11,6 +11,18 @@ _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. D
 Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, showing each co-op teammate's player sprite on the left, name and color-coded health/downed bar in the middle, and live pet portrait (or a muted gray default pet silhouette) stacked over their equipped weapon on the right.
 - **Verified:** check.ps1 -Fast (756/756 GUT + arch + lint + format + changelog)
 
+### 2026-11-29 — Much stronger mobs and a steeper Waves difficulty curve (`enemies`, strain-pets-and-cores)
+Mid and late enemies have 2.6-3.3x health and 1.5-1.7x damage, swarmers, splitlings and bombers about 1.4-1.6x health, bosses 1.6-2.4x health, enemy bolts 1.4-1.5x damage; grunts and runners keep theirs. The difficulty curve climbs to 25.5 (was 12.57), so a duo's wave 25 is about twice the score. Bounties are 40% lower so the bigger waves don't pay for themselves. Player and pet numbers are unchanged.
+- **Verified:** check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), wave_report.ps1 before and after, balance seeds 1-3 on paper; not played
+
+### 2026-11-29 — The strain simulator counts pet passives, forks and the Banker's economy (`modes`, strain-pets-and-cores)
+The progression paper run now feeds PetModifiers into guns, health, crits and prices, picks the stronger tier 3 fork, and models Banker income (marks, Interest, dividend, Core Siphon, Core Priority, team discount), Soul-Forge stacks from real kills and the Path's bounty bonus. The paper buyer takes a Banker tier when it earns its price back within 8 waves. Known limit: the waves are not re-fitted; the average duo's wave 25 strain is far below its target, so pets and the Path need a balance pass first (see #138).
+- **Verified:** check.ps1 -Fast (770/770 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1 before and after; not played
+
+### 2026-11-29 — The strain simulator compares planned builds with unplanned play (`modes`, strain-pets-and-cores)
+BuildPlan routes (one per pet, in modes/waves/data/progression/builds) let a paper player head for Path goals, hold Cores, save for pet tiers and stick to a gun; balance_graphs.ps1 prints each pet's duo with and without a plan. The sim also counts Path procs and no longer credits overkill. tools/build_search.gd looks for each pet's strongest route again after a balance change.
+- **Verified:** check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1; not played
+
 ### 2026-11-29 — Enshrouded-style 60-node radial constellation Path system (`modes`, radial-path-skill-tree)
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
