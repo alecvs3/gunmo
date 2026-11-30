@@ -44,8 +44,10 @@ const DISPLACED_PX: float = 6.0
 const MIN_MELEE_FAIR_SHARE: float = 0.85
 const MAX_MELEE_GAP_P95_PX: float = 12.0
 ## Scheduled wind-up shots (latency plan step 6): the volley enemy's bullets that hit us were
-## all drawn on us (they reach us before they leave).
-const MIN_VOLLEY_VISIBLE_SHARE: float = 0.95
+## drawn on us (they reach us before they leave). Usually 97-100%, but a run has only 12-35
+## volley hits, so one or two misses on a busy CI runner dropped it under 95% (#289); 85% like
+## the other drawn-on-us checks (fairness.gd MIN_VISIBLE_SHARE) still catches a real breakage.
+const MIN_VOLLEY_VISIBLE_SHARE: float = 0.85
 ## Ticks of drawn positions the client keeps.
 const KEEP_TICKS: int = 600
 
