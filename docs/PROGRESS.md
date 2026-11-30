@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 15: Boss Rehearsal presets, best times, and RehearsalPanel (`modes`, feat/boss-pr15-rehearsal)
+Added BossRehearsal (wave 10/20/25 credit and Core presets, persistent personal best clear times and best Acts reached, Defeat-screen Rehearse This Boss label) and RehearsalPanel picker UI.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 14: FlashBudget, ScreenFx state machine, and Layer 5 ScreenFxLayer (`ui`, feat/boss-pr14-screen-fx)
 Added WCAG 2.2 FlashBudget limiter, pure ScreenFx state machine (6 s repeat immunity, 1.5 total-weight cap, comfort strength scaling), and Layer 5 ScreenFxLayer strictly beneath Layer 8 DangerOverlay.
 - **Verified:** check.ps1 -Fast -Fix
