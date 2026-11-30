@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr17-blackout",
+  "title": "Boss revamp PR 17: Blackout ability and Layer 5 BlackoutFx",
+  "area": "enemies",
+  "summary": "Added BlackoutAbility (12 s darkness, decaying shot-noise tracker hunting the loudest shooter, 40 dmg + Dread bite) and Layer 5 BlackoutFx (200 px / 350 px reduced_darkness sight radius, 320 px muzzle-flash cutouts, strictly below Layer 8 DangerOverlay).",
+  "verified": "check.ps1 -Fast -Fix"
+}
