@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr6-director-stage-events",
+  "title": "Boss revamp PR 6: BossDirector, BossStage, topic-5 BossEvents, and debug flags",
+  "area": "enemies",
+  "summary": "Added BossEvents (fixed 32-byte wire codec on NetChannel topic 5), BossAbility base runner, BossProfile resource, BossStage (all-peer state/signal receiver), BossDirector (host-side sidecar wiring ActMachine, AbilityBag, DamageGate, and late-joiner snapshots), and debug launch flags (--boss, --act, --seed, --god).",
+  "verified": "check.ps1 -Fast -Fix"
+}
