@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 23: Live Wire ability (`enemies`, feat/boss-pr23-live-wire)
+Added LiveWireAbility (12 s tether, 160-440 px safe band, solo arena stake variant, taut wire cuts crossing enemies for 30 dmg per 0.25 s, ORDER_KEEP_DISTANCE for bots) and registered it in UnderstudyFactory.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 22: The Understudy playable slice (Wave 25 5-act boss) (`enemies`, feat/boss-pr22-understudy)
 Added understudy_profile.tres (5 acts: I Prologue through V Encore, 210 s target length), UnderstudyFactory wiring Strike/Supper/ShellGame/Shield/LateSelf/Click/Pull/Encore, and UnderstudyLook theatrical renderer with orbiting rattling half-masks.
 - **Verified:** check.ps1 -Fast -Fix
