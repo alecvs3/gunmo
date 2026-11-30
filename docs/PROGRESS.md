@@ -7,6 +7,22 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-30 — Map picker in the main menu (`ui`, ui/map-picker)
+The host picks the map (Test Arena, Outpost or The Pit) next to the mode. The menu lists every MapData in levels/data/ that supports the mode and starts on the mode's own map; clients get the host's map.
+- **Verified:** check.ps1 (864 tests); hosted all three maps in Waves, Gun Game and a rehearsal; no second player, no smoke
+
+### 2026-11-30 — Stress test always measures 8 players; schedules keep their enemy limit; slimmer player snapshot (`shared`, fix/stress-budget-286)
+Smoke F's wave started before the bots joined on fast PCs (a 1-player wave) but after on CI (8 players, up to 72 enemies), so it passed locally and failed on CI. Its lobby now waits for all 8 players. SquadScaling's alive cap no longer passes a schedule's own max_alive (default waves raised to 72, so real matches keep 30/40/48/56). Other players' snapshots carry the Path owned mask one 1-byte piece per tick instead of all 16 bytes (the piece number in the flags byte) and the aim as a 2-byte angle (public player state 52 -> 35 bytes). Host speed-ups with the same results: a bot checks its current target before looking at every enemy, attacks check range before line of sight, and bullets and fair contact skip targets whose recorded positions are nowhere near (PositionHistory.bounds); the host no longer packs the full form of states no client gets. Smoke F's host tick budget is 13 ms (was 10): CI measured 11.7 ms after the speed-ups.
+- **Verified:** check.ps1 -Changed -Smoke
+
+### 2026-11-30 — Smoke D buys the Healer at the catalog's prices (`tools`, test/shop-smoke-prices-283)
+The shop smoke test still bought the Wizard at its old prices (200/400; 300/650 since the radial Path), so the host refused tier 2 and the scenario failed on main. It now adopts the Healer and reads both tier prices from the pet catalog, and gives the test Rally the Soldier's current four values.
+- **Verified:** check.ps1 -Changed -Smoke (smoke D)
+
+### 2026-11-30 — Only the default bosses become revamped boss fights (`enemies`, fix/classic-boss-282)
+Since the boss revamp was wired in, every boss of a wave was taken over by the revamped fight for its wave number (its health and abilities), including the small test boss of smoke scenario C, which could no longer be killed. EnemyData now has revamp_boss_id: the Brood Mother, Warden and Overlord name The Foster, The Listener and The Understudy, and a boss with 0 keeps its own health and phases. A rehearsal still runs its chosen fight.
+- **Verified:** check.ps1 -Changed -Smoke
+
 ### 2026-11-29 — Bottom-left co-op teammates HUD display (`ui`, ui/teammate-hud)
 Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, showing each co-op teammate's player sprite on the left, name and color-coded health/downed bar in the middle, and live pet portrait (or a muted gray default pet silhouette) stacked over their equipped weapon on the right.
 - **Verified:** check.ps1 -Fast (756/756 GUT + arch + lint + format + changelog)

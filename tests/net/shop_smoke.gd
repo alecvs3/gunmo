@@ -2,10 +2,10 @@ extends "res://tests/net/smoke_script.gd"
 ## Headless smoke test of the shop, credits, weapons and wave modifiers with a host and a
 ## client, using the quick match (1000 starting credits, a modifier from wave 1).
 ## The client buys the shotgun and a damage level (the host must apply both), then adopts the
-## Wizard pet and buys its second tier (the host must apply both and the client see them), tries
-## purchases
-## the host must refuse, then both clear the waves: the client's shotgun fires 6 pellets per
-## trigger pull, its hits are confirmed, it earns credits, and the wave's modifiers reach it.
+## Healer pet and buys its second tier (prices from the pet catalog; the host must apply both and
+## the client see them), tries purchases the host must refuse, then both clear the waves: the
+## client's shotgun fires 6 pellets per trigger pull, its hits are confirmed, it earns credits,
+## and the wave's modifiers reach it.
 ## The host holds fire in the fight, so the client's shotgun must make the kills (it walks up to
 ## enemies out of reach). The client stays until the host has checked it and closed the session.
 ## In the break after wave 1 the client asks for the Path's first node (Fortitude, 1 Core: the
@@ -21,7 +21,8 @@ const DAMAGE: int = 0
 const KIND_UPGRADE: int = 0
 const KIND_WEAPON: int = 1
 const KIND_PET: int = 2
-const WIZARD: int = 1
+## PetCatalog index of the Healer: its first two tiers fit in the 600 credits left.
+const HEALER: int = 0
 const FORTITUDE: int = 0
 const QUICK_HANDS: int = 1
 ## How long each side fights before giving up.
@@ -66,12 +67,13 @@ func _run_host() -> void:
 	_client_id = client_id
 	var bought := func() -> bool: return _loadout_of(client_id) == [SHOTGUN, 1]
 	await _wait_until(bought, 15.0)
-	var pet_bought := func() -> bool: return _pet_of(client_id) == [WIZARD, 2]
+	var pet_bought := func() -> bool: return _pet_of(client_id) == [HEALER, 2]
 	await _wait_until(pet_bought, 15.0)
 	_check(pet_bought.call(), "client's pet not applied on the host: %s" % [_pet_of(client_id)])
-	# A Rally on the client that lasts the whole test (the way the Soldier pet gives one).
+	# A Rally on the client that lasts the whole test (the way the Soldier pet gives one):
+	# [until tick, fire rate, move speed, damage].
 	var soldier: RefCounted = _mode().get("_powers").get("_soldier")
-	soldier.get("_rallied")[client_id] = [1 << 30, 0.3]
+	soldier.get("_rallied")[client_id] = [1 << 30, 0.3, 0.0, 0.0]
 	_check(
 		bought.call(), "client's purchases not applied on the host: %s" % [_loadout_of(client_id)]
 	)
@@ -252,13 +254,20 @@ func _nearest_enemy() -> Node2D:
 	return nearest
 
 
-## Adopt the Wizard (200) and buy its tier 2 (400): 600 -> 0 credits.
+## Adopt the Healer and buy its tier 2, at the catalog's prices (as the host works them out).
 func _buy_pet_and_check() -> void:
 	var bus: Node = root.get_node("EventBus")
-	bus.shop_purchase_requested.emit(KIND_PET, WIZARD)
+	var loadout: Node = _own().get_node("PlayerLoadout")
+	var healer: Resource = loadout.get("pets").call("pet", HEALER)
+	var discount: float = loadout.get("path_mods").get("pet_price_multiplier")
+	var tier_one: int = healer.call("next_price", 0, discount)
+	var tier_two: int = healer.call("next_price", 1, discount)
+	var expected: int = _credits() - tier_one - tier_two
+	_check(expected >= 0, "the Healer's tiers 1 and 2 cost more than %d credits" % _credits())
+	bus.shop_purchase_requested.emit(KIND_PET, HEALER)
 	await _wait_until(func() -> bool: return _pet_of(root.multiplayer.get_unique_id())[1] == 1, 5.0)
-	bus.shop_purchase_requested.emit(KIND_PET, WIZARD)
-	var applied := func() -> bool: return _pet_of(root.multiplayer.get_unique_id()) == [WIZARD, 2]
+	bus.shop_purchase_requested.emit(KIND_PET, HEALER)
+	var applied := func() -> bool: return _pet_of(root.multiplayer.get_unique_id()) == [HEALER, 2]
 	await _wait_until(applied, 10.0)
 	_info(
 		(
@@ -267,7 +276,10 @@ func _buy_pet_and_check() -> void:
 		)
 	)
 	_check(applied.call(), "the pet purchases did not reach us")
-	_check(_credits() == 0, "600 - 200 - 400 = 0 credits, got %d" % _credits())
+	_check(
+		_credits() == expected,
+		"600 - %d - %d = %d credits, got %d" % [tier_one, tier_two, expected, _credits()]
+	)
 
 
 ## In a break: Fortitude (allowed), then Quick hands (refused: this break's step is used).

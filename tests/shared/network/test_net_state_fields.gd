@@ -26,10 +26,18 @@ const NOT_PUBLIC: Array[String] = [
 	"PlayerNetState.slot_weapons",
 	"PlayerNetState.active_slot",
 	"PlayerNetState.slot_ammo",
+	# One piece per snapshot (test_path_mask.gd checks that the pieces add up).
+	"PlayerNetState.path_owned",
 ]
+## Fields only the public form carries.
+const PUBLIC_ONLY: Array[String] = ["PlayerNetState.path_piece"]
+## Angles the public form rounds (NetCodec.put_angle): "Class.field" -> how close (radians).
+const PUBLIC_ANGLES: Dictionary = {"PlayerNetState.aim": 0.0001}
 const KINDS: Array[int] = [NetKinds.PLAYER, NetKinds.ENEMY, NetKinds.MATCH]
 ## Integer fields packed into fewer bits: "Class.field" -> how many values fit.
-const NARROW: Dictionary = {"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32}
+const NARROW: Dictionary = {
+	"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32, "PlayerNetState.path_piece": 16
+}
 
 var _rng := RandomNumberGenerator.new()
 
@@ -54,6 +62,8 @@ func test_every_field_survives_encode_and_decode() -> void:
 		var back: NetState = NetKinds.make_state(kind)
 		back.decode(NetCodec.buffer_from(buffer.data_array))
 		for field in fields:
+			if "%s.%s" % [label, field] in PUBLIC_ONLY:
+				continue
 			assert_eq(back.get(field), state.get(field), "%s.%s round trip" % [label, field])
 
 
@@ -125,6 +135,11 @@ func test_public_form_keeps_every_field_others_need() -> void:
 		var back: NetState = NetKinds.make_state(kind)
 		back.decode_public(NetCodec.buffer_from(buffer.data_array))
 		for field in fields:
-			if "%s.%s" % [label, field] in NOT_PUBLIC:
+			var key: String = "%s.%s" % [label, field]
+			if key in NOT_PUBLIC:
+				continue
+			if PUBLIC_ANGLES.has(key):
+				var off: float = angle_difference(back.get(field), state.get(field))
+				assert_almost_eq(off, 0.0, PUBLIC_ANGLES[key], "%s public form" % key)
 				continue
 			assert_eq(back.get(field), state.get(field), "%s.%s public form" % [label, field])

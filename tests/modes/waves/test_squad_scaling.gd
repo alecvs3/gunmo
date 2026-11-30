@@ -15,6 +15,14 @@ func test_squad_scaling_svals_differentiate_solo_duo_trio_and_squad() -> void:
 	assert_gt(SquadScaling.wave_difficulty_scale(4), SquadScaling.wave_difficulty_scale(3))
 
 
+func test_alive_cap_never_passes_the_schedule_limit() -> void:
+	assert_eq(SquadScaling.alive_cap(40, 8), 40, "a stress schedule keeps its 40")
+	assert_eq(SquadScaling.alive_cap(72, 8), 72, "a high limit lets the team size decide")
+	assert_eq(SquadScaling.alive_cap(72, 4), 56)
+	assert_eq(SquadScaling.alive_cap(10, 2), 10)
+	assert_eq(SquadScaling.alive_cap(40, 0), 40, "no players: the schedule's limit")
+
+
 func test_boss_hp_probe_formula_and_6_act_strain_curve() -> void:
 	var hp_duo: int = SquadScaling.boss_hp_from_probe(210.0, 3200.0, 2)
 	assert_eq(hp_duo, roundi(210.0 * 3200.0 * 0.35))

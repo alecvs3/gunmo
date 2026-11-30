@@ -82,7 +82,7 @@ static func row(
 	result.average_health = float(result.total_health) / bodies if bodies > 0 else 0.0
 	result.counter = CounterProfile.of(planned, combined)
 	result.enemies = planned.size()
-	result.peak_alive = mini(planned.size(), schedule.max_alive)
+	result.peak_alive = mini(planned.size(), SquadScaling.alive_cap(schedule.max_alive, players))
 	result.spawn_seconds = maxi(planned.size() - 1, 0) * schedule.spawn_interval(wave)
 	_measure(result, schedule, model, planned, combined, players)
 	return result

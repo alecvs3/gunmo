@@ -34,6 +34,18 @@ func test_empty_history() -> void:
 	assert_null(history.sample(3.0))
 
 
+## LagCompensator.may_reach skips targets by these bounds, so every sample must lie inside.
+func test_history_bounds_hold_every_sample_and_shrink_again() -> void:
+	for tick in 30:
+		history.record(tick, Vector2(tick * 7 % 23, -tick * 3 % 11), true)
+		for step in range(0, tick * 4 + 1):
+			var at: Vector2 = history.sample(step / 4.0).position
+			assert_true(history.bounds.grow(0.001).has_point(at), "tick %d: %s" % [tick, at])
+	for tick in range(30, 30 + 2 * history.capacity):
+		history.record(tick, Vector2(500, 500), true)
+	assert_eq(history.bounds, Rect2(Vector2(500, 500), Vector2.ZERO), "old positions forgotten")
+
+
 func test_rewind_is_clamped_to_max_rewind_and_present() -> void:
 	var lag: LagCompensator = NetworkManager.lag_compensator
 	var clock: NetClock = NetworkManager.clock

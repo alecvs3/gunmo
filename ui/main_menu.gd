@@ -1,30 +1,45 @@
 class_name MainMenu
 extends Control
-## Name, mode, bots, Host / Join / Cancel / Quit. Only talks to NetworkManager and
+## Name, mode, map, bots, Host / Join / Cancel / Quit. Only talks to NetworkManager and
 ## GameSettings; main.gd asks it for the chosen match when hosting starts, hides it once a
 ## session starts and shows it again with the reason when one ends.
 
 const DEFAULT_ADDRESS: String = "127.0.0.1"
-## What the host can pick. `bots`: the mode fills empty slots with bots.
+const MAPS_FOLDER: String = "res://levels/data"
+## What the host can pick. `bots`: the mode fills empty slots with bots. `maps`: the MapData
+## flag a map needs to be offered for it.
 const MODES: Array[Dictionary] = [
-	{"name": "Waves (co-op)", "match": "res://modes/data/default_match.tres", "bots": true},
-	{"name": "Gun Game", "match": "res://modes/data/gun_game_match.tres", "bots": true},
+	{
+		"name": "Waves (co-op)",
+		"match": "res://modes/data/default_match.tres",
+		"bots": true,
+		"maps": "supports_waves"
+	},
+	{
+		"name": "Gun Game",
+		"match": "res://modes/data/gun_game_match.tres",
+		"bots": true,
+		"maps": "supports_gun_game"
+	},
 	{
 		"name": "Rehearsal: The Foster (W10)",
 		"match": "res://modes/data/default_match.tres",
 		"bots": true,
+		"maps": "supports_waves",
 		"rehearsal_boss": 1,
 	},
 	{
 		"name": "Rehearsal: The Listener (W20)",
 		"match": "res://modes/data/default_match.tres",
 		"bots": true,
+		"maps": "supports_waves",
 		"rehearsal_boss": 2,
 	},
 	{
 		"name": "Rehearsal: The Understudy (W25)",
 		"match": "res://modes/data/default_match.tres",
 		"bots": true,
+		"maps": "supports_waves",
 		"rehearsal_boss": 3,
 	},
 ]
@@ -38,6 +53,7 @@ const MODES: Array[Dictionary] = [
 @onready var _name_edit: LineEdit = %NameEdit
 @onready var _mode_select: OptionButton = %ModeSelect
 @onready var _bots_spin: SpinBox = %BotsSpin
+@onready var _map_select: OptionButton = %MapSelect
 
 
 func _ready() -> void:
@@ -56,10 +72,22 @@ func _ready() -> void:
 	_set_joining(false)
 
 
-## The host's choice: a copy of the mode's match settings with the menu's bot count.
+## Every map (sorted by file) whose `flag` (supports_waves or supports_gun_game) is on.
+static func maps_for(flag: String) -> Array[MapData]:
+	var found: Array[MapData] = []
+	for resource in ContentRegistry.load_all(MAPS_FOLDER):
+		var map := resource as MapData
+		if map != null and map.get(flag):
+			found.append(map)
+	return found
+
+
+## The host's choice: a copy of the mode's match settings with the menu's map and bot count.
 func chosen_match() -> MatchSettings:
 	var mode: Dictionary = MODES[maxi(_mode_select.selected, 0)]
 	var settings: MatchSettings = (load(mode["match"]) as MatchSettings).duplicate()
+	if _map_select.selected >= 0:
+		settings.map = _map_select.get_selected_metadata() as MapData
 	if mode["bots"]:
 		settings.bot_fill_to = roundi(_bots_spin.value)
 	var rehearsal_id: int = int(mode.get("rehearsal_boss", 0))
@@ -115,9 +143,25 @@ func _use_name() -> void:
 ## Shows the bot row for modes with bots, starting at the mode's own bot_fill_to (Waves 0).
 func _on_mode_selected(index: int) -> void:
 	var mode: Dictionary = MODES[maxi(index, 0)]
+	_fill_maps(mode)
 	%BotsRow.visible = mode["bots"]
 	if mode["bots"]:
 		_bots_spin.value = (load(mode["match"]) as MatchSettings).bot_fill_to
+
+
+## Offers the mode's maps. Keeps the picked map if this mode has it too, else the mode's own.
+func _fill_maps(mode: Dictionary) -> void:
+	var wanted: MapData = (load(mode["match"]) as MatchSettings).map
+	var maps: Array[MapData] = maps_for(mode["maps"])
+	if _map_select.selected >= 0:
+		var picked := _map_select.get_selected_metadata() as MapData
+		if maps.has(picked):
+			wanted = picked
+	_map_select.clear()
+	for map in maps:
+		_map_select.add_item("Map: " + map.display_name)
+		_map_select.set_item_metadata(_map_select.item_count - 1, map)
+	_map_select.select(maps.find(wanted))
 
 
 func _set_joining(joining: bool) -> void:
