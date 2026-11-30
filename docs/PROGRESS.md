@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 11: The Foster playable slice, hit-feel, DeathRecap, and BossIntroCard (`enemies`, feat/boss-pr11-foster-slice)
+Added foster_profile.tres (4 acts: Welcome, Dinner, Seconds, Empty Nest), FosterFactory wiring Strike + Shield, FosterLook procedural renderer with grounded shadow, floor-bounce amber light, 7 emptying sacs, and hit recoil, DeathRecap (1-verb cause, near-miss progress, wave 9/19/24 foreshadowing), and non-blocking BossIntroCard.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
 ### 2026-11-29 — Boss revamp PR 10: Shield ability, called-wave caps, and hex glass VFX (`enemies`, feat/boss-pr10-shield)
 Added ShieldRules (per-player HP scaling, 60% second shield, 12-add reward cap, max 32 called cap, accelerating swarm cadence), ShieldAbility host runner (Vulnerable 4 s on break, zero stalemate via DamageGate 60 s forced break), and ShieldFx procedural hex glass dome + shatter burst.
 - **Verified:** check.ps1 -Fast -Fix
