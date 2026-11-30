@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wdata")
 display_name = "Boss bolt"
-damage = 15
+damage = 22
 fire_rate = 1.0
 bullet_speed = 360.0
 bullet_lifetime = 2.4

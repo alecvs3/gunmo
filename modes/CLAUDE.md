@@ -96,17 +96,27 @@ Each team is measured against the waves built for its own size.
   spawns for that seed). Each wave: the team's `TeamPower` (`PlayerPower` per player, `PetPower`
   for its pet, team effects counted once) is scored on every axis by `DifficultyAxis.handled()`
   and the model's own formula (`DifficultyModel.handled_scores`); then `EconomyModel` pays it
-  (bounty by kill share, clear bonus and interest by the chance of standing, early call, Cores),
-  then `Buyer` takes a Path step and shops (ShopRules, the game's prices).
+  (bounty by kill share, clear bonus and interest by the chance of standing, early call, Cores)
+  and `PetIncome` adds what pets earn (Banker, Soul-Forge), then `Buyer` takes its Path steps,
+  the stronger pet fork (`PetForkPower`) and shops (ShopRules, the game's prices). A Banker tier
+  is bought when it earns its price back within `economy_horizon` waves. `PathProcPower` averages
+  the Path's kill, hit and wave-start procs.
+- **Planned builds:** a player without a plan takes what helps most now and never saves up. One
+  with a `BuildPlan` (`waves/data/progression/builds/`, one per pet) heads for its Path goals,
+  holds Cores and credits for them, and keeps to its gun (`PlannedBuyer`). The report's builds
+  table compares both, so you can see how much a strategy is worth. After a balance change, find
+  the best routes again with `tools/build_search.gd` (about 3 minutes a pet).
 - **Strain** = Σ over axes of the wave's share × (wave score − team score), ×10: only the axes a
   wave pushes on count. `StrainCurve` says what it should be: a steady line to a knee
   (wave 16 by default), then a climb that bends upward to the last wave (+20: hard; +10 is
   "hard but fair", +30 an average team almost always loses). The room under the top of its
   band is what later randomness can spend.
 - **The default waves are fitted to it:** the `DifficultyCurve` (first, last, power,
-  last_wave_bonus; boss_bonus 0.6 keeps boss waves above the next on the steep climb) and `player_scale` in `default_waves.tres` were chosen so average teams of
+  last_wave_bonus; boss_bonus 1.3 keeps boss waves above the next on the steep climb) and `player_scale` in `default_waves.tres` were chosen so average teams of
   1–4 follow the StrainCurve (late waves weighted more, wave 25 most; seeds 1–3). Refit after
-  changing the progression estimates, the economy or the strain target.
+  changing the progression estimates, the economy or the strain target. **Not fitted now:**
+  since the 60-node Path and the new pets the curve is simply much steeper (mobs stronger, player
+  power kept), so a build matters: without one late waves run over target, good ones far under.
 - **The estimates are a first guess.** `clear_seconds` and `sustain_share` are design intent;
   the melee and ranged hit shares and `kite_bodies` were set so a fresh team scores the same on
   M, R and P as on toughness. Real play data should replace them (the knobs are all in

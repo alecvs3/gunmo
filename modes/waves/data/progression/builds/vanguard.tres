@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildPlan" format=3]
+
+[ext_resource type="Script" path="res://modes/waves/progression/build_plan.gd" id="1_m3w35"]
+
+[resource]
+script = ExtResource("1_m3w35")
+display_name = "Vanguard"
+pet = 2
+pet_wave = 4
+weapon = 2
+goals = Array[StringName]([&"bullet_hose_overdrive", &"skirmisher_choke_bore"])

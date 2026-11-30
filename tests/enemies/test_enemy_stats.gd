@@ -40,7 +40,7 @@ func test_effective_health_is_kinetic_and_counts_flat_armor_too() -> void:
 
 func test_a_splitter_counts_its_children() -> void:
 	var stats: EnemyStats = EnemyStats.of(_load("splitter"))
-	assert_almost_eq(stats.value(EnemyStats.HEALTH), 140.0 + 2 * 35.0, 0.01)
+	assert_almost_eq(stats.value(EnemyStats.HEALTH), 460.0 + 2 * 50.0, 0.01)
 	assert_eq(stats.value(EnemyStats.BODIES), 3.0)
 
 

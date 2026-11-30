@@ -12,6 +12,14 @@ const ARCHETYPES: Array[String] = [
 	"res://modes/waves/data/progression/expert.tres",
 ]
 const EXTRA_TEAMS: Array[String] = ["res://modes/waves/data/progression/mixed_squad.tres"]
+## Planned routes (one per pet): compared with the same duo playing without a plan.
+const BUILDS: Array[String] = [
+	"res://modes/waves/data/progression/builds/warden.tres",
+	"res://modes/waves/data/progression/builds/arcanist.tres",
+	"res://modes/waves/data/progression/builds/vanguard.tres",
+	"res://modes/waves/data/progression/builds/banker.tres",
+	"res://modes/waves/data/progression/builds/leviathan.tres",
+]
 ## Generated teams go from 1 player up to this many.
 const MAX_TEAM: int = 4
 
@@ -65,7 +73,34 @@ func _build(
 			print("Balance report: seed %d, %d players" % [match_seed, size])
 			print(ProgressionReport.format(team, rows, difficulty))
 	data["teams"] = teams
+	_add_builds(teams, by_size[2], settings, difficulty, model)
 	return data
+
+
+## Every pet's planned duo against the same duo without a plan: a table, and lines on the graphs.
+func _add_builds(
+	teams: Array,
+	waves: Array[WaveReport.Row],
+	settings: MatchSettings,
+	difficulty: DifficultyModel,
+	model: ProgressionModel
+) -> void:
+	var schedule: WaveSchedule = settings.wave_schedule
+	var average: PlayerArchetype = model.reference_team.members[0]
+	var plans: Array[BuildPlan] = []
+	var plain: Array[ProgressionRun.Row] = []
+	var planned: Array[ProgressionRun.Row] = []
+	for path in BUILDS:
+		var plan := load(path) as BuildPlan
+		plans.append(plan)
+		var team: TeamSetup = TeamSetup.planned(average, plan, 2)
+		var rows := ProgressionRun.run(team, waves, schedule, settings, difficulty, model)
+		planned.append_array(rows)
+		teams.append(ProgressionReport.team_data(team, rows, model, schedule.total_waves))
+		var same := TeamSetup.uniform(average, 2, PackedInt32Array([plan.pet]))
+		plain.append_array(ProgressionRun.run(same, waves, schedule, settings, difficulty, model))
+	print("Builds: strain of average duos, with and without a plan")
+	print(ProgressionReport.builds(plans, plain, planned, schedule.total_waves))
 
 
 func _archetypes() -> Array[PlayerArchetype]:

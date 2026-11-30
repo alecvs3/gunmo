@@ -86,7 +86,9 @@ func test_sustain_counts_pulses_and_regeneration() -> void:
 	assert_almost_eq(axis.raw(sheet, none), expected, 0.01)
 	var regen := WaveModifier.new()
 	regen.regen_per_second = 0.1
-	assert_almost_eq(axis.raw(sheet, regen), expected + 9.0, 0.01, "10% of 90 health a second")
+	assert_almost_eq(
+		axis.raw(sheet, regen), expected + 0.1 * support.max_health, 0.01, "10% a second"
+	)
 
 
 func test_the_default_model_has_named_axes() -> void:

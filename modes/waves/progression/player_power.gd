@@ -25,32 +25,49 @@ var team_heal: float = 0.0
 static func of(player: SimPlayer, wave: WaveReport.Row, model: ProgressionModel) -> PlayerPower:
 	var power := PlayerPower.new()
 	var mods: PathModifiers = player.path_mods()
+	var pmods: PetModifiers = player.pet_mods()
 	var weapon: WeaponData = player.weapon()
+	var procs: PathProcPower = PathProcPower.of(player, mods, weapon, wave, model)
+	weapon.fire_rate *= 1.0 + procs.fire
 	var who: PlayerArchetype = player.archetype
 	var aim: float = who.accuracy * who.uptime
-	var crit: float = 1.0 + mods.crit_chance * (mods.crit_multiplier - 1.0)
+	var crit_c: float = minf(mods.crit_chance + pmods.crit_chance, 1.0)
+	var crit_m: float = maxf(mods.crit_multiplier, pmods.crit_mult)
+	var crit: float = 1.0 + crit_c * (crit_m - 1.0)
 	var cond: float = (
 		1.0
 		+ mods.close_damage_bonus * 0.45
 		+ mods.vs_slowed_bonus * model.slowed_share
 		+ mods.vs_hexed_bonus * model.hex_focus_share
 	)
-	var gun: float = (
-		gun_dps(weapon, model) * aim * type_factor(wave, weapon.damage_type) * crit * cond
-	)
 	PetPower.add(power, player, weapon, wave, model)
-	power.dps = gun * (1.0 + PetPower.own_damage(player)) + power.dps
-	_add_health(power, player, weapon, model, mods)
-	power.mobility = player.stats().move_speed / model.reference_speed
+	var bonus: float = 1.0 + PetPower.own_damage(player, model) + procs.damage
+	weapon.damage = roundi(weapon.damage * bonus)
+	weapon.blast_damage = roundi(weapon.blast_damage * bonus)
+	var gun: float = gun_dps(weapon, model, wave) * type_factor(wave, weapon.damage_type)
+	power.dps += gun * aim * crit * cond
+	power.dps += procs.nova_dps
+	_add_health(power, player, weapon, model, mods, procs.heal)
+	power.mobility = player.stats().move_speed * (1.0 + procs.move) / model.reference_speed
 	_apply_downs(power, player, model)
 	return power
 
 
+## What one hit of `damage` takes off an average enemy of `wave`: the rest is overkill.
+static func dealt(damage: float, wave: WaveReport.Row) -> float:
+	if wave == null or wave.average_health <= 0.0:
+		return damage
+	return minf(damage, wave.average_health)
+
+
 ## Sustained damage per second of `weapon`, reloads included, every shot landing.
-static func gun_dps(weapon: WeaponData, model: ProgressionModel) -> float:
-	var hit: float = weapon.damage * weapon.pellets * (1.0 + weapon.pierce * model.pierce_targets)
+static func gun_dps(
+	weapon: WeaponData, model: ProgressionModel, wave: WaveReport.Row = null
+) -> float:
+	var hit: float = dealt(weapon.damage, wave) * weapon.pellets
+	hit *= 1.0 + weapon.pierce * model.pierce_targets
 	if weapon.explodes():
-		hit += weapon.blast_damage * (1.0 + model.blast_targets)
+		hit += dealt(weapon.blast_damage, wave) * (1.0 + model.blast_targets)
 	var shots: float = weapon.magazine_size
 	var cycle: float = shots / weapon.fire_rate + weapon.reload_time
 	return hit * shots / cycle if cycle > 0.0 else 0.0
@@ -69,13 +86,17 @@ static func _add_health(
 	player: SimPlayer,
 	weapon: WeaponData,
 	model: ProgressionModel,
-	mods: PathModifiers
+	mods: PathModifiers,
+	proc_heal: float
 ) -> void:
 	var dodge: float = minf(player.archetype.dodge + mods.dodge_bonus, 0.85)
 	var max_hp: float = maxf(player.stats().max_health, 1.0)
 	var regen_share: float = mods.regen_per_second * model.clear_seconds / max_hp
-	var heal: float = PetPower.heal_share(player, power, model) + regen_share
-	var health: float = max_hp * (1.0 + heal) / maxf(mods.damage_taken_multiplier, 0.25)
+	var heal: float = PetPower.heal_share(player, power, model) + regen_share + proc_heal
+	var taken: float = maxf(
+		mods.damage_taken_multiplier * player.pet_mods().damage_taken_mult, 0.25
+	)
+	var health: float = max_hp * (1.0 + heal) / taken
 	var eff_kb: float = weapon.knockback * (1.0 + float(weapon.pellets - 1) * 0.45)
 	var knockback: float = 1.0 + eff_kb / model.knockback_reference
 	power.melee_health = health * knockback / (1.0 - dodge * model.melee_dodge)
