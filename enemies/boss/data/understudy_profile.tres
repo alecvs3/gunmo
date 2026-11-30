@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://enemies/boss/boss_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+boss_id = 3
+display_name = "The Understudy"
+subtitle = "A Play in Five Acts"
+accent_color = Color(0.78, 0.16, 0.24, 1)
+floor_dim = 0.5
+target_length = 210.0
+base_gap = 2.5
+final_act_gap = 1.5
+act_thresholds = PackedFloat32Array(0.82, 0.62, 0.42, 0.18)
+act_names = PackedStringArray("I Prologue", "II The Trick", "III The Wires", "IV The Mirror", "V Encore")
+act_ability_lists = PackedStringArray("strike,supper", "shell_game,strike", "live_wire,shield", "late_self,strike,the_click,pull", "encore,pull,late_self")
