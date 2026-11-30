@@ -29,3 +29,13 @@ static func put_quarter_position(buffer: StreamPeerBuffer, value: Vector2) -> vo
 
 static func get_quarter_position(buffer: StreamPeerBuffer) -> Vector2:
 	return Vector2(buffer.get_16() / 4.0, buffer.get_16() / 4.0)
+
+
+## An angle in a u16 (2 bytes instead of 4): within about 0.0055 degrees, read back in -PI..PI.
+## For drawing only, never for prediction.
+static func put_angle(buffer: StreamPeerBuffer, radians: float) -> void:
+	buffer.put_u16(posmod(roundi(radians / TAU * 65536.0), 65536))
+
+
+static func get_angle(buffer: StreamPeerBuffer) -> float:
+	return wrapf(buffer.get_u16() / 65536.0 * TAU, -PI, PI)

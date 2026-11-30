@@ -29,6 +29,20 @@ static func target_candidates(
 	return candidates
 
 
+## The target `target_id` (an instance id) if the bot keeps it, else null. BotBrain.choose_target
+## keeps a visible current target within KEEP_TARGET_RANGE whatever else is around, so checking
+## it first gives the same choice without a sight check on every other candidate.
+static func kept_target(player: Player, target_id: int, awareness_range: float) -> HitboxComponent:
+	if target_id == 0:
+		return null
+	var hitbox := instance_from_id(target_id) as HitboxComponent
+	if hitbox == null or not hitbox.is_hittable():
+		return null
+	if hitbox.team == HitboxComponent.team_for(player.team_id):
+		return null
+	return hitbox if can_see(player, hitbox.center(), awareness_range) else null
+
+
 ## How much killing it matters: an enemy's danger (BotBrain.danger_of; bosses and Supports
 ## rank high), 1 for a player.
 static func danger_of(hitbox: HitboxComponent) -> float:

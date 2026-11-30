@@ -56,3 +56,34 @@ func test_u64_bridge_preserves_bit_63() -> void:
 	assert_true(PathMask.has(mask, 63))
 	assert_false(PathMask.has(mask, 64))
 	assert_eq(PathMask.to_u64(mask), bits)
+
+
+func test_pieces_cover_the_mask_and_write_back_in_place() -> void:
+	var mask: PackedByteArray = PathMask.empty()
+	for i in PathMask.BYTE_COUNT:
+		mask[i] = i + 1
+	var rebuilt: PackedByteArray = PathMask.empty()
+	for index in PathMask.PIECES:
+		var bytes: PackedByteArray = PathMask.piece(mask, index)
+		assert_eq(bytes.size(), PathMask.PIECE_BYTES)
+		PathMask.write_piece(rebuilt, index, bytes)
+	assert_eq(rebuilt, mask)
+	assert_eq(PathMask.piece(mask, PathMask.PIECES + 1), PathMask.piece(mask, 1), "wraps")
+
+
+func test_public_snapshots_rebuild_the_whole_mask_in_one_round() -> void:
+	var state := PlayerNetState.new()
+	for bit in [0, 9, 40, 77, 127]:
+		PathMask.set_bit(state.path_owned, bit)
+	var shown: PackedByteArray = PathMask.empty()
+	for tick in range(5, 5 + PathMask.PIECES):
+		state.path_piece = tick % PathMask.PIECES
+		var buffer := StreamPeerBuffer.new()
+		state.encode_public(buffer)
+		assert_eq(buffer.data_array.size(), PlayerNetState.PUBLIC_SIZE)
+		var back := PlayerNetState.new()
+		back.decode_public(NetCodec.buffer_from(buffer.data_array))
+		PathMask.write_piece(
+			shown, back.path_piece, PathMask.piece(back.path_owned, back.path_piece)
+		)
+	assert_eq(shown, state.path_owned, "every piece arrived once")

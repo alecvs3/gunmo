@@ -17,6 +17,9 @@ extends Node
 @export var score: ScoreComponent
 @export var knockback: KnockbackComponent
 
+## Other clients: the player's Path owned mask, put together from the pieces snapshots carry.
+var _shown_path: PackedByteArray = PathMask.empty()
+
 
 func capture() -> PlayerNetState:
 	var state := PlayerNetState.new()
@@ -48,16 +51,22 @@ func capture() -> PlayerNetState:
 	state.teleport_count = player.teleport_count
 	state.last_command = player.last_command
 	state.weapon_index = loadout.weapon_index
+	_capture_slots(state)
+	state.upgrade_levels = loadout.levels.duplicate()
+	state.credits = wallet.credits
+	state.path_owned = loadout.path.owned_mask.duplicate()
+	state.path_piece = posmod(NetworkManager.clock.tick, PathMask.PIECES)
+	state.cores = loadout.path.cores
+	state.path_steps_used = loadout.path.steps_used
+	return state
+
+
+## The owner's slots, holstered magazines and owned guns (PlayerArsenal).
+func _capture_slots(state: PlayerNetState) -> void:
 	state.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
 	state.active_slot = loadout.arsenal.slots.active
 	state.slot_ammo = loadout.arsenal.slots.ammo.duplicate()
 	state.owned_weapons = loadout.arsenal.owned
-	state.upgrade_levels = loadout.levels.duplicate()
-	state.credits = wallet.credits
-	state.path_owned = loadout.path.owned_mask.duplicate()
-	state.cores = loadout.path.cores
-	state.path_steps_used = loadout.path.steps_used
-	return state
 
 
 ## Other clients: show this (interpolated) state.
@@ -68,7 +77,12 @@ func show_state(raw_state: NetState) -> void:
 	pivot.rotation = state.aim
 	loadout.load_state(state.weapon_index, state.upgrade_levels)
 	loadout.load_pet(state.pet, state.pet_tier, state.pet_branch)
-	loadout.load_path(state.path_owned, state.cores, state.path_steps_used)
+	if state.path_piece < 0:
+		_shown_path = PathMask.normalized(state.path_owned)
+	else:
+		var bytes: PackedByteArray = PathMask.piece(state.path_owned, state.path_piece)
+		PathMask.write_piece(_shown_path, state.path_piece, bytes)
+	loadout.load_path(_shown_path, state.cores, state.path_steps_used)
 	health.max_health = maxi(state.max_health, 1)
 	health.apply_replicated(state.health)
 	health.apply_replicated_shield(state.shield)

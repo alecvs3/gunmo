@@ -3,6 +3,6 @@
   "pr": "#222",
   "title": "Shop and HUD for weapon slots, owned guns",
   "area": "ui",
-  "summary": "The shop lists guns in Primary, Secondary and Utility sections (empty sections hidden) and its upgrades apply to both guns. A gun bought in a Waves run stays owned (PlayerArsenal.owned, a u32 in the owner's snapshot: 135 / 52 bytes); a replaced gun shows 'Owned: Equip' and goes back in its slot for free, which the host checks (ShopRules.check_weapon owned). A new run forgets owned guns. A HUD strip under the health panel shows each slot's key, gun and ammo with the slot in hand lit. Bots shop primaries only, against the gun in their primary slot.",
+  "summary": "The shop lists guns in Primary, Secondary and Utility sections (empty sections hidden) and its upgrades apply to both guns. A gun bought in a Waves run stays owned (PlayerArsenal.owned, a u32 in the owner's snapshot: 135 / 35 bytes); a replaced gun shows 'Owned: Equip' and goes back in its slot for free, which the host checks (ShopRules.check_weapon owned). A new run forgets owned guns. A HUD strip under the health panel shows each slot's key, gun and ammo with the slot in hand lit. Bots shop primaries only, against the gun in their primary slot.",
   "verified": "check.ps1 -Fast, -Changed, -Smoke"
 }

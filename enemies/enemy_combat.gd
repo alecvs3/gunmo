@@ -84,6 +84,9 @@ func step_attack(
 	if target != null:
 		distance = enemy.global_position.distance_to(target.global_position)
 	var can_see: bool = target != null
+	# Seeing never makes an attack less willing, so out of range there's no need to look.
+	if not attack.wants_to_attack(_attack_cooldown_left, distance, can_see):
+		return
 	if can_see and attack.needs_line_of_sight():
 		can_see = _can_see(enemy, target, world_mask)
 	if not attack.wants_to_attack(_attack_cooldown_left, distance, can_see):

@@ -31,6 +31,17 @@ func test_choose_target_keeps_the_current_target_a_little_farther() -> void:
 	assert_eq(BotBrain.choose_target(Vector2.ZERO, candidates, 500.0, 0), 3, "fresh pick")
 
 
+## BotSensors.kept_target relies on this: a visible current target within reach is kept
+## whatever else is around, so the other candidates need no sight check.
+func test_choose_target_keeps_the_current_target_over_any_other() -> void:
+	var candidates: Array[BotBrain.Candidate] = [
+		BotBrain.Candidate.new(2, Vector2(10, 0), true, 50.0),
+		_candidate(3, Vector2(600, 0)),
+		BotBrain.Candidate.new(4, Vector2(20, 0), true, 9.0),
+	]
+	assert_eq(BotBrain.choose_target(Vector2.ZERO, candidates, 500.0, 3), 3)
+
+
 func test_turn_towards_is_limited_per_tick_and_takes_the_short_way() -> void:
 	assert_almost_eq(BotBrain.turn_towards(0.0, 1.0, 0.25), 0.25, 0.0001)
 	assert_almost_eq(BotBrain.turn_towards(0.0, 0.1, 0.25), 0.1, 0.0001, "arrives")

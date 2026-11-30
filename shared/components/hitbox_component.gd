@@ -74,6 +74,11 @@ func circle_radius() -> float:
 	return _radius
 
 
+## How far the shape reaches from its centre (px): a circle's radius, a box's corner.
+func reach() -> float:
+	return maxf(_radius, _half_extents.length())
+
+
 ## Where the shape's centre is now.
 func center() -> Vector2:
 	return global_position + _shape_offset

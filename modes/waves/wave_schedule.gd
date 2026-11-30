@@ -20,7 +20,8 @@ extends Resource
 ## Seconds between spawns in wave 1, and in the last wave (blended in between).
 @export_range(0.05, 10.0) var first_spawn_interval: float = 1.0
 @export_range(0.05, 10.0) var last_spawn_interval: float = 1.0
-## Most enemies alive at once; the rest wait their turn.
+## Most enemies alive at once; the rest wait their turn. SquadScaling caps it further by team
+## size (SquadScaling.alive_cap); set it at or above SquadScaling's biggest cap to let that decide.
 @export_range(1, 500) var max_alive: int = 1
 ## Enemies spawn at least this far (px) from every living player when a point allows it.
 @export_range(0.0, 5000.0) var min_spawn_distance: float = 0.0

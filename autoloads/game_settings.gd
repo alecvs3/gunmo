@@ -32,6 +32,8 @@ var fullscreen: bool = false
 var fullscreen_exclusive: bool = false
 ## Menu and HUD size (one of WindowRules.UI_SCALES). The world view stays the same (FairView).
 var ui_scale: float = 1.0
+## Opening the game menu (Esc) pauses the match for everyone, when we host.
+var pause_on_escape: bool = true
 ## The last windowed size and place (zero size = none saved yet).
 var window_rect := Rect2i()
 ## The window was maximized (it comes back maximized, also after leaving fullscreen).
@@ -42,7 +44,9 @@ var settings_path: String = SETTINGS_PATH
 var comfort: ComfortSettings = ComfortSettings.new()
 
 
+## The fullscreen keys work while the match is paused.
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
 	comfort.apply_audio_buses()
 	if DisplayServer.get_name() == "headless":
@@ -127,6 +131,11 @@ func set_ui_scale(scale: float) -> void:
 	_save_value("display", "ui_scale", ui_scale)
 	_apply_ui_scale()
 	ui_scale_changed.emit(ui_scale)
+
+
+func set_pause_on_escape(on: bool) -> void:
+	pause_on_escape = on
+	_save_value("match", "pause_on_escape", on)
 
 
 func set_reduced_flash(on: bool) -> void:
@@ -291,4 +300,5 @@ func _load() -> void:
 		var rect: Variant = file.get_value("display", "window_rect", Rect2i())
 		window_rect = rect if rect is Rect2i else Rect2i()
 		window_maximized = file.get_value("display", "window_maximized", false) == true
+		pause_on_escape = file.get_value("match", "pause_on_escape", true) == true
 		comfort.load_from(file)

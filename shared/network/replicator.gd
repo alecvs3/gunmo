@@ -5,6 +5,7 @@ extends Node
 ## entity's state and sends the snapshot (split into packets that fit the MTU) to each client.
 ## Each state is encoded once per form: a client gets its own player in full (prediction needs
 ## every detail) and everything else in the short public form where there is one.
+## While the match is paused it repeats the stopped tick, so a peer that joins sees the world.
 ## Clients: unpack snapshots, sync the clock, and hand each state to its entity.
 
 var config: NetworkConfig
@@ -32,7 +33,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
 		return
-	if _clock.tick % config.snapshot_interval_ticks != 0:
+	if not get_tree().paused and _clock.tick % config.snapshot_interval_ticks != 0:
 		return
 	var captured: Array[Dictionary] = _capture_all()
 	stats.snapshot_bytes = 0
@@ -75,19 +76,22 @@ func reset() -> void:
 	_next_id = 1
 
 
-## Every entity's state, encoded once in full and (if it has one) once in public form.
+## Every entity's state, encoded once in public form (if it has one) and once in full (only
+## when a peer gets it: no public form, or a peer owns it; the host's own never go out in full).
 func _capture_all() -> Array[Dictionary]:
 	var captured: Array[Dictionary] = []
+	var peers: PackedInt32Array = multiplayer.get_peers()
 	for entity: NetEntity in _entities.values():
 		if entity.net_id == 0 or entity.kind == NetKinds.NONE:
 			continue
 		var state: NetState = entity.capture()
 		var full := SnapshotCodec.Entry.new(entity.net_id, entity.kind, state)
-		full.payload = full.bytes()
 		var public: SnapshotCodec.Entry = null
 		if state.has_public_form():
 			public = SnapshotCodec.Entry.new(entity.net_id, entity.kind, state, true)
 			public.payload = public.bytes()
+		if public == null or entity.owner_peer in peers:
+			full.payload = full.bytes()
 		captured.append({"owner": entity.owner_peer, "full": full, "public": public})
 	stats.snapshot_entities = captured.size()
 	return captured

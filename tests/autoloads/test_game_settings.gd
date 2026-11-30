@@ -84,6 +84,13 @@ func test_maximized_is_remembered() -> void:
 	assert_true(_fresh_settings().window_maximized)
 
 
+func test_pause_on_escape_is_on_until_turned_off() -> void:
+	var settings: Node = _fresh_settings()
+	assert_true(settings.pause_on_escape)
+	settings.set_pause_on_escape(false)
+	assert_false(_fresh_settings().pause_on_escape, "remembered")
+
+
 func test_bad_saved_ui_scale_falls_back() -> void:
 	_fresh_settings()._save_value("display", "ui_scale", "huge")
 	assert_eq(_fresh_settings().ui_scale, 1.0)

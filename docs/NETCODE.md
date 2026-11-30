@@ -155,6 +155,22 @@ Hiccups (no snapshot for 250 ms, a player's inputs stalling for 100 ms, the inpu
 changing) are logged; windowed runs write each session's log to `user://logs/net/` (the last
 30 are kept), so last night's stutter can still be looked up.
 
+## The host's pause
+
+`MatchPause` (`shared/network/match_pause.gd`, `NetworkManager.pause`) sets `SceneTree.paused` on
+the host and sends event topic 6 so every client does the same. There is no request for it:
+only a host that plays can pause (the Esc menu, `ui/game_menu.gd`).
+
+- `NetworkManager` and its children process always, so packets, pings, joins and leaving go on.
+  `NetClock` and `LagCompensator` are pausable: no host tick passes, so every countdown stops.
+- The `Replicator` repeats the stopped tick, so a peer that joins meanwhile sees the world. It is
+  told of the pause as it joins.
+- Resuming (`NOTIFICATION_UNPAUSED`) drops the measured jitter and the input catch-up budget: the
+  wait isn't lag. Clients stop and resume one one-way latency after the host, so both sides
+  ran the same number of ticks and inputs.
+- A session that ends for any reason unpauses. New nodes are paused unless they set
+  `PROCESS_MODE_ALWAYS`, which is for menus and the connection only.
+
 ## How to add things
 
 **A new networked entity** (an enemy type, a pickup, a turret):
@@ -194,7 +210,7 @@ are requests (`WaveMode.REQUEST_BUY`) checked with `ShopRules` on the host.
 
 **A one-off event** (pickup taken): host sends
 `NetworkManager.channel.send_event(peer_id, TOPIC, bytes)`; clients listen to
-`channel.event_received`. Pick a new topic number (bullets use 1, enemy death bursts 2, the Gun Game kill feed 3).
+`channel.event_received`. Pick a new topic number (bullets use 1, enemy death bursts 2, the Gun Game kill feed 3, pet effects 4, boss stage 5, the host's pause 6).
 
 **Names, teams and scores:** a joiner's name travels in the join hello; the host spawns the
 player with it and `SpawnSync` sends `display_name` and `is_bot` once with the spawn. Team id,

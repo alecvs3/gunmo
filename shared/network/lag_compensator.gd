@@ -36,6 +36,7 @@ func setup(clock: NetClock) -> void:
 ## Runs after movement and before bullets, so this tick's positions are on record.
 func _ready() -> void:
 	process_physics_priority = 5
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 
 
 func _physics_process(_delta: float) -> void:
@@ -100,10 +101,13 @@ func sweep(
 	ignore_owner_id: int = 0
 ) -> Hit:
 	var best: Hit = null
+	var path: Rect2 = Rect2(from, Vector2.ZERO).expand(to).grow(bullet_radius)
 	for hitbox: HitboxComponent in _histories:
 		if hitbox.team == ignore_team or hitbox in exclude:
 			continue
 		if ignore_owner_id != 0 and hitbox.owner_id == ignore_owner_id:
+			continue
+		if at_tick != PRESENT and not may_reach(hitbox, path):
 			continue
 		var place: PositionHistory.Place = _place_at(hitbox, at_tick)
 		if not place.hittable:
@@ -112,6 +116,15 @@ func sweep(
 		if fraction >= 0.0 and (best == null or fraction < best.fraction):
 			best = Hit.new(hitbox, from.lerp(to, fraction), fraction)
 	return best
+
+
+## Whether `hitbox`, anywhere its history has it, could touch `area` (cheap; for skipping
+## exact tests such as sweep_fraction). Without a history it is where it is now.
+func may_reach(hitbox: HitboxComponent, area: Rect2) -> bool:
+	var history: PositionHistory = _histories.get(hitbox)
+	if history == null or history.is_empty():
+		return true
+	return history.bounds.grow(hitbox.reach()).intersects(area, true)
 
 
 ## Where `hitbox` was at `at_tick`, in the reused _place (valid until the next call).

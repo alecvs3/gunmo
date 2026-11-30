@@ -160,9 +160,7 @@ func _physics_process(delta: float) -> void:
 	if _queue.is_empty() or _level == null:
 		return
 	_time_left -= delta
-	var cap: int = (
-		SquadScaling.max_alive_cap(_player_count) if _player_count > 0 else _schedule.max_alive
-	)
+	var cap: int = SquadScaling.alive_cap(_schedule.max_alive, _player_count)
 	if _time_left > 0.0 or _level.enemy_count() >= cap:
 		return
 	_time_left = _interval

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://ui/main_menu.tscn" id="2_menu"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://ui/scoreboard.tscn" id="8_scoreboard"]
 [ext_resource type="Script" path="res://ui/hurt_indicator.gd" id="9_hurt"]
 [ext_resource type="Script" path="res://ui/view_mask.gd" id="10_mask"]
+[ext_resource type="Script" path="res://ui/pause_banner.gd" id="11_pause"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -67,5 +68,8 @@ script = ExtResource("9_hurt")
 [node name="ResultsScreen" parent="UI" instance=ExtResource("6_results")]
 
 [node name="Scoreboard" parent="UI" instance=ExtResource("8_scoreboard")]
+
+[node name="PauseBanner" type="Label" parent="UI"]
+script = ExtResource("11_pause")
 
 [node name="GameMenu" parent="UI" instance=ExtResource("4_gamemenu")]

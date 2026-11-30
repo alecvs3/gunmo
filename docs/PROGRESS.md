@@ -7,6 +7,22 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-30 — Smoke I's volley check no longer fails from one or two misses (`tools`, test/volley-check-289)
+Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.
+- **Verified:** check.ps1 -Changed -Smoke
+
+### 2026-11-30 — Map picker in the main menu (`ui`, ui/map-picker)
+The host picks the map (Test Arena, Outpost or The Pit) next to the mode. The menu lists every MapData in levels/data/ that supports the mode and starts on the mode's own map; clients get the host's map.
+- **Verified:** check.ps1 (864 tests); hosted all three maps in Waves, Gun Game and a rehearsal; no second player, no smoke
+
+### 2026-11-30 — The host can pause the match for everyone (`shared`, feat/host-pause)
+Esc on the host opens the menu and, unless the new box is unticked (it is remembered), pauses the match on every PC: no tick passes, so countdowns stop too, while joining, leaving and the menu keep working. Clients see "Paused by the host" and can't pause or resume.
+- **Verified:** check.ps1 -Smoke: all GUT tests, lint, format, arch, export, smoke A-J (new scenario J: pause, late joiner, resume). Not looked at in a window
+
+### 2026-11-30 — Stress test always measures 8 players; schedules keep their enemy limit; slimmer player snapshot (`shared`, fix/stress-budget-286)
+Smoke F's wave started before the bots joined on fast PCs (a 1-player wave) but after on CI (8 players, up to 72 enemies), so it passed locally and failed on CI. Its lobby now waits for all 8 players. SquadScaling's alive cap no longer passes a schedule's own max_alive (default waves raised to 72, so real matches keep 30/40/48/56). Other players' snapshots carry the Path owned mask one 1-byte piece per tick instead of all 16 bytes (the piece number in the flags byte) and the aim as a 2-byte angle (public player state 52 -> 35 bytes). Host speed-ups with the same results: a bot checks its current target before looking at every enemy, attacks check range before line of sight, and bullets and fair contact skip targets whose recorded positions are nowhere near (PositionHistory.bounds); the host no longer packs the full form of states no client gets. Smoke F's host tick budget is 13 ms (was 10): CI measured 11.7 ms after the speed-ups.
+- **Verified:** check.ps1 -Changed -Smoke
+
 ### 2026-11-30 — Smoke D buys the Healer at the catalog's prices (`tools`, test/shop-smoke-prices-283)
 The shop smoke test still bought the Wizard at its old prices (200/400; 300/650 since the radial Path), so the host refused tier 2 and the scenario failed on main. It now adopts the Healer and reads both tier prices from the pet catalog, and gives the test Rally the Soldier's current four values.
 - **Verified:** check.ps1 -Changed -Smoke (smoke D)
@@ -86,6 +102,10 @@ Added LiveWireAbility (12 s tether, 160-440 px safe band, solo arena stake varia
 ### 2026-11-29 — Boss revamp PR 22: The Understudy playable slice (Wave 25 5-act boss) (`enemies`, feat/boss-pr22-understudy)
 Added understudy_profile.tres (5 acts: I Prologue through V Encore, 210 s target length), UnderstudyFactory wiring Strike/Supper/ShellGame/Shield/LateSelf/Click/Pull/Encore, and UnderstudyLook theatrical renderer with orbiting rattling half-masks.
 - **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Weapon slots: primary, secondary, utility and switching (`weapons`, #221)
+Players carry a gun per slot (WeaponData.slot; the pistol is the secondary) and switch with keys 1/2/3 or the mouse wheel. Switching takes 0.3 s (PlayerData.swap_time), cancels a reload and keeps each gun's magazine; the request rides in the InputCommand buttons and the owner's snapshot carries every slot (131 / 35 bytes). Waves starts with the pistol and an empty primary; buying a gun puts it in its slot; Gun Game holds only the ladder gun (equip_only). The gun logic lives in PlayerArsenal (loadout.arsenal), keeping PlayerLoadout within its size limits.
+- **Verified:** check.ps1 -Fast, -Changed, -Smoke
 
 ### 2026-11-29 — Boss revamp PR 21: Shell Game and Encore abilities (`enemies`, feat/boss-pr21-shell-encore)
 Added ShellGameAbility (deterministic seeded 4-swap shuffle so every peer sees the same shuffle, BLAST anti-cheese guard, 4 s Vulnerable on correct pick) and EncoreAbility (deterministic 4-wedge musical sequence).

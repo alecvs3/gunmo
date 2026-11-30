@@ -15,7 +15,7 @@ gameplay.
 ## Key files
 | File | Job |
 |---|---|
-| `main_menu.gd` | Name, mode (`MODES`), bots, Host / Join |
+| `main_menu.gd` | Name, mode (`MODES`), map (every `levels/data/*.tres` that suits the mode), bots, Host / Join |
 | `hud.gd`, `gun_game_hud_text.gd` | In-match HUD. Text is built in static functions so it can be tested |
 | `scoreboard.gd` | Tab board and the results board, ranked by `Scoreboard.Row.ranks_above` |
 | `hud_menu.gd` | `HudMenu`, the base of every pop-up menu (Shop, Pets, Path): the bottom-right hint, the dim, the window style, open/close keys and sounds, one menu open at a time |
@@ -27,7 +27,8 @@ gameplay.
 | `path_board.gd`, `path_board_draw.gd`, `path_board_edges.gd`, `path_camera.gd`, `path_palette.gd`, `path_search.gd`, `path_vfx.gd`, `path_token_art.gd`, `path_detail.gd`, `path_hover_card.gd`, `path_stats_drawer.gd`, `shaders/path_backdrop.gdshader` | Custom-drawn radial constellation viewport with seam-free Simplex nebula shader, smooth pan/zoom/LOD camera, additive golden conduits, capsule spoke banners, hover route preview, Build Stats drawer, and unlock shockwave VFX |
 | `kill_feed.gd` | Last 5 kills ("Killer [SMG] Victim"), top right, from EventBus `kill_reported` |
 | `boss_bar.gd` | Boss name, phase and health from the replicated boss (`Groups.BOSSES`), bottom centre |
-| `results_screen.gd`, `game_menu.gd`, `hurt_indicator.gd`, `net_overlay.gd` (F3) | |
+| `results_screen.gd`, `hurt_indicator.gd`, `net_overlay.gd` (F3) | |
+| `game_menu.gd`, `pause_banner.gd` | The Esc menu: on the host it pauses the match for everyone (`NetworkManager.pause`, ticked by default and remembered); the banner tells clients. Both process while paused, the rest of the UI doesn't |
 | `fullscreen_check.gd`, `ui_scale_option.gd` | Display choices in both menus (`GameSettings`) |
 | `view_mask.gd` | Bars over the world outside the fair view box (`player/fair_view.gd`), under the rest of the UI |
 
