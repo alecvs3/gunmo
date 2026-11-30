@@ -92,3 +92,4 @@ ends_wave_on_death = false
 movement = SubResource("Resource_range")
 attack = SubResource("Resource_fan")
 phases = Array[ExtResource("2_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])
+revamp_boss_id = 2
