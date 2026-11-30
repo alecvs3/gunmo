@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-29 — Enshrouded-style 60-node radial constellation Path system (`modes`, radial-path-skill-tree)
+Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
+- **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
+
 ### 2026-11-28 — Phase 3 AI-Native Game Architecture: God-Hub Decomposition, Auto-Protocol & ContentRegistry (`shared`, phase-3-ai-native-arch)
 Replaced manual Handshake.PROTOCOL bumps with deterministic auto-hashed Handshake.protocol() over wire-format scripts; added ContentRegistry for deterministic .tres discovery (auto-discovering bosses in tests) and lightweight StatModifiers/TagSet; decomposed chaser.gd (626->251 LOC, fan_out 31->14), wave_mode.gd (451->245 LOC, fan_out 27->11), player.gd (389->295 LOC, fan_out 32->14), bot_controller.gd (382->316 LOC), and net_overlay.gd, zeroing tools/arch_lint_baseline.json across the entire codebase.
 - **Verified:** check.ps1 (full GUT + zero-baseline arch_lint + tooling tests + lint + format) + multiplayer smoke scenarios A-E
