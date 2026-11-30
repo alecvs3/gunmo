@@ -60,6 +60,8 @@ extends Resource
 @export_range(0.0, 1.0) var path_respec_refund_ratio: float = 1.0
 ## How the waves grow (wave mode).
 @export var wave_schedule: WaveSchedule
+## 0 = normal waves; 1/2/3 = Boss Rehearsal (Foster W10 / Listener W20 / Understudy W25).
+@export_range(0, 3) var rehearsal_boss_id: int = 0
 
 @export_group("Gun Game")
 ## The guns in order, first to last. Each must be in the shop catalog (peers name guns by

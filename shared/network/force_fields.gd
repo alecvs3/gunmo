@@ -32,7 +32,14 @@ class Field:
 		return tick >= start_tick and tick < effective_end_tick()
 
 
+static var active: ForceFields = null
+
 var _fields: Array[Field] = []
+
+
+## Evaluates the active match's force fields (returns Vector2.ZERO if none active).
+static func current_velocity(pos: Vector2, tick: int, move_speed: float) -> Vector2:
+	return active.velocity_at(pos, tick, move_speed) if active != null else Vector2.ZERO
 
 
 ## Speed-build scaling (DECISIONS.md #3): pull grows with 70% of bonus move speed.

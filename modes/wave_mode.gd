@@ -24,6 +24,7 @@ var _downed: DownedPlayers = null
 ## Host: the pets' abilities and Path runtime procs/regen.
 var _powers: PetPowers = null
 var _path_runtime: WavePathRuntime = null
+var _boss_controller: BossMatchController = null
 
 @onready var _spawner: WaveSpawner = $WaveSpawner
 
@@ -33,6 +34,9 @@ func _ready() -> void:
 	set_physics_process(multiplayer.is_server())
 	EventBus.shop_purchase_requested.connect(_on_shop_purchase_requested)
 	EventBus.path_step_requested.connect(_on_path_step_requested)
+	_boss_controller = BossMatchController.new(level)
+	_boss_controller.rehearsal_boss_id = settings.rehearsal_boss_id if settings != null else 0
+	add_child(_boss_controller)
 	if multiplayer.is_server():
 		EventBus.enemy_killed.connect(_on_enemy_killed)
 		_powers = PetPowers.new(level)
@@ -94,14 +98,23 @@ func set_call_vote(vote: bool) -> void:
 
 func _start() -> void:
 	var total: int = settings.wave_schedule.total_waves
+	var start_wave: int = 0
+	if settings.rehearsal_boss_id > 0:
+		var preset: Dictionary = BossRehearsal.preset_for(settings.rehearsal_boss_id)
+		var target_wave: int = int(preset["wave"])
+		total = target_wave
+		start_wave = target_wave - 1
 	_flow.configure(total, settings.first_break_seconds, settings.break_seconds)
 	_flow.reset()
+	_flow.wave = start_wave
 	if _downed == null:
 		_downed = DownedPlayers.new(settings)
 	_downed.clear()
 	_votes.clear_ready()
 	_spawner.stop()
 	_planner.reset(settings.wave_schedule, level.players().size())
+	if start_wave > 0:
+		_planner.forecast_wave(settings.wave_schedule, start_wave + 1, level.players().size())
 
 
 func _handle(event: WaveFlow.Event) -> void:
@@ -135,6 +148,8 @@ func _handle(event: WaveFlow.Event) -> void:
 func _start_wave() -> void:
 	_votes.clear_call()
 	_set_local_call_vote(false)
+	if _boss_controller != null:
+		_boss_controller.current_wave = _flow.wave
 	_planner.launch_wave(_spawner, level, settings.wave_schedule, _flow.wave)
 	_powers.on_wave_started(_spawner.planned_health, _flow.wave)
 	if _path_runtime != null:
