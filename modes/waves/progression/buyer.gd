@@ -23,10 +23,10 @@ static func take_break(
 	model: ProgressionModel,
 	settings: MatchSettings
 ) -> void:
-	take_path_step(player)
 	var against: WaveReport.Row = next_wave
 	if player.archetype.counter_skill < 0.5:
 		against = _plain(next_wave)
+	take_path_step(player, against, difficulty, model, settings)
 	var reserve: float = reserve_for(player.archetype, settings)
 	for i in MAX_BUYS:
 		var choice: Option = pick(player, against, difficulty, model, reserve)
@@ -35,12 +35,50 @@ static func take_break(
 		apply(player, choice)
 
 
-## One Path step: the first node in the tree's order the rules allow now.
-static func take_path_step(player: SimPlayer) -> void:
+## Spends available Cores during a break, picking highest Core-efficiency reachable nodes.
+static func take_path_step(
+	player: SimPlayer,
+	wave: WaveReport.Row = null,
+	difficulty: DifficultyModel = null,
+	model: ProgressionModel = null,
+	settings: MatchSettings = null
+) -> void:
 	PathRules.start_break(player.path)
-	for i in player.path_tree.nodes.size():
-		if PathRules.take(player.path_tree, player.path, i, true):
+	var limit: int = settings.path_steps_per_break if settings != null else 1
+	var max_steps: int = limit if limit > 0 else MAX_BUYS
+	for _s in max_steps:
+		var best: int = _pick_path_node(player, wave, difficulty, model, limit)
+		if best < 0 or not PathRules.take(player.path_tree, player.path, best, true, limit):
 			return
+
+
+static func _pick_path_node(
+	player: SimPlayer,
+	wave: WaveReport.Row,
+	difficulty: DifficultyModel,
+	model: ProgressionModel,
+	limit: int
+) -> int:
+	if difficulty == null or model == null:
+		for i in player.path_tree.nodes.size():
+			if PathRules.check(player.path_tree, player.path, i, true, limit).is_empty():
+				return i
+		return -1
+	var base: float = worth(player, wave, difficulty, model)
+	var best: int = -1
+	var best_score: float = -1.0
+	for i in player.path_tree.nodes.size():
+		if not PathRules.check(player.path_tree, player.path, i, true, limit).is_empty():
+			continue
+		var trial: SimPlayer = player.copy()
+		PathRules.take(trial.path_tree, trial.path, i, true, limit)
+		var gain: float = worth(trial, wave, difficulty, model) - base
+		var cost: float = float(maxi(player.path_tree.nodes[i].core_cost, 1))
+		var score: float = gain / cost
+		if best < 0 or score > best_score:
+			best = i
+			best_score = score
+	return best
 
 
 ## Credits a saver keeps back: enough to earn the most interest.
@@ -87,15 +125,18 @@ static func options(player: SimPlayer) -> Array[Option]:
 		if ShopRules.check_upgrade(true, catalog, i, player.levels[i], many).is_empty():
 			var price: int = catalog.upgrades[i].cost(player.levels[i], player.shop_discount())
 			found.append(_option(ShopRules.KIND_UPGRADE, i, price))
+	var mods: PathModifiers = player.path_mods()
 	for i in catalog.weapons.size():
 		if ShopRules.check_weapon(true, catalog, i, player.weapon_index, many).is_empty():
-			found.append(_option(ShopRules.KIND_WEAPON, i, catalog.weapons[i].price))
+			var wprice: int = roundi(catalog.weapons[i].price * mods.weapon_price_multiplier)
+			found.append(_option(ShopRules.KIND_WEAPON, i, wprice))
 	var pet: int = player.pet_index
 	if (
 		pet >= 0
 		and ShopRules.check_pet(true, player.pets, pet, pet, player.pet_tier, many).is_empty()
 	):
-		var price: int = ShopRules.pet_price(player.pets, pet, pet, player.pet_tier)
+		var raw_pet: int = ShopRules.pet_price(player.pets, pet, pet, player.pet_tier)
+		var price: int = roundi(raw_pet * mods.pet_price_multiplier)
 		found.append(_option(ShopRules.KIND_PET, pet, price))
 	return found
 

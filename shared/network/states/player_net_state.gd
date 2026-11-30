@@ -8,14 +8,14 @@ const FLAG_ALIVE: int = 1
 const FLAG_PROTECTED: int = 2
 ## 3 vectors (24) + f64 aim + u16 health + u16 ammo + 2 x f64 timers + u8 flags + u8 teleports
 ## + u32 last command + u8 weapon index + u32 credits + 16 upgrade levels + i32 team
-## + 2 x u16 kills/deaths + 2 x u8 tier/tier kills + u16 max health + 2 x u8 downed
-## + 2 x u8 pet + 2 x u8 buffs + u64 Path owned + u8 Cores (7 bits) and Path stepped (top bit).
-const SIZE: int = 106
+## + 2 x u16 kills/deaths + 2 x u8 tier/tier kills + u16 max health + u16 shield
+## + 2 x u8 downed + 3 x u8 pet (pet, tier, branch) + 2 x u16 buffs + u8 aura_flags
+## + 16 B Path owned mask + u8 Cores + u8 Path steps used.
+const SIZE: int = 121
 ## The public form, for everyone but the player's owner: f32 position + f32 aim + u16 health
-## + u16 max health + u8 flags + u8 teleports + u8 weapon + i32 team + 2 x u16 + 2 x u8 score
-## + 2 x u8 downed + 2 x u8 pet + u64 Path owned. Not sent to others: velocities, ammo, weapon
-## timers, last command, credits, upgrades, buffs, Cores, Path stepped.
-const PUBLIC_SIZE: int = 41
+## + u16 max health + u16 shield + u8 flags + u8 teleports + u8 weapon + i32 team
+## + 2 x u16 + 2 x u8 score + 2 x u8 downed + 3 x u8 pet + 16 B Path owned mask.
+const PUBLIC_SIZE: int = 52
 
 var position: Vector2 = Vector2.ZERO
 var move_velocity: Vector2 = Vector2.ZERO
@@ -24,6 +24,8 @@ var aim: float = 0.0
 var health: int = 0
 ## Max health with upgrades (others can't work it out: they don't get the upgrade levels).
 var max_health: int = 0
+## Aegis Shield absorbed before health (everyone sees it on bars / HUD).
+var shield: int = 0
 var ammo: int = 0
 var cooldown_left: float = 0.0
 var reload_left: float = 0.0
@@ -49,17 +51,19 @@ var tier_kills: int = 0
 ## teammate's revive is (0..255).
 var down_left: int = 0
 var revive_progress: int = 0
-## Waves: the pet (PetCatalog index + 1, 0 = none) and its tier (everyone sees your pet).
+## Waves: the pet (PetCatalog index + 1, 0 = none), its tier, and Tier 3 fork (0 = A, 1 = B).
 var pet: int = 0
 var pet_tier: int = 0
-## Pet buffs in percent (fire rate, move speed); only the owner needs them (prediction).
+var pet_branch: int = 0
+## Pet buffs in percent (fire rate, move speed; u16 so >255% never clamps) and HUD aura bitmask.
 var buff_fire: int = 0
 var buff_move: int = 0
-## Waves: the Path nodes owned (bit i = PathTree node i; everyone sees your route), and (owner
-## only) the Cores left (0..127) and whether this break's step is used, packed in one byte.
-var path_owned: int = 0
+var aura_flags: int = 0
+## Waves: the 128-bit Path owned mask (16 B; everyone sees your route), and (owner only)
+## the Cores left (0..255) and steps taken during the current break (0..255).
+var path_owned: PackedByteArray = PathMask.empty()
 var cores: int = 0
-var path_stepped: bool = false
+var path_steps_used: int = 0
 
 
 func _init() -> void:
@@ -89,14 +93,18 @@ func encode(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(tier, 0, 255))
 	buffer.put_u8(clampi(tier_kills, 0, 255))
 	buffer.put_u16(clampi(max_health, 0, 65535))
+	buffer.put_u16(clampi(shield, 0, 65535))
 	buffer.put_u8(clampi(down_left, 0, 255))
 	buffer.put_u8(clampi(revive_progress, 0, 255))
 	buffer.put_u8(clampi(pet, 0, 255))
 	buffer.put_u8(clampi(pet_tier, 0, 255))
-	buffer.put_u8(clampi(buff_fire, 0, 255))
-	buffer.put_u8(clampi(buff_move, 0, 255))
-	buffer.put_u64(path_owned)
-	buffer.put_u8(clampi(cores, 0, 127) | (0x80 if path_stepped else 0))
+	buffer.put_u8(clampi(pet_branch, 0, 255))
+	buffer.put_u16(clampi(buff_fire, 0, 65535))
+	buffer.put_u16(clampi(buff_move, 0, 65535))
+	buffer.put_u8(clampi(aura_flags, 0, 255))
+	buffer.put_data(PathMask.normalized(path_owned))
+	buffer.put_u8(clampi(cores, 0, 255))
+	buffer.put_u8(clampi(path_steps_used, 0, 255))
 
 
 func decode(buffer: StreamPeerBuffer) -> void:
@@ -122,16 +130,18 @@ func decode(buffer: StreamPeerBuffer) -> void:
 	tier = buffer.get_u8()
 	tier_kills = buffer.get_u8()
 	max_health = buffer.get_u16()
+	shield = buffer.get_u16()
 	down_left = buffer.get_u8()
 	revive_progress = buffer.get_u8()
 	pet = buffer.get_u8()
 	pet_tier = buffer.get_u8()
-	buff_fire = buffer.get_u8()
-	buff_move = buffer.get_u8()
-	path_owned = buffer.get_u64()
-	var path_byte: int = buffer.get_u8()
-	cores = path_byte & 0x7F
-	path_stepped = path_byte & 0x80 != 0
+	pet_branch = buffer.get_u8()
+	buff_fire = buffer.get_u16()
+	buff_move = buffer.get_u16()
+	aura_flags = buffer.get_u8()
+	path_owned = buffer.get_data(PathMask.BYTE_COUNT)[1]
+	cores = buffer.get_u8()
+	path_steps_used = buffer.get_u8()
 
 
 func byte_size() -> int:
@@ -143,6 +153,7 @@ func encode_public(buffer: StreamPeerBuffer) -> void:
 	buffer.put_float(aim)
 	buffer.put_u16(clampi(health, 0, 65535))
 	buffer.put_u16(clampi(max_health, 0, 65535))
+	buffer.put_u16(clampi(shield, 0, 65535))
 	buffer.put_u8((FLAG_ALIVE if alive else 0) | (FLAG_PROTECTED if protected else 0))
 	buffer.put_u8(teleport_count & 0xFF)
 	buffer.put_u8(clampi(weapon_index, 0, 255))
@@ -155,7 +166,8 @@ func encode_public(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(revive_progress, 0, 255))
 	buffer.put_u8(clampi(pet, 0, 255))
 	buffer.put_u8(clampi(pet_tier, 0, 255))
-	buffer.put_u64(path_owned)
+	buffer.put_u8(clampi(pet_branch, 0, 255))
+	buffer.put_data(PathMask.normalized(path_owned))
 
 
 func decode_public(buffer: StreamPeerBuffer) -> void:
@@ -163,6 +175,7 @@ func decode_public(buffer: StreamPeerBuffer) -> void:
 	aim = buffer.get_float()
 	health = buffer.get_u16()
 	max_health = buffer.get_u16()
+	shield = buffer.get_u16()
 	var flags: int = buffer.get_u8()
 	alive = flags & FLAG_ALIVE != 0
 	protected = flags & FLAG_PROTECTED != 0
@@ -177,7 +190,8 @@ func decode_public(buffer: StreamPeerBuffer) -> void:
 	revive_progress = buffer.get_u8()
 	pet = buffer.get_u8()
 	pet_tier = buffer.get_u8()
-	path_owned = buffer.get_u64()
+	pet_branch = buffer.get_u8()
+	path_owned = buffer.get_data(PathMask.BYTE_COUNT)[1]
 
 
 func public_byte_size() -> int:
@@ -204,6 +218,7 @@ func copy() -> PlayerNetState:
 	duplicate.aim = aim
 	duplicate.health = health
 	duplicate.max_health = max_health
+	duplicate.shield = shield
 	duplicate.ammo = ammo
 	duplicate.cooldown_left = cooldown_left
 	duplicate.reload_left = reload_left
@@ -223,9 +238,11 @@ func copy() -> PlayerNetState:
 	duplicate.revive_progress = revive_progress
 	duplicate.pet = pet
 	duplicate.pet_tier = pet_tier
+	duplicate.pet_branch = pet_branch
 	duplicate.buff_fire = buff_fire
 	duplicate.buff_move = buff_move
-	duplicate.path_owned = path_owned
+	duplicate.aura_flags = aura_flags
+	duplicate.path_owned = path_owned.duplicate()
 	duplicate.cores = cores
-	duplicate.path_stepped = path_stepped
+	duplicate.path_steps_used = path_steps_used
 	return duplicate

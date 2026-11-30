@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_wdata")
 display_name = "Rocket Launcher"
+tags = Array[StringName]([&"blast"])
 pose = 1
 price = 450
 pellets = 1

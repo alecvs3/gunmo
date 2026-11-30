@@ -24,13 +24,23 @@ var team_heal: float = 0.0
 ## `player` against `wave` (its counter profile and average health; null = a plain wave).
 static func of(player: SimPlayer, wave: WaveReport.Row, model: ProgressionModel) -> PlayerPower:
 	var power := PlayerPower.new()
+	var mods: PathModifiers = player.path_mods()
 	var weapon: WeaponData = player.weapon()
 	var who: PlayerArchetype = player.archetype
 	var aim: float = who.accuracy * who.uptime
-	var gun: float = gun_dps(weapon, model) * aim * type_factor(wave, weapon.damage_type)
+	var crit: float = 1.0 + mods.crit_chance * (mods.crit_multiplier - 1.0)
+	var cond: float = (
+		1.0
+		+ mods.close_damage_bonus * 0.45
+		+ mods.vs_slowed_bonus * model.slowed_share
+		+ mods.vs_hexed_bonus * model.hex_focus_share
+	)
+	var gun: float = (
+		gun_dps(weapon, model) * aim * type_factor(wave, weapon.damage_type) * crit * cond
+	)
 	PetPower.add(power, player, weapon, wave, model)
 	power.dps = gun * (1.0 + PetPower.own_damage(player)) + power.dps
-	_add_health(power, player, weapon, model)
+	_add_health(power, player, weapon, model, mods)
 	power.mobility = player.stats().move_speed / model.reference_speed
 	_apply_downs(power, player, model)
 	return power
@@ -55,13 +65,19 @@ static func type_factor(wave: WaveReport.Row, damage_type: int) -> float:
 
 
 static func _add_health(
-	power: PlayerPower, player: SimPlayer, weapon: WeaponData, model: ProgressionModel
+	power: PlayerPower,
+	player: SimPlayer,
+	weapon: WeaponData,
+	model: ProgressionModel,
+	mods: PathModifiers
 ) -> void:
-	var dodge: float = player.archetype.dodge
-	var health: float = (
-		player.stats().max_health * (1.0 + PetPower.heal_share(player, power, model))
-	)
-	var knockback: float = 1.0 + weapon.knockback / model.knockback_reference
+	var dodge: float = minf(player.archetype.dodge + mods.dodge_bonus, 0.85)
+	var max_hp: float = maxf(player.stats().max_health, 1.0)
+	var regen_share: float = mods.regen_per_second * model.clear_seconds / max_hp
+	var heal: float = PetPower.heal_share(player, power, model) + regen_share
+	var health: float = max_hp * (1.0 + heal) / maxf(mods.damage_taken_multiplier, 0.25)
+	var eff_kb: float = weapon.knockback * (1.0 + float(weapon.pellets - 1) * 0.45)
+	var knockback: float = 1.0 + eff_kb / model.knockback_reference
 	power.melee_health = health * knockback / (1.0 - dodge * model.melee_dodge)
 	power.ranged_health = health / (1.0 - dodge)
 

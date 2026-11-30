@@ -1,0 +1,2223 @@
+{
+  "clusters": [
+    {
+      "id": "demolitionist",
+      "display_name": "Demolitionist",
+      "family": "ordnance",
+      "color": "#eb5842",
+      "angle_deg": -112.5
+    },
+    {
+      "id": "gunner",
+      "display_name": "Gunner",
+      "family": "ordnance",
+      "color": "#f27c3d",
+      "angle_deg": -67.5
+    },
+    {
+      "id": "marksman",
+      "display_name": "Marksman",
+      "family": "precision",
+      "color": "#3bd0dc",
+      "angle_deg": -22.5
+    },
+    {
+      "id": "skirmisher",
+      "display_name": "Skirmisher",
+      "family": "precision",
+      "color": "#4ce6b5",
+      "angle_deg": 22.5
+    },
+    {
+      "id": "bulwark",
+      "display_name": "Bulwark",
+      "family": "vanguard",
+      "color": "#45d67c",
+      "angle_deg": 67.5
+    },
+    {
+      "id": "lifeline",
+      "display_name": "Lifeline",
+      "family": "vanguard",
+      "color": "#9ce05a",
+      "angle_deg": 112.5
+    },
+    {
+      "id": "arcanist",
+      "display_name": "Arcanist",
+      "family": "tactician",
+      "color": "#9e6ef5",
+      "angle_deg": 157.5
+    },
+    {
+      "id": "commander",
+      "display_name": "Commander",
+      "family": "tactician",
+      "color": "#6e85f5",
+      "angle_deg": -157.5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fortitude",
+      "display_name": "Fortitude",
+      "description": "Vanguard core: +10% max health.",
+      "kind": "ORIGIN",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Vanguard",
+      "tier": 1,
+      "ring": 1,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 90.0,
+        "radius": 105.0
+      },
+      "neighbors": [
+        "precision_origin",
+        "tactician_origin"
+      ],
+      "tags": [
+        "health",
+        "sustain",
+        "vanguard"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAX_HEALTH",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "quick_hands",
+      "display_name": "Quick hands",
+      "description": "Practised reloads: reload 20% faster.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 22.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "precision_origin"
+      ],
+      "tags": [
+        "reload",
+        "mobility",
+        "precision"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.2
+        }
+      ]
+    },
+    {
+      "id": "quartermaster",
+      "display_name": "Quartermaster",
+      "description": "Friends in supply: shop upgrades cost 10% less.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -157.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "tactician_origin"
+      ],
+      "tags": [
+        "economy",
+        "shop",
+        "tactician"
+      ],
+      "effects": [
+        {
+          "type": "EconomyEffect",
+          "price_multiplier": 0.9
+        }
+      ]
+    },
+    {
+      "id": "scavenger",
+      "display_name": "Scavenger",
+      "description": "Strip the big ones: +1 Core every time a boss dies.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -157.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "quartermaster"
+      ],
+      "tags": [
+        "economy",
+        "boss",
+        "cores"
+      ],
+      "effects": [
+        {
+          "type": "EconomyEffect",
+          "boss_cores": 1
+        }
+      ]
+    },
+    {
+      "id": "fleet_foot",
+      "display_name": "Fleet foot",
+      "description": "Travel light: +10% move speed.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 22.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "quick_hands"
+      ],
+      "tags": [
+        "mobility",
+        "speed"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MOVE_SPEED",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "ordnance_origin",
+      "display_name": "Ordnance Core",
+      "description": "Heavy firepower foundation: +6% weapon damage.",
+      "kind": "ORIGIN",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Ordnance",
+      "tier": 1,
+      "ring": 1,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -90.0,
+        "radius": 105.0
+      },
+      "neighbors": [
+        "precision_origin",
+        "tactician_origin"
+      ],
+      "tags": [
+        "damage",
+        "ordnance",
+        "blast",
+        "automatic"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "DAMAGE",
+          "amount": 0.06
+        }
+      ]
+    },
+    {
+      "id": "precision_origin",
+      "display_name": "Precision Core",
+      "description": "Sharp handling: +8% reload speed and +5% crit chance.",
+      "kind": "ORIGIN",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Precision",
+      "tier": 1,
+      "ring": 1,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 0.0,
+        "radius": 105.0
+      },
+      "neighbors": [
+        "ordnance_origin",
+        "fortitude"
+      ],
+      "tags": [
+        "crit",
+        "reload",
+        "precision",
+        "rifle",
+        "sidearm"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.08
+        },
+        {
+          "type": "WeaponModEffect",
+          "crit_chance": 0.05
+        }
+      ]
+    },
+    {
+      "id": "tactician_origin",
+      "display_name": "Tactician Core",
+      "description": "Companion synergy: pet cooldowns tick 8% faster and +8% enemy bounties.",
+      "kind": "ORIGIN",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Tactician",
+      "tier": 1,
+      "ring": 1,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 180.0,
+        "radius": 105.0
+      },
+      "neighbors": [
+        "fortitude",
+        "ordnance_origin"
+      ],
+      "tags": [
+        "pet",
+        "economy",
+        "tactician",
+        "wizard",
+        "soldier"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "cooldown_multiplier": 0.92
+        },
+        {
+          "type": "EconomyEffect",
+          "bounty_multiplier": 1.08
+        }
+      ]
+    },
+    {
+      "id": "demo_gateway",
+      "display_name": "Blast Primer",
+      "description": "Ordnance primer: +12% blast radius and +8% knockback.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -112.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "ordnance_origin"
+      ],
+      "tags": [
+        "blast",
+        "knockback",
+        "ordnance"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_radius_multiplier": 1.12
+        },
+        {
+          "type": "StatEffect",
+          "stat": "KNOCKBACK",
+          "amount": 0.08
+        }
+      ]
+    },
+    {
+      "id": "gunner_gateway",
+      "display_name": "Rapid Feed",
+      "description": "Sustained fire: +8% fire rate and +10% magazine size.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -67.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "ordnance_origin"
+      ],
+      "tags": [
+        "automatic",
+        "fire_rate",
+        "magazine",
+        "ordnance"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "FIRE_RATE",
+          "amount": 0.08
+        },
+        {
+          "type": "StatEffect",
+          "stat": "MAGAZINE",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "marksman_gateway",
+      "display_name": "Rifled Bore",
+      "description": "Tighter sightlines: -15% spread and +15% bullet speed.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -22.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "precision_origin"
+      ],
+      "tags": [
+        "rifle",
+        "sidearm",
+        "precision"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "spread_multiplier": 0.85,
+          "bullet_speed_multiplier": 1.15
+        }
+      ]
+    },
+    {
+      "id": "bulwark_gateway",
+      "display_name": "Heavy Plating",
+      "description": "Take 8% less damage and 15% less knockback.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 67.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "fortitude"
+      ],
+      "tags": [
+        "defense",
+        "health",
+        "vanguard"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.92,
+          "knockback_taken_multiplier": 0.85
+        }
+      ]
+    },
+    {
+      "id": "lifeline_gateway",
+      "display_name": "Field Medic",
+      "description": "Healer pets heal 15% more; revive teammates 20% faster.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 112.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "fortitude"
+      ],
+      "tags": [
+        "healer",
+        "sustain",
+        "pet",
+        "vanguard"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "HEALER",
+          "heal_multiplier": 1.15
+        },
+        {
+          "type": "DefenseEffect",
+          "revive_speed_bonus": 0.2
+        }
+      ]
+    },
+    {
+      "id": "arcanist_gateway",
+      "display_name": "Arcane Attunement",
+      "description": "Wizard pet deals +15% damage and 10% larger radii.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 2,
+      "ring": 2,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 157.5,
+        "radius": 215.0
+      },
+      "neighbors": [
+        "tactician_origin"
+      ],
+      "tags": [
+        "wizard",
+        "pet",
+        "arcane",
+        "tactician"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "WIZARD",
+          "damage_multiplier": 1.15,
+          "radius_multiplier": 1.1
+        }
+      ]
+    },
+    {
+      "id": "demo_inner",
+      "display_name": "Shrapnel Pack",
+      "description": "+12% blast damage and +10% reload speed on Blast weapons.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -112.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "demo_gateway"
+      ],
+      "tags": [
+        "blast",
+        "damage",
+        "reload"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_damage_bonus": 0.12
+        },
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.1,
+          "weapon_tags": [
+            "blast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gunner_inner",
+      "display_name": "Extended Drums",
+      "description": "+20% magazine size and +8% fire rate on Automatic/Sidearm weapons.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -67.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "gunner_gateway"
+      ],
+      "tags": [
+        "automatic",
+        "sidearm",
+        "magazine"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAGAZINE",
+          "amount": 0.2
+        },
+        {
+          "type": "StatEffect",
+          "stat": "FIRE_RATE",
+          "amount": 0.08,
+          "weapon_tags": [
+            "automatic",
+            "sidearm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marksman_inner",
+      "display_name": "Weakpoint Focus",
+      "description": "+10% crit chance and +15% damage vs bosses.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -22.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "marksman_gateway"
+      ],
+      "tags": [
+        "crit",
+        "boss",
+        "rifle"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "crit_chance": 0.1,
+          "vs_boss_bonus": 0.15
+        }
+      ]
+    },
+    {
+      "id": "bulwark_inner",
+      "display_name": "Brace for Impact",
+      "description": "+12% max health and +20% knockback.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 67.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "bulwark_gateway"
+      ],
+      "tags": [
+        "health",
+        "knockback",
+        "shotgun"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAX_HEALTH",
+          "amount": 0.12
+        },
+        {
+          "type": "StatEffect",
+          "stat": "KNOCKBACK",
+          "amount": 0.2
+        }
+      ]
+    },
+    {
+      "id": "lifeline_inner",
+      "display_name": "Combat Regen",
+      "description": "Regenerate 1.5 HP/s while alive and +5s bleedout time.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 112.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "lifeline_gateway"
+      ],
+      "tags": [
+        "sustain",
+        "health",
+        "healer"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "regen_per_second": 1.5,
+          "bleedout_bonus": 5.0
+        }
+      ]
+    },
+    {
+      "id": "arcanist_inner",
+      "display_name": "Conductive Rounds",
+      "description": "+15% weapon damage against slowed or hexed enemies.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 157.5,
+        "radius": 325.0
+      },
+      "neighbors": [
+        "arcanist_gateway"
+      ],
+      "tags": [
+        "wizard",
+        "arcane",
+        "damage"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "vs_slowed_bonus": 0.15,
+          "vs_hexed_bonus": 0.15
+        }
+      ]
+    },
+    {
+      "id": "bridge_heavy_munitions",
+      "display_name": "Heavy Munitions",
+      "description": "Bridge (Demolitionist + Gunner): +15% blast damage; kills trigger a 70px blast nova (3s CD).",
+      "kind": "BRIDGE",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Ordnance",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -90.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "demo_inner",
+        "gunner_inner"
+      ],
+      "tags": [
+        "blast",
+        "automatic",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_damage_bonus": 0.15
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "BLAST_NOVA",
+          "magnitude": 0.55,
+          "radius": 70.0,
+          "cooldown_seconds": 3.0
+        }
+      ]
+    },
+    {
+      "id": "bridge_suppressive_piercer",
+      "display_name": "Suppressive Piercer",
+      "description": "Bridge (Gunner + Marksman): +1 pierce and +20% damage vs Armored enemies.",
+      "kind": "BRIDGE",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Hybrid",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -45.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "gunner_inner",
+        "marksman_inner"
+      ],
+      "tags": [
+        "pierce",
+        "armored",
+        "automatic",
+        "rifle",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "extra_pierce": 1,
+          "vs_armored_bonus": 0.2
+        }
+      ]
+    },
+    {
+      "id": "bridge_deadeye_stride",
+      "display_name": "Deadeye Stride",
+      "description": "Bridge (Marksman + Skirmisher): Kills grant +15% move speed and +15% damage for 3s.",
+      "kind": "BRIDGE",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Precision",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 0.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "marksman_inner",
+        "fleet_foot"
+      ],
+      "tags": [
+        "mobility",
+        "damage",
+        "rifle",
+        "sidearm",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "TEMP_BUFF_MOVE",
+          "magnitude": 0.15,
+          "duration_seconds": 3.0,
+          "cooldown_seconds": 2.0
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "TEMP_BUFF_DAMAGE",
+          "magnitude": 0.15,
+          "duration_seconds": 3.0,
+          "cooldown_seconds": 2.0
+        }
+      ]
+    },
+    {
+      "id": "bridge_shock_trooper",
+      "display_name": "Shock Trooper",
+      "description": "Bridge (Skirmisher + Bulwark): +20% close-range damage (<220px) and 10% damage reduction.",
+      "kind": "BRIDGE",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Hybrid",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 45.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "fleet_foot",
+        "bulwark_inner"
+      ],
+      "tags": [
+        "shotgun",
+        "defense",
+        "mobility",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "close_damage_bonus": 0.2
+        },
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.9
+        }
+      ]
+    },
+    {
+      "id": "bridge_field_aegis",
+      "display_name": "Field Aegis",
+      "description": "Bridge (Bulwark + Lifeline): 8% damage reduction, +20% revive health, and +1 HP/s regen.",
+      "kind": "BRIDGE",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Vanguard",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 90.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "bulwark_inner",
+        "lifeline_inner"
+      ],
+      "tags": [
+        "defense",
+        "sustain",
+        "healer",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.92,
+          "revive_health_bonus": 0.2,
+          "regen_per_second": 1.0
+        }
+      ]
+    },
+    {
+      "id": "bridge_arcane_siphon",
+      "display_name": "Arcane Siphon",
+      "description": "Bridge (Lifeline + Arcanist): +10% Healer Siphon cap; kills heal 3% max HP (2s CD).",
+      "kind": "BRIDGE",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Hybrid",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 135.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "lifeline_inner",
+        "arcanist_inner"
+      ],
+      "tags": [
+        "healer",
+        "wizard",
+        "sustain",
+        "pet",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "HEALER",
+          "siphon_cap_bonus": 0.1
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "HEAL_SHARE",
+          "magnitude": 0.03,
+          "cooldown_seconds": 2.0
+        }
+      ]
+    },
+    {
+      "id": "bridge_beastmaster_logistics",
+      "display_name": "Beastmaster Logistics",
+      "description": "Bridge (Arcanist + Commander): Pets cost 20% less and all pet cooldowns tick 20% faster.",
+      "kind": "BRIDGE",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Tactician",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 180.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "arcanist_inner",
+        "scavenger"
+      ],
+      "tags": [
+        "pet",
+        "economy",
+        "wizard",
+        "soldier",
+        "healer",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "EconomyEffect",
+          "pet_price_multiplier": 0.8
+        },
+        {
+          "type": "PetModEffect",
+          "cooldown_multiplier": 0.8
+        }
+      ]
+    },
+    {
+      "id": "bridge_danger_close",
+      "display_name": "Danger Close",
+      "description": "Bridge (Commander + Demolitionist): +20% Soldier damage & +25% Blast radius.",
+      "kind": "BRIDGE",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Hybrid",
+      "tier": 3,
+      "ring": 3,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -135.0,
+        "radius": 355.0
+      },
+      "neighbors": [
+        "scavenger",
+        "demo_inner"
+      ],
+      "tags": [
+        "soldier",
+        "blast",
+        "pet",
+        "bridge"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "SOLDIER",
+          "damage_multiplier": 1.2
+        },
+        {
+          "type": "WeaponModEffect",
+          "blast_radius_multiplier": 1.25
+        }
+      ]
+    },
+    {
+      "id": "demo_shaped_charge",
+      "display_name": "Shaped Charge",
+      "description": "+30% blast radius and +25% damage vs Armored targets.",
+      "kind": "NOTABLE",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -121.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "demo_inner"
+      ],
+      "tags": [
+        "blast",
+        "armored"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_radius_multiplier": 1.3,
+          "vs_armored_bonus": 0.25
+        }
+      ]
+    },
+    {
+      "id": "demo_concussive_shells",
+      "display_name": "Concussive Shells",
+      "description": "+25% knockback and +15% weapon damage on Blast/Shotgun weapons.",
+      "kind": "NOTABLE",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -103.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "demo_inner"
+      ],
+      "tags": [
+        "blast",
+        "shotgun",
+        "knockback"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "KNOCKBACK",
+          "amount": 0.25
+        },
+        {
+          "type": "StatEffect",
+          "stat": "DAMAGE",
+          "amount": 0.15,
+          "weapon_tags": [
+            "blast",
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gunner_lead_storm",
+      "display_name": "Lead Storm",
+      "description": "Kills grant +18% fire rate for 3s (1.5s CD); +10% fire rate.",
+      "kind": "NOTABLE",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -76.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "gunner_inner"
+      ],
+      "tags": [
+        "automatic",
+        "fire_rate"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "FIRE_RATE",
+          "amount": 0.1
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "TEMP_BUFF_FIRE_RATE",
+          "magnitude": 0.18,
+          "duration_seconds": 3.0,
+          "cooldown_seconds": 1.5
+        }
+      ]
+    },
+    {
+      "id": "gunner_ammo_feed",
+      "display_name": "Endless Belt",
+      "description": "+35% magazine size and +15% reload speed.",
+      "kind": "NOTABLE",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -58.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "gunner_inner"
+      ],
+      "tags": [
+        "magazine",
+        "reload",
+        "automatic"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAGAZINE",
+          "amount": 0.35
+        },
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.15
+        }
+      ]
+    },
+    {
+      "id": "marksman_ap_rounds",
+      "display_name": "Armor-Piercing Rounds",
+      "description": "Converts shots to PIERCE damage (1.3x vs Armored) and +1 pierce.",
+      "kind": "NOTABLE",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -31.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "marksman_inner"
+      ],
+      "tags": [
+        "pierce",
+        "armored",
+        "rifle",
+        "sidearm"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "damage_type_override": "PIERCE",
+          "extra_pierce": 1
+        }
+      ]
+    },
+    {
+      "id": "marksman_grievous",
+      "display_name": "Grievous Wounds",
+      "description": "Applies 40% anti-heal pressure and +25% crit damage.",
+      "kind": "NOTABLE",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -13.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "marksman_inner"
+      ],
+      "tags": [
+        "crit",
+        "sustain",
+        "boss",
+        "rifle"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "anti_heal_share": 0.4,
+          "crit_multiplier_bonus": 0.25
+        }
+      ]
+    },
+    {
+      "id": "skirmisher_choke_bore",
+      "display_name": "Choke Bore",
+      "description": "Shotgun gains +2 pellets and -30% spread.",
+      "kind": "NOTABLE",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 13.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "fleet_foot"
+      ],
+      "tags": [
+        "shotgun",
+        "pellets"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "weapon_tags": [
+            "shotgun"
+          ],
+          "extra_pellets": 2,
+          "spread_multiplier": 0.7
+        }
+      ]
+    },
+    {
+      "id": "skirmisher_ghost_step",
+      "display_name": "Ghost Step",
+      "description": "+12% dodge chance and +12% move speed.",
+      "kind": "NOTABLE",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 31.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "fleet_foot"
+      ],
+      "tags": [
+        "mobility",
+        "dodge",
+        "speed"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "dodge_bonus": 0.12
+        },
+        {
+          "type": "StatEffect",
+          "stat": "MOVE_SPEED",
+          "amount": 0.12
+        }
+      ]
+    },
+    {
+      "id": "bulwark_iron_wall",
+      "display_name": "Iron Wall",
+      "description": "Take 14% less damage and 35% less knockback.",
+      "kind": "NOTABLE",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 58.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "bulwark_inner"
+      ],
+      "tags": [
+        "defense",
+        "vanguard"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.86,
+          "knockback_taken_multiplier": 0.65
+        }
+      ]
+    },
+    {
+      "id": "bulwark_brawler",
+      "display_name": "Close Quarters",
+      "description": "+25% close-range damage and +25% knockback.",
+      "kind": "NOTABLE",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 76.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "bulwark_inner"
+      ],
+      "tags": [
+        "shotgun",
+        "knockback",
+        "damage"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "close_damage_bonus": 0.25
+        },
+        {
+          "type": "StatEffect",
+          "stat": "KNOCKBACK",
+          "amount": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lifeline_triage",
+      "display_name": "Combat Triage",
+      "description": "Revive teammates 50% faster with +25% extra health.",
+      "kind": "NOTABLE",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 103.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "lifeline_inner"
+      ],
+      "tags": [
+        "healer",
+        "sustain",
+        "revive"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "revive_speed_bonus": 0.5,
+          "revive_health_bonus": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lifeline_bio_booster",
+      "display_name": "Bio-Booster",
+      "description": "Healer heals 25% more and +12% Siphon cap.",
+      "kind": "NOTABLE",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 121.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "lifeline_inner"
+      ],
+      "tags": [
+        "healer",
+        "sustain",
+        "pet"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "HEALER",
+          "heal_multiplier": 1.25,
+          "siphon_cap_bonus": 0.12
+        }
+      ]
+    },
+    {
+      "id": "arcanist_overclocked",
+      "display_name": "Overclocked Conduit",
+      "description": "Wizard Arc Spark cooldown cut to 25% with +2 jumps!",
+      "kind": "NOTABLE",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 148.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "arcanist_inner"
+      ],
+      "tags": [
+        "wizard",
+        "automatic",
+        "pet",
+        "arcane"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "WIZARD",
+          "arc_cooldown_multiplier": 0.25,
+          "extra_arc_jumps": 2
+        }
+      ]
+    },
+    {
+      "id": "arcanist_creeping_frost",
+      "display_name": "Creeping Frost",
+      "description": "Wizard cooldowns 20% faster and +30% Frost/Arc radius.",
+      "kind": "NOTABLE",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": 166.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "arcanist_inner"
+      ],
+      "tags": [
+        "wizard",
+        "pet",
+        "slow"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "WIZARD",
+          "cooldown_multiplier": 0.8,
+          "radius_multiplier": 1.3
+        }
+      ]
+    },
+    {
+      "id": "commander_war_chest",
+      "display_name": "War Chest",
+      "description": "+25 interest cap, +15% bounties, and 15% cheaper weapons.",
+      "kind": "NOTABLE",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -166.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "scavenger"
+      ],
+      "tags": [
+        "economy",
+        "shop",
+        "credits"
+      ],
+      "effects": [
+        {
+          "type": "EconomyEffect",
+          "extra_interest_cap": 25,
+          "bounty_multiplier": 1.15,
+          "weapon_price_multiplier": 0.85
+        }
+      ]
+    },
+    {
+      "id": "commander_tactical_rally",
+      "display_name": "Tactical Rally",
+      "description": "Soldier Rally lasts +3s and Soldier deals +25% damage.",
+      "kind": "NOTABLE",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 2,
+      "polar": {
+        "angle_deg": -148.5,
+        "radius": 445.0
+      },
+      "neighbors": [
+        "scavenger"
+      ],
+      "tags": [
+        "soldier",
+        "pet",
+        "damage"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "SOLDIER",
+          "rally_duration_bonus": 3.0,
+          "damage_multiplier": 1.25
+        }
+      ]
+    },
+    {
+      "id": "demo_spur",
+      "display_name": "High Explosive",
+      "description": "+10% blast damage and +10% weapon damage.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -112.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "demo_shaped_charge",
+        "demo_concussive_shells"
+      ],
+      "tags": [
+        "blast",
+        "damage"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_damage_bonus": 0.1
+        },
+        {
+          "type": "StatEffect",
+          "stat": "DAMAGE",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "gunner_spur",
+      "display_name": "Hot Barrels",
+      "description": "+12% fire rate and +10% reload speed.",
+      "kind": "MINOR",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -67.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "gunner_lead_storm",
+        "gunner_ammo_feed"
+      ],
+      "tags": [
+        "fire_rate",
+        "reload",
+        "automatic"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "FIRE_RATE",
+          "amount": 0.12
+        },
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "marksman_spur",
+      "display_name": "Match Grade",
+      "description": "+10% crit chance and +10% damage.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -22.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "marksman_ap_rounds",
+        "marksman_grievous"
+      ],
+      "tags": [
+        "crit",
+        "damage",
+        "rifle"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "crit_chance": 0.1
+        },
+        {
+          "type": "StatEffect",
+          "stat": "DAMAGE",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "skirmisher_spur",
+      "display_name": "Quickdraw Grip",
+      "description": "+15% reload speed and +8% move speed.",
+      "kind": "MINOR",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 22.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "skirmisher_choke_bore",
+        "skirmisher_ghost_step"
+      ],
+      "tags": [
+        "reload",
+        "mobility",
+        "sidearm",
+        "shotgun"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.15
+        },
+        {
+          "type": "StatEffect",
+          "stat": "MOVE_SPEED",
+          "amount": 0.08
+        }
+      ]
+    },
+    {
+      "id": "bulwark_spur",
+      "display_name": "Reinforced Core",
+      "description": "+15% max health and 5% damage reduction.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 67.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "bulwark_iron_wall",
+        "bulwark_brawler"
+      ],
+      "tags": [
+        "health",
+        "defense"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAX_HEALTH",
+          "amount": 0.15
+        },
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.95
+        }
+      ]
+    },
+    {
+      "id": "lifeline_spur",
+      "display_name": "Vitality Surge",
+      "description": "+12% max health and +1.5 HP/s regen.",
+      "kind": "MINOR",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 112.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "lifeline_triage",
+        "lifeline_bio_booster"
+      ],
+      "tags": [
+        "health",
+        "sustain"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "MAX_HEALTH",
+          "amount": 0.12
+        },
+        {
+          "type": "DefenseEffect",
+          "regen_per_second": 1.5
+        }
+      ]
+    },
+    {
+      "id": "arcanist_spur",
+      "display_name": "Leyline Surge",
+      "description": "Wizard deals +20% damage and +10% weapon damage.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": 157.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "arcanist_overclocked",
+        "arcanist_creeping_frost"
+      ],
+      "tags": [
+        "wizard",
+        "pet",
+        "arcane"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "WIZARD",
+          "damage_multiplier": 1.2
+        },
+        {
+          "type": "StatEffect",
+          "stat": "DAMAGE",
+          "amount": 0.1
+        }
+      ]
+    },
+    {
+      "id": "commander_spur",
+      "display_name": "Supply Lines",
+      "description": "10% cheaper upgrades and +10% pet damage.",
+      "kind": "MINOR",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 4,
+      "ring": 4,
+      "core_cost": 1,
+      "polar": {
+        "angle_deg": -157.5,
+        "radius": 525.0
+      },
+      "neighbors": [
+        "commander_war_chest",
+        "commander_tactical_rally"
+      ],
+      "tags": [
+        "economy",
+        "pet",
+        "soldier"
+      ],
+      "effects": [
+        {
+          "type": "EconomyEffect",
+          "price_multiplier": 0.9
+        },
+        {
+          "type": "PetModEffect",
+          "damage_multiplier": 1.1
+        }
+      ]
+    },
+    {
+      "id": "orbital_barrage",
+      "display_name": "Orbital Barrage",
+      "description": "CAPSTONE: +35% blast damage, +25% blast radius, and kills detonate an 85px blast nova (2s CD).",
+      "kind": "CAPSTONE",
+      "family": "ordnance",
+      "cluster": "demolitionist",
+      "branch": "Demolitionist",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": -112.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "demo_shaped_charge",
+        "demo_concussive_shells",
+        "demo_spur"
+      ],
+      "tags": [
+        "blast",
+        "capstone",
+        "boss"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "blast_damage_bonus": 0.35,
+          "blast_radius_multiplier": 1.25
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "BLAST_NOVA",
+          "magnitude": 0.8,
+          "radius": 85.0,
+          "cooldown_seconds": 2.0
+        }
+      ]
+    },
+    {
+      "id": "bullet_hose_overdrive",
+      "display_name": "Bullet-Hose Overdrive",
+      "description": "CAPSTONE: +25% fire rate, +30% magazine, and hits grant +20% fire rate bursts.",
+      "kind": "CAPSTONE",
+      "family": "ordnance",
+      "cluster": "gunner",
+      "branch": "Gunner",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": -67.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "gunner_lead_storm",
+        "gunner_ammo_feed",
+        "gunner_spur"
+      ],
+      "tags": [
+        "automatic",
+        "fire_rate",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "FIRE_RATE",
+          "amount": 0.25
+        },
+        {
+          "type": "StatEffect",
+          "stat": "MAGAZINE",
+          "amount": 0.3
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_HIT",
+          "action": "TEMP_BUFF_FIRE_RATE",
+          "chance": 0.25,
+          "magnitude": 0.2,
+          "duration_seconds": 2.5,
+          "cooldown_seconds": 4.0
+        }
+      ]
+    },
+    {
+      "id": "tungsten_executioner",
+      "display_name": "Tungsten Executioner",
+      "description": "CAPSTONE: PIERCE damage, +1 pierce, +30% vs bosses, +15% crit chance, 50% anti-heal.",
+      "kind": "CAPSTONE",
+      "family": "precision",
+      "cluster": "marksman",
+      "branch": "Marksman",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": -22.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "marksman_ap_rounds",
+        "marksman_grievous",
+        "marksman_spur"
+      ],
+      "tags": [
+        "pierce",
+        "boss",
+        "crit",
+        "rifle",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "WeaponModEffect",
+          "damage_type_override": "PIERCE",
+          "extra_pierce": 1,
+          "vs_boss_bonus": 0.3,
+          "crit_chance": 0.15,
+          "anti_heal_share": 0.5
+        }
+      ]
+    },
+    {
+      "id": "bullet_time",
+      "display_name": "Bullet Time",
+      "description": "CAPSTONE: +25% reload, +15% dodge, and kills trigger +25% move speed & +20% fire rate for 3s.",
+      "kind": "CAPSTONE",
+      "family": "precision",
+      "cluster": "skirmisher",
+      "branch": "Skirmisher",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": 22.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "skirmisher_choke_bore",
+        "skirmisher_ghost_step",
+        "skirmisher_spur"
+      ],
+      "tags": [
+        "mobility",
+        "dodge",
+        "sidearm",
+        "shotgun",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "StatEffect",
+          "stat": "RELOAD_SPEED",
+          "amount": 0.25
+        },
+        {
+          "type": "DefenseEffect",
+          "dodge_bonus": 0.15
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "TEMP_BUFF_MOVE",
+          "magnitude": 0.25,
+          "duration_seconds": 3.0,
+          "cooldown_seconds": 2.0
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "TEMP_BUFF_FIRE_RATE",
+          "magnitude": 0.2,
+          "duration_seconds": 3.0,
+          "cooldown_seconds": 2.0
+        }
+      ]
+    },
+    {
+      "id": "juggernaut_breacher",
+      "display_name": "Juggernaut Breacher",
+      "description": "CAPSTONE: 20% damage reduction, 50% knockback resistance, +25% max HP, and close-range blasts.",
+      "kind": "CAPSTONE",
+      "family": "vanguard",
+      "cluster": "bulwark",
+      "branch": "Bulwark",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": 67.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "bulwark_iron_wall",
+        "bulwark_brawler",
+        "bulwark_spur"
+      ],
+      "tags": [
+        "defense",
+        "health",
+        "shotgun",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "DefenseEffect",
+          "damage_taken_multiplier": 0.8,
+          "knockback_taken_multiplier": 0.5
+        },
+        {
+          "type": "StatEffect",
+          "stat": "MAX_HEALTH",
+          "amount": 0.25
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "BLAST_NOVA",
+          "magnitude": 0.65,
+          "radius": 100.0,
+          "cooldown_seconds": 3.0
+        }
+      ]
+    },
+    {
+      "id": "sanctuary_protocol",
+      "display_name": "Sanctuary Protocol",
+      "description": "CAPSTONE: +35% Healer potency, +3 HP/s regen, 10% DR, and wave start grants +20% fire rate for 8s.",
+      "kind": "CAPSTONE",
+      "family": "vanguard",
+      "cluster": "lifeline",
+      "branch": "Lifeline",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": 112.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "lifeline_triage",
+        "lifeline_bio_booster",
+        "lifeline_spur"
+      ],
+      "tags": [
+        "healer",
+        "sustain",
+        "pet",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "HEALER",
+          "heal_multiplier": 1.35,
+          "siphon_cap_bonus": 0.15
+        },
+        {
+          "type": "DefenseEffect",
+          "regen_per_second": 3.0,
+          "damage_taken_multiplier": 0.9
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_WAVE_START",
+          "action": "TEMP_BUFF_FIRE_RATE",
+          "magnitude": 0.2,
+          "duration_seconds": 8.0
+        }
+      ]
+    },
+    {
+      "id": "stormcaller",
+      "display_name": "Stormcaller",
+      "description": "CAPSTONE: Wizard deals +40% damage, 25% faster cooldowns, +2 Arc jumps, and +25% vs slowed/hexed.",
+      "kind": "CAPSTONE",
+      "family": "tactician",
+      "cluster": "arcanist",
+      "branch": "Arcanist",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": 157.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "arcanist_overclocked",
+        "arcanist_creeping_frost",
+        "arcanist_spur"
+      ],
+      "tags": [
+        "wizard",
+        "arcane",
+        "pet",
+        "automatic",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "WIZARD",
+          "damage_multiplier": 1.4,
+          "cooldown_multiplier": 0.75,
+          "extra_arc_jumps": 2
+        },
+        {
+          "type": "WeaponModEffect",
+          "vs_slowed_bonus": 0.25,
+          "vs_hexed_bonus": 0.25
+        }
+      ]
+    },
+    {
+      "id": "grand_strategist",
+      "display_name": "Grand Strategist",
+      "description": "CAPSTONE: Soldier deals +40% damage, 25% faster cooldowns, +20% bounties, and kills grant +6 credits.",
+      "kind": "CAPSTONE",
+      "family": "tactician",
+      "cluster": "commander",
+      "branch": "Commander",
+      "tier": 5,
+      "ring": 5,
+      "core_cost": 3,
+      "polar": {
+        "angle_deg": -157.5,
+        "radius": 605.0
+      },
+      "neighbors": [
+        "commander_war_chest",
+        "commander_tactical_rally",
+        "commander_spur"
+      ],
+      "tags": [
+        "soldier",
+        "economy",
+        "pet",
+        "capstone"
+      ],
+      "effects": [
+        {
+          "type": "PetModEffect",
+          "pet_kind": "SOLDIER",
+          "damage_multiplier": 1.4,
+          "cooldown_multiplier": 0.75,
+          "rally_duration_bonus": 3.0
+        },
+        {
+          "type": "EconomyEffect",
+          "bounty_multiplier": 1.2,
+          "pet_price_multiplier": 0.85
+        },
+        {
+          "type": "CombatProcEffect",
+          "trigger": "ON_KILL",
+          "action": "GRANT_CREDITS",
+          "magnitude": 6.0,
+          "cooldown_seconds": 1.0
+        }
+      ]
+    }
+  ]
+}

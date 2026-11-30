@@ -53,8 +53,9 @@ func copy() -> SimPlayer:
 	other.levels = levels.duplicate()
 	other.pet_index = pet_index
 	other.pet_tier = pet_tier
-	other.path.owned = path.owned
+	other.path.owned_mask = PathMask.normalized(path.owned_mask)
 	other.path.cores = path.cores
+	other.path.steps_used = path.steps_used
 	other.credits = credits
 	return other
 
@@ -64,14 +65,20 @@ func earn(source: StringName, amount: float) -> void:
 	earned[source] = earned.get(source, 0.0) + amount
 
 
+func path_mods() -> PathModifiers:
+	return PathModifiers.compile(path_tree, path.owned_mask, catalog.weapon(weapon_index), pet())
+
+
 func weapon() -> WeaponData:
-	var bonuses: PackedFloat32Array = path_tree.stat_bonuses(path.owned)
-	return PlayerStats.effective_weapon(catalog.weapon(weapon_index), catalog, levels, bonuses)
+	var mods: PathModifiers = path_mods()
+	return PlayerStats.effective_weapon(
+		catalog.weapon(weapon_index), catalog, levels, mods.stat_bonuses, mods
+	)
 
 
 func stats() -> PlayerData:
-	var bonuses: PackedFloat32Array = path_tree.stat_bonuses(path.owned)
-	return PlayerStats.effective_player(base_player, catalog, levels, bonuses)
+	var mods: PathModifiers = path_mods()
+	return PlayerStats.effective_player(base_player, catalog, levels, mods.stat_bonuses)
 
 
 ## The pet's data (null = no pet or none bought yet).
@@ -80,4 +87,4 @@ func pet() -> PetData:
 
 
 func shop_discount() -> float:
-	return path_tree.shop_price_multiplier(path.owned)
+	return path_mods().shop_price_multiplier

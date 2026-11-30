@@ -8,7 +8,7 @@ a `BotController` to it (`Level.spawn_bot`). Clients see bots exactly like human
 |---|---|
 | `bot_controller.gd` | Host only. Gathers facts each tick (targets, line of sight, paths) and builds an `InputCommand` like a human's |
 | `bot_brain.gd` | Pure decisions, unit-tested: choose a target (`Candidate`, weighed by danger), turn the aim (leading a moving target is `weapons/aim_lead.gd`), when to fire, where to move; co-op: regroup with the team, which downed teammate to revive |
-| `bot_shopping.gd` | Pure: what a bot buys between waves (a dearer gun, else the cheapest upgrade); `WaveMode` sends it through the normal purchase path |
+| `bot_shopping.gd`, `bot_path_planner.gd` | Pure: what a bot buys between waves (guns, upgrades, pets) and which radial Path node to take along its synergy route; `WaveShopHandler` sends both through the normal host rules |
 | `bot_profile.gd`, `profiles/*.tres` | Skill: reaction time, aim error, turn speed, fire cone, awareness, distance, strafing; smarts: dodge, cover, flanking, hunting |
 
 ## Rules that aren't obvious

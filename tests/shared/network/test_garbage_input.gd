@@ -111,3 +111,34 @@ func test_garbage_hurt_events_decode_to_nothing_or_to_a_finite_direction() -> vo
 		if not hurt.is_empty():
 			assert_true((hurt[0] as Vector2).is_finite(), "direction is finite")
 			assert_typeof(hurt[1], TYPE_STRING)
+
+
+func test_garbage_path_requests_decode_to_nothing_or_valid_ops() -> void:
+	var valid_count: int = 0
+	for i in ROUNDS:
+		var data: PackedByteArray = _random_bytes(_rng.randi_range(0, 32))
+		var req: Dictionary = WavePath.decode_request(data)
+		if req.is_empty():
+			continue
+		valid_count += 1
+		var op: int = req["op"]
+		assert_true(
+			(
+				op
+				in [
+					WavePath.OP_TAKE,
+					WavePath.OP_TAKE_BATCH,
+					WavePath.OP_REFUND,
+					WavePath.OP_RESPEC_ALL
+				]
+			)
+		)
+		if op == WavePath.OP_TAKE or op == WavePath.OP_REFUND:
+			assert_lt(int(req["index"]), PathTree.MAX_NODES)
+		elif op == WavePath.OP_TAKE_BATCH:
+			var indices: PackedInt32Array = req["indices"]
+			assert_gte(indices.size(), 1)
+			assert_lte(indices.size(), WavePath.MAX_BATCH)
+			for idx in indices:
+				assert_lt(idx, PathTree.MAX_NODES)
+	assert_gt(valid_count, 0, "some random inputs matched a valid sub-op shape")

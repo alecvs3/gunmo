@@ -35,11 +35,11 @@ func test_triage_from_tier_3() -> void:
 
 func test_siphon_heals_a_share_of_damage_up_to_a_cap() -> void:
 	assert_eq(HealerRules.siphon_heal(data, 3, 1000, 0, 100), 0, "not before tier 4")
-	assert_eq(HealerRules.siphon_heal(data, 4, 200, 0, 100), 4, "2% of 200")
-	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 0, 100), 10, "capped at 10% of 100")
-	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 8, 100), 2, "only what's left of the cap")
-	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 10, 100), 0, "cap reached")
-	assert_eq(HealerRules.siphon_heal(data, 5, 5000, 10, 100), 5, "tier 5 cap: 15%")
+	assert_eq(HealerRules.siphon_heal(data, 4, 200, 0, 100), 8, "4% of 200")
+	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 0, 100), 25, "capped at 25% of 100")
+	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 20, 100), 5, "only what's left of the cap")
+	assert_eq(HealerRules.siphon_heal(data, 4, 5000, 25, 100), 0, "cap reached")
+	assert_eq(HealerRules.siphon_heal(data, 5, 5000, 25, 100), 15, "tier 5 cap: 40%")
 
 
 func test_guardian_once_a_wave_at_tier_5() -> void:

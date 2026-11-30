@@ -43,3 +43,5 @@ extends Resource
 @export_range(0.0, 90.0) var flank_degrees: float = 0.0
 ## Out of sight, it walks towards the nearest opponent (it knows the map) instead of roaming.
 @export var hunts: bool = false
+## Preferred Path node tags when planning a radial build route in Waves.
+@export var path_preferences: Array[StringName] = []

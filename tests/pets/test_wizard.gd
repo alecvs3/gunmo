@@ -54,9 +54,9 @@ func test_arc_chance_and_jumps_by_tier() -> void:
 
 
 func test_arc_damage_and_conduction() -> void:
-	assert_eq(WizardRules.arc_damage(data, 1, 100, true), 40)
-	assert_eq(WizardRules.arc_damage(data, 3, 100, false), 40)
-	assert_eq(WizardRules.arc_damage(data, 3, 100, true), 50, "slowed: +25%")
+	assert_eq(WizardRules.arc_damage(data, 1, 100, true), 50)
+	assert_eq(WizardRules.arc_damage(data, 3, 100, false), 50)
+	assert_eq(WizardRules.arc_damage(data, 3, 100, true), 68, "slowed: +35%")
 	assert_eq(WizardRules.arc_damage(data, 1, 1, false), 1, "at least 1")
 
 
@@ -93,8 +93,8 @@ func test_hex_picks_a_boss_then_the_toughest() -> void:
 
 
 func test_tempest_damage_is_a_share_of_max_health() -> void:
-	assert_eq(WizardRules.tempest_damage(data, 650, false), 52)
-	assert_eq(WizardRules.tempest_damage(data, 7000, true), 140, "bosses: 2%")
+	assert_eq(WizardRules.tempest_damage(data, 650, false), 78)
+	assert_eq(WizardRules.tempest_damage(data, 7000, true), 280, "bosses: 4%")
 
 
 func test_tempest_skips_enemies_that_died_during_the_warning() -> void:

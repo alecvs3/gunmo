@@ -1,8 +1,12 @@
 class_name PathEffect
 extends Resource
-## What owning a Path node does. Each kind of effect is a small subclass that overrides the
-## hooks it changes; the base changes nothing. PathTree adds up the hooks over the nodes a
-## player owns, so a new node is mostly data.
+## What owning a Path node does. Each kind of effect is a small subclass that overrides
+## apply_to() (and legacy scalar hooks where relevant); the base changes nothing.
+
+
+## Applies this effect into `mods` for the player's current weapon and pet.
+func apply_to(_mods: PathModifiers, _weapon: WeaponData, _pet: PetData) -> void:
+	pass
 
 
 ## Added to `stat`'s multiplier (0.1 = +10%). See StatEffect.

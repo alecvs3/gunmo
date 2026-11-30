@@ -57,3 +57,29 @@ func test_every_choice_is_allowed_by_the_shop_rules() -> void:
 		else:
 			var level: int = levels[choice[1]]
 			assert_eq(ShopRules.check_upgrade(true, real, choice[1], level, credits), "")
+
+
+func test_bot_path_planner_follows_synergy_and_respects_rules() -> void:
+	var tree: PathTree = PathTree.load_default()
+	var progress := PathProgress.new()
+	progress.cores = 5
+	var rifle: WeaponData = load("res://weapons/data/rifle.tres")
+	var wizard := WizardData.new()
+	var prefs: Array[StringName] = [&"pierce"]
+	assert_eq(
+		BotPathPlanner.choose_step(tree, progress, rifle, wizard, prefs, -1, false, 1),
+		-1,
+		"never takes a step outside a break"
+	)
+	var first: int = BotPathPlanner.choose_step(tree, progress, rifle, wizard, prefs, -1, true, 1)
+	assert_true(tree.is_node_index(first), "picks a legal origin step")
+	assert_true(PathRules.take(tree, progress, first, true, 1))
+	assert_eq(
+		BotPathPlanner.choose_step(tree, progress, rifle, wizard, prefs, -1, true, 1),
+		-1,
+		"respects steps_per_break cap"
+	)
+	# Saving Cores when too poor for next step.
+	PathRules.start_break(progress)
+	progress.cores = 0
+	assert_eq(BotPathPlanner.choose_step(tree, progress, rifle, wizard, prefs, -1, true, 0), -1)

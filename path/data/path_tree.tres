@@ -2,12 +2,1567 @@
 
 [ext_resource type="Script" path="res://path/path_tree.gd" id="1_tree"]
 [ext_resource type="Script" path="res://path/path_node.gd" id="2_node"]
-[ext_resource type="Resource" path="res://path/data/fortitude.tres" id="3_fortitude"]
-[ext_resource type="Resource" path="res://path/data/quick_hands.tres" id="4_quick_hands"]
-[ext_resource type="Resource" path="res://path/data/quartermaster.tres" id="5_quartermaster"]
-[ext_resource type="Resource" path="res://path/data/scavenger.tres" id="6_scavenger"]
-[ext_resource type="Resource" path="res://path/data/fleet_foot.tres" id="7_fleet_foot"]
+[ext_resource type="Script" path="res://path/path_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://path/path_cluster.gd" id="4_cluster"]
+[ext_resource type="Script" path="res://path/stat_effect.gd" id="5_stat_effect"]
+[ext_resource type="Script" path="res://path/economy_effect.gd" id="6_economy_effect"]
+[ext_resource type="Script" path="res://path/effects/weapon_mod_effect.gd" id="7_weapon_mod"]
+[ext_resource type="Script" path="res://path/effects/pet_mod_effect.gd" id="9_pet_mod"]
+[ext_resource type="Script" path="res://path/effects/defense_effect.gd" id="8_defense_effect"]
+[ext_resource type="Script" path="res://path/effects/combat_proc_effect.gd" id="10_combat_proc"]
+
+[sub_resource type="Resource" id="cluster_0"]
+script = ExtResource("4_cluster")
+id = &"demolitionist"
+display_name = "Demolitionist"
+family = &"ordnance"
+color = Color(0.921569, 0.345098, 0.258824, 1.0)
+angle_deg = -112.5
+
+[sub_resource type="Resource" id="cluster_1"]
+script = ExtResource("4_cluster")
+id = &"gunner"
+display_name = "Gunner"
+family = &"ordnance"
+color = Color(0.94902, 0.486275, 0.239216, 1.0)
+angle_deg = -67.5
+
+[sub_resource type="Resource" id="cluster_2"]
+script = ExtResource("4_cluster")
+id = &"marksman"
+display_name = "Marksman"
+family = &"precision"
+color = Color(0.231373, 0.815686, 0.862745, 1.0)
+angle_deg = -22.5
+
+[sub_resource type="Resource" id="cluster_3"]
+script = ExtResource("4_cluster")
+id = &"skirmisher"
+display_name = "Skirmisher"
+family = &"precision"
+color = Color(0.298039, 0.901961, 0.709804, 1.0)
+angle_deg = 22.5
+
+[sub_resource type="Resource" id="cluster_4"]
+script = ExtResource("4_cluster")
+id = &"bulwark"
+display_name = "Bulwark"
+family = &"vanguard"
+color = Color(0.270588, 0.839216, 0.486275, 1.0)
+angle_deg = 67.5
+
+[sub_resource type="Resource" id="cluster_5"]
+script = ExtResource("4_cluster")
+id = &"lifeline"
+display_name = "Lifeline"
+family = &"vanguard"
+color = Color(0.611765, 0.878431, 0.352941, 1.0)
+angle_deg = 112.5
+
+[sub_resource type="Resource" id="cluster_6"]
+script = ExtResource("4_cluster")
+id = &"arcanist"
+display_name = "Arcanist"
+family = &"tactician"
+color = Color(0.619608, 0.431373, 0.960784, 1.0)
+angle_deg = 157.5
+
+[sub_resource type="Resource" id="cluster_7"]
+script = ExtResource("4_cluster")
+id = &"commander"
+display_name = "Commander"
+family = &"tactician"
+color = Color(0.431373, 0.521569, 0.960784, 1.0)
+angle_deg = -157.5
+
+[sub_resource type="Resource" id="eff_0_0"]
+script = ExtResource("5_stat_effect")
+stat = 5
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_1_0"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.2
+
+[sub_resource type="Resource" id="eff_2_0"]
+script = ExtResource("6_economy_effect")
+price_multiplier = 0.9
+
+[sub_resource type="Resource" id="eff_3_0"]
+script = ExtResource("6_economy_effect")
+boss_cores = 1
+
+[sub_resource type="Resource" id="eff_4_0"]
+script = ExtResource("5_stat_effect")
+stat = 4
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_5_0"]
+script = ExtResource("5_stat_effect")
+stat = 0
+amount = 0.06
+
+[sub_resource type="Resource" id="eff_6_0"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.08
+
+[sub_resource type="Resource" id="eff_6_1"]
+script = ExtResource("7_weapon_mod")
+crit_chance = 0.05
+
+[sub_resource type="Resource" id="eff_7_0"]
+script = ExtResource("9_pet_mod")
+cooldown_multiplier = 0.92
+
+[sub_resource type="Resource" id="eff_7_1"]
+script = ExtResource("6_economy_effect")
+bounty_multiplier = 1.08
+
+[sub_resource type="Resource" id="eff_8_0"]
+script = ExtResource("7_weapon_mod")
+blast_radius_multiplier = 1.12
+
+[sub_resource type="Resource" id="eff_8_1"]
+script = ExtResource("5_stat_effect")
+stat = 6
+amount = 0.08
+
+[sub_resource type="Resource" id="eff_9_0"]
+script = ExtResource("5_stat_effect")
+stat = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="eff_9_1"]
+script = ExtResource("5_stat_effect")
+stat = 2
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_10_0"]
+script = ExtResource("7_weapon_mod")
+spread_multiplier = 0.85
+bullet_speed_multiplier = 1.15
+
+[sub_resource type="Resource" id="eff_11_0"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.92
+knockback_taken_multiplier = 0.85
+
+[sub_resource type="Resource" id="eff_12_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 1
+heal_multiplier = 1.15
+
+[sub_resource type="Resource" id="eff_12_1"]
+script = ExtResource("8_defense_effect")
+revive_speed_bonus = 0.2
+
+[sub_resource type="Resource" id="eff_13_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 2
+damage_multiplier = 1.15
+radius_multiplier = 1.1
+
+[sub_resource type="Resource" id="eff_14_0"]
+script = ExtResource("7_weapon_mod")
+blast_damage_bonus = 0.12
+
+[sub_resource type="Resource" id="eff_14_1"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.1
+weapon_tags = Array[StringName]([&"blast"])
+
+[sub_resource type="Resource" id="eff_15_0"]
+script = ExtResource("5_stat_effect")
+stat = 2
+amount = 0.2
+
+[sub_resource type="Resource" id="eff_15_1"]
+script = ExtResource("5_stat_effect")
+stat = 1
+amount = 0.08
+weapon_tags = Array[StringName]([&"automatic", &"sidearm"])
+
+[sub_resource type="Resource" id="eff_16_0"]
+script = ExtResource("7_weapon_mod")
+crit_chance = 0.1
+vs_boss_bonus = 0.15
+
+[sub_resource type="Resource" id="eff_17_0"]
+script = ExtResource("5_stat_effect")
+stat = 5
+amount = 0.12
+
+[sub_resource type="Resource" id="eff_17_1"]
+script = ExtResource("5_stat_effect")
+stat = 6
+amount = 0.2
+
+[sub_resource type="Resource" id="eff_18_0"]
+script = ExtResource("8_defense_effect")
+regen_per_second = 1.5
+bleedout_bonus = 5.0
+
+[sub_resource type="Resource" id="eff_19_0"]
+script = ExtResource("7_weapon_mod")
+vs_slowed_bonus = 0.15
+vs_hexed_bonus = 0.15
+
+[sub_resource type="Resource" id="eff_20_0"]
+script = ExtResource("7_weapon_mod")
+blast_damage_bonus = 0.15
+
+[sub_resource type="Resource" id="eff_20_1"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 4
+magnitude = 0.55
+radius = 70.0
+cooldown_seconds = 3.0
+
+[sub_resource type="Resource" id="eff_21_0"]
+script = ExtResource("7_weapon_mod")
+extra_pierce = 1
+vs_armored_bonus = 0.2
+
+[sub_resource type="Resource" id="eff_22_0"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 2
+magnitude = 0.15
+duration_seconds = 3.0
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_22_1"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 3
+magnitude = 0.15
+duration_seconds = 3.0
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_23_0"]
+script = ExtResource("7_weapon_mod")
+close_damage_bonus = 0.2
+
+[sub_resource type="Resource" id="eff_23_1"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.9
+
+[sub_resource type="Resource" id="eff_24_0"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.92
+revive_health_bonus = 0.2
+regen_per_second = 1.0
+
+[sub_resource type="Resource" id="eff_25_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 1
+siphon_cap_bonus = 0.1
+
+[sub_resource type="Resource" id="eff_25_1"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 0
+magnitude = 0.03
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_26_0"]
+script = ExtResource("6_economy_effect")
+pet_price_multiplier = 0.8
+
+[sub_resource type="Resource" id="eff_26_1"]
+script = ExtResource("9_pet_mod")
+cooldown_multiplier = 0.8
+
+[sub_resource type="Resource" id="eff_27_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 3
+damage_multiplier = 1.2
+
+[sub_resource type="Resource" id="eff_27_1"]
+script = ExtResource("7_weapon_mod")
+blast_radius_multiplier = 1.25
+
+[sub_resource type="Resource" id="eff_28_0"]
+script = ExtResource("7_weapon_mod")
+blast_radius_multiplier = 1.3
+vs_armored_bonus = 0.25
+
+[sub_resource type="Resource" id="eff_29_0"]
+script = ExtResource("5_stat_effect")
+stat = 6
+amount = 0.25
+
+[sub_resource type="Resource" id="eff_29_1"]
+script = ExtResource("5_stat_effect")
+stat = 0
+amount = 0.15
+weapon_tags = Array[StringName]([&"blast", &"shotgun"])
+
+[sub_resource type="Resource" id="eff_30_0"]
+script = ExtResource("5_stat_effect")
+stat = 1
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_30_1"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 1
+magnitude = 0.18
+duration_seconds = 3.0
+cooldown_seconds = 1.5
+
+[sub_resource type="Resource" id="eff_31_0"]
+script = ExtResource("5_stat_effect")
+stat = 2
+amount = 0.35
+
+[sub_resource type="Resource" id="eff_31_1"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.15
+
+[sub_resource type="Resource" id="eff_32_0"]
+script = ExtResource("7_weapon_mod")
+damage_type_override = 2
+extra_pierce = 1
+
+[sub_resource type="Resource" id="eff_33_0"]
+script = ExtResource("7_weapon_mod")
+anti_heal_share = 0.4
+crit_multiplier_bonus = 0.25
+
+[sub_resource type="Resource" id="eff_34_0"]
+script = ExtResource("7_weapon_mod")
+weapon_tags = Array[StringName]([&"shotgun"])
+extra_pellets = 2
+spread_multiplier = 0.7
+
+[sub_resource type="Resource" id="eff_35_0"]
+script = ExtResource("8_defense_effect")
+dodge_bonus = 0.12
+
+[sub_resource type="Resource" id="eff_35_1"]
+script = ExtResource("5_stat_effect")
+stat = 4
+amount = 0.12
+
+[sub_resource type="Resource" id="eff_36_0"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.86
+knockback_taken_multiplier = 0.65
+
+[sub_resource type="Resource" id="eff_37_0"]
+script = ExtResource("7_weapon_mod")
+close_damage_bonus = 0.25
+
+[sub_resource type="Resource" id="eff_37_1"]
+script = ExtResource("5_stat_effect")
+stat = 6
+amount = 0.25
+
+[sub_resource type="Resource" id="eff_38_0"]
+script = ExtResource("8_defense_effect")
+revive_speed_bonus = 0.5
+revive_health_bonus = 0.25
+
+[sub_resource type="Resource" id="eff_39_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 1
+heal_multiplier = 1.25
+siphon_cap_bonus = 0.12
+
+[sub_resource type="Resource" id="eff_40_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 2
+arc_cooldown_multiplier = 0.25
+extra_arc_jumps = 2
+
+[sub_resource type="Resource" id="eff_41_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 2
+cooldown_multiplier = 0.8
+radius_multiplier = 1.3
+
+[sub_resource type="Resource" id="eff_42_0"]
+script = ExtResource("6_economy_effect")
+extra_interest_cap = 25
+bounty_multiplier = 1.15
+weapon_price_multiplier = 0.85
+
+[sub_resource type="Resource" id="eff_43_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 3
+rally_duration_bonus = 3.0
+damage_multiplier = 1.25
+
+[sub_resource type="Resource" id="eff_44_0"]
+script = ExtResource("7_weapon_mod")
+blast_damage_bonus = 0.1
+
+[sub_resource type="Resource" id="eff_44_1"]
+script = ExtResource("5_stat_effect")
+stat = 0
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_45_0"]
+script = ExtResource("5_stat_effect")
+stat = 1
+amount = 0.12
+
+[sub_resource type="Resource" id="eff_45_1"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_46_0"]
+script = ExtResource("7_weapon_mod")
+crit_chance = 0.1
+
+[sub_resource type="Resource" id="eff_46_1"]
+script = ExtResource("5_stat_effect")
+stat = 0
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_47_0"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.15
+
+[sub_resource type="Resource" id="eff_47_1"]
+script = ExtResource("5_stat_effect")
+stat = 4
+amount = 0.08
+
+[sub_resource type="Resource" id="eff_48_0"]
+script = ExtResource("5_stat_effect")
+stat = 5
+amount = 0.15
+
+[sub_resource type="Resource" id="eff_48_1"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.95
+
+[sub_resource type="Resource" id="eff_49_0"]
+script = ExtResource("5_stat_effect")
+stat = 5
+amount = 0.12
+
+[sub_resource type="Resource" id="eff_49_1"]
+script = ExtResource("8_defense_effect")
+regen_per_second = 1.5
+
+[sub_resource type="Resource" id="eff_50_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 2
+damage_multiplier = 1.2
+
+[sub_resource type="Resource" id="eff_50_1"]
+script = ExtResource("5_stat_effect")
+stat = 0
+amount = 0.1
+
+[sub_resource type="Resource" id="eff_51_0"]
+script = ExtResource("6_economy_effect")
+price_multiplier = 0.9
+
+[sub_resource type="Resource" id="eff_51_1"]
+script = ExtResource("9_pet_mod")
+damage_multiplier = 1.1
+
+[sub_resource type="Resource" id="eff_52_0"]
+script = ExtResource("7_weapon_mod")
+blast_damage_bonus = 0.35
+blast_radius_multiplier = 1.25
+
+[sub_resource type="Resource" id="eff_52_1"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 4
+magnitude = 0.8
+radius = 85.0
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_53_0"]
+script = ExtResource("5_stat_effect")
+stat = 1
+amount = 0.25
+
+[sub_resource type="Resource" id="eff_53_1"]
+script = ExtResource("5_stat_effect")
+stat = 2
+amount = 0.3
+
+[sub_resource type="Resource" id="eff_53_2"]
+script = ExtResource("10_combat_proc")
+trigger = 0
+action = 1
+chance = 0.25
+magnitude = 0.2
+duration_seconds = 2.5
+cooldown_seconds = 4.0
+
+[sub_resource type="Resource" id="eff_54_0"]
+script = ExtResource("7_weapon_mod")
+damage_type_override = 2
+extra_pierce = 1
+vs_boss_bonus = 0.3
+crit_chance = 0.15
+anti_heal_share = 0.5
+
+[sub_resource type="Resource" id="eff_55_0"]
+script = ExtResource("5_stat_effect")
+stat = 3
+amount = 0.25
+
+[sub_resource type="Resource" id="eff_55_1"]
+script = ExtResource("8_defense_effect")
+dodge_bonus = 0.15
+
+[sub_resource type="Resource" id="eff_55_2"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 2
+magnitude = 0.25
+duration_seconds = 3.0
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_55_3"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 1
+magnitude = 0.2
+duration_seconds = 3.0
+cooldown_seconds = 2.0
+
+[sub_resource type="Resource" id="eff_56_0"]
+script = ExtResource("8_defense_effect")
+damage_taken_multiplier = 0.8
+knockback_taken_multiplier = 0.5
+
+[sub_resource type="Resource" id="eff_56_1"]
+script = ExtResource("5_stat_effect")
+stat = 5
+amount = 0.25
+
+[sub_resource type="Resource" id="eff_56_2"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 4
+magnitude = 0.65
+radius = 100.0
+cooldown_seconds = 3.0
+
+[sub_resource type="Resource" id="eff_57_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 1
+heal_multiplier = 1.35
+siphon_cap_bonus = 0.15
+
+[sub_resource type="Resource" id="eff_57_1"]
+script = ExtResource("8_defense_effect")
+regen_per_second = 3.0
+damage_taken_multiplier = 0.9
+
+[sub_resource type="Resource" id="eff_57_2"]
+script = ExtResource("10_combat_proc")
+trigger = 2
+action = 1
+magnitude = 0.2
+duration_seconds = 8.0
+
+[sub_resource type="Resource" id="eff_58_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 2
+damage_multiplier = 1.4
+cooldown_multiplier = 0.75
+extra_arc_jumps = 2
+
+[sub_resource type="Resource" id="eff_58_1"]
+script = ExtResource("7_weapon_mod")
+vs_slowed_bonus = 0.25
+vs_hexed_bonus = 0.25
+
+[sub_resource type="Resource" id="eff_59_0"]
+script = ExtResource("9_pet_mod")
+pet_kind = 3
+damage_multiplier = 1.4
+cooldown_multiplier = 0.75
+rally_duration_bonus = 3.0
+
+[sub_resource type="Resource" id="eff_59_1"]
+script = ExtResource("6_economy_effect")
+bounty_multiplier = 1.2
+pet_price_multiplier = 0.85
+
+[sub_resource type="Resource" id="eff_59_2"]
+script = ExtResource("10_combat_proc")
+trigger = 1
+action = 5
+magnitude = 6.0
+cooldown_seconds = 1.0
+
+[sub_resource type="Resource" id="node_0"]
+script = ExtResource("2_node")
+id = &"fortitude"
+display_name = "Fortitude"
+description = "Vanguard core: +10% max health."
+kind = 0
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Vanguard"
+tags = Array[StringName]([&"health", &"sustain", &"vanguard"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_0_0")])
+board_position = Vector2(0.0, 105.0)
+
+[sub_resource type="Resource" id="node_1"]
+script = ExtResource("2_node")
+id = &"quick_hands"
+display_name = "Quick hands"
+description = "Practised reloads: reload 20% faster."
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 2
+ring = 2
+tags = Array[StringName]([&"reload", &"mobility", &"precision"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_1_0")])
+board_position = Vector2(198.634, 82.277)
+
+[sub_resource type="Resource" id="node_2"]
+script = ExtResource("2_node")
+id = &"quartermaster"
+display_name = "Quartermaster"
+description = "Friends in supply: shop upgrades cost 10% less."
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 2
+ring = 2
+tags = Array[StringName]([&"economy", &"shop", &"tactician"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_2_0")])
+board_position = Vector2(-198.634, -82.277)
+
+[sub_resource type="Resource" id="node_3"]
+script = ExtResource("2_node")
+id = &"scavenger"
+display_name = "Scavenger"
+description = "Strip the big ones: +1 Core every time a boss dies."
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_2")])
+tags = Array[StringName]([&"economy", &"boss", &"cores"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_3_0")])
+board_position = Vector2(-300.261, -124.372)
+
+[sub_resource type="Resource" id="node_4"]
+script = ExtResource("2_node")
+id = &"fleet_foot"
+display_name = "Fleet foot"
+description = "Travel light: +10% move speed."
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_1")])
+tags = Array[StringName]([&"mobility", &"speed"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_4_0")])
+board_position = Vector2(300.261, 124.372)
+
+[sub_resource type="Resource" id="node_5"]
+script = ExtResource("2_node")
+id = &"ordnance_origin"
+display_name = "Ordnance Core"
+description = "Heavy firepower foundation: +6% weapon damage."
+kind = 0
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Ordnance"
+tags = Array[StringName]([&"damage", &"ordnance", &"blast", &"automatic"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_5_0")])
+board_position = Vector2(0.0, -105.0)
+
+[sub_resource type="Resource" id="node_6"]
+script = ExtResource("2_node")
+id = &"precision_origin"
+display_name = "Precision Core"
+description = "Sharp handling: +8% reload speed and +5% crit chance."
+kind = 0
+family = &"precision"
+cluster = &"marksman"
+branch = "Precision"
+neighbors = Array[ExtResource("2_node")]([SubResource("node_0"), SubResource("node_1"), SubResource("node_5")])
+tags = Array[StringName]([&"crit", &"reload", &"precision", &"rifle", &"sidearm"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_6_0"), SubResource("eff_6_1")])
+board_position = Vector2(105.0, 0.0)
+
+[sub_resource type="Resource" id="node_7"]
+script = ExtResource("2_node")
+id = &"tactician_origin"
+display_name = "Tactician Core"
+description = "Companion synergy: pet cooldowns tick 8% faster and +8% enemy bounties."
+kind = 0
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Tactician"
+neighbors = Array[ExtResource("2_node")]([SubResource("node_0"), SubResource("node_2"), SubResource("node_5")])
+tags = Array[StringName]([&"pet", &"economy", &"tactician", &"wizard", &"soldier"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_7_0"), SubResource("eff_7_1")])
+board_position = Vector2(-105.0, 0.0)
+
+[sub_resource type="Resource" id="node_8"]
+script = ExtResource("2_node")
+id = &"demo_gateway"
+display_name = "Blast Primer"
+description = "Ordnance primer: +12% blast radius and +8% knockback."
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_5")])
+tags = Array[StringName]([&"blast", &"knockback", &"ordnance"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_8_0"), SubResource("eff_8_1")])
+board_position = Vector2(-82.277, -198.634)
+
+[sub_resource type="Resource" id="node_9"]
+script = ExtResource("2_node")
+id = &"gunner_gateway"
+display_name = "Rapid Feed"
+description = "Sustained fire: +8% fire rate and +10% magazine size."
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_5")])
+tags = Array[StringName]([&"automatic", &"fire_rate", &"magazine", &"ordnance"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_9_0"), SubResource("eff_9_1")])
+board_position = Vector2(82.277, -198.634)
+
+[sub_resource type="Resource" id="node_10"]
+script = ExtResource("2_node")
+id = &"marksman_gateway"
+display_name = "Rifled Bore"
+description = "Tighter sightlines: -15% spread and +15% bullet speed."
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_6")])
+tags = Array[StringName]([&"rifle", &"sidearm", &"precision"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_10_0")])
+board_position = Vector2(198.634, -82.277)
+
+[sub_resource type="Resource" id="node_11"]
+script = ExtResource("2_node")
+id = &"bulwark_gateway"
+display_name = "Heavy Plating"
+description = "Take 8% less damage and 15% less knockback."
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_0")])
+tags = Array[StringName]([&"defense", &"health", &"vanguard"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_11_0")])
+board_position = Vector2(82.277, 198.634)
+
+[sub_resource type="Resource" id="node_12"]
+script = ExtResource("2_node")
+id = &"lifeline_gateway"
+display_name = "Field Medic"
+description = "Healer pets heal 15% more; revive teammates 20% faster."
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_0")])
+tags = Array[StringName]([&"healer", &"sustain", &"pet", &"vanguard"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_12_0"), SubResource("eff_12_1")])
+board_position = Vector2(-82.277, 198.634)
+
+[sub_resource type="Resource" id="node_13"]
+script = ExtResource("2_node")
+id = &"arcanist_gateway"
+display_name = "Arcane Attunement"
+description = "Wizard pet deals +15% damage and 10% larger radii."
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 2
+ring = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_7")])
+tags = Array[StringName]([&"wizard", &"pet", &"arcane", &"tactician"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_13_0")])
+board_position = Vector2(-198.634, 82.277)
+
+[sub_resource type="Resource" id="node_14"]
+script = ExtResource("2_node")
+id = &"demo_inner"
+display_name = "Shrapnel Pack"
+description = "+12% blast damage and +10% reload speed on Blast weapons."
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_8")])
+tags = Array[StringName]([&"blast", &"damage", &"reload"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_14_0"), SubResource("eff_14_1")])
+board_position = Vector2(-124.372, -300.261)
+
+[sub_resource type="Resource" id="node_15"]
+script = ExtResource("2_node")
+id = &"gunner_inner"
+display_name = "Extended Drums"
+description = "+20% magazine size and +8% fire rate on Automatic/Sidearm weapons."
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_9")])
+tags = Array[StringName]([&"automatic", &"sidearm", &"magazine"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_15_0"), SubResource("eff_15_1")])
+board_position = Vector2(124.372, -300.261)
+
+[sub_resource type="Resource" id="node_16"]
+script = ExtResource("2_node")
+id = &"marksman_inner"
+display_name = "Weakpoint Focus"
+description = "+10% crit chance and +15% damage vs bosses."
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_10")])
+tags = Array[StringName]([&"crit", &"boss", &"rifle"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_16_0")])
+board_position = Vector2(300.261, -124.372)
+
+[sub_resource type="Resource" id="node_17"]
+script = ExtResource("2_node")
+id = &"bulwark_inner"
+display_name = "Brace for Impact"
+description = "+12% max health and +20% knockback."
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_11")])
+tags = Array[StringName]([&"health", &"knockback", &"shotgun"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_17_0"), SubResource("eff_17_1")])
+board_position = Vector2(124.372, 300.261)
+
+[sub_resource type="Resource" id="node_18"]
+script = ExtResource("2_node")
+id = &"lifeline_inner"
+display_name = "Combat Regen"
+description = "Regenerate 1.5 HP/s while alive and +5s bleedout time."
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_12")])
+tags = Array[StringName]([&"sustain", &"health", &"healer"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_18_0")])
+board_position = Vector2(-124.372, 300.261)
+
+[sub_resource type="Resource" id="node_19"]
+script = ExtResource("2_node")
+id = &"arcanist_inner"
+display_name = "Conductive Rounds"
+description = "+15% weapon damage against slowed or hexed enemies."
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 3
+ring = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_13")])
+tags = Array[StringName]([&"wizard", &"arcane", &"damage"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_19_0")])
+board_position = Vector2(-300.261, 124.372)
+
+[sub_resource type="Resource" id="node_20"]
+script = ExtResource("2_node")
+id = &"bridge_heavy_munitions"
+display_name = "Heavy Munitions"
+description = "Bridge (Demolitionist + Gunner): +15% blast damage; kills trigger a 70px blast nova (3s CD)."
+kind = 3
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Ordnance"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_14"), SubResource("node_15")])
+tags = Array[StringName]([&"blast", &"automatic", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_20_0"), SubResource("eff_20_1")])
+board_position = Vector2(0.0, -355.0)
+
+[sub_resource type="Resource" id="node_21"]
+script = ExtResource("2_node")
+id = &"bridge_suppressive_piercer"
+display_name = "Suppressive Piercer"
+description = "Bridge (Gunner + Marksman): +1 pierce and +20% damage vs Armored enemies."
+kind = 3
+family = &"precision"
+cluster = &"marksman"
+branch = "Hybrid"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_15"), SubResource("node_16")])
+tags = Array[StringName]([&"pierce", &"armored", &"automatic", &"rifle", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_21_0")])
+board_position = Vector2(251.023, -251.023)
+
+[sub_resource type="Resource" id="node_22"]
+script = ExtResource("2_node")
+id = &"bridge_deadeye_stride"
+display_name = "Deadeye Stride"
+description = "Bridge (Marksman + Skirmisher): Kills grant +15% move speed and +15% damage for 3s."
+kind = 3
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Precision"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_4"), SubResource("node_16")])
+tags = Array[StringName]([&"mobility", &"damage", &"rifle", &"sidearm", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_22_0"), SubResource("eff_22_1")])
+board_position = Vector2(355.0, 0.0)
+
+[sub_resource type="Resource" id="node_23"]
+script = ExtResource("2_node")
+id = &"bridge_shock_trooper"
+display_name = "Shock Trooper"
+description = "Bridge (Skirmisher + Bulwark): +20% close-range damage (<220px) and 10% damage reduction."
+kind = 3
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Hybrid"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_4"), SubResource("node_17")])
+tags = Array[StringName]([&"shotgun", &"defense", &"mobility", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_23_0"), SubResource("eff_23_1")])
+board_position = Vector2(251.023, 251.023)
+
+[sub_resource type="Resource" id="node_24"]
+script = ExtResource("2_node")
+id = &"bridge_field_aegis"
+display_name = "Field Aegis"
+description = "Bridge (Bulwark + Lifeline): 8% damage reduction, +20% revive health, and +1 HP/s regen."
+kind = 3
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Vanguard"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_17"), SubResource("node_18")])
+tags = Array[StringName]([&"defense", &"sustain", &"healer", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_24_0")])
+board_position = Vector2(0.0, 355.0)
+
+[sub_resource type="Resource" id="node_25"]
+script = ExtResource("2_node")
+id = &"bridge_arcane_siphon"
+display_name = "Arcane Siphon"
+description = "Bridge (Lifeline + Arcanist): +10% Healer Siphon cap; kills heal 3% max HP (2s CD)."
+kind = 3
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Hybrid"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_18"), SubResource("node_19")])
+tags = Array[StringName]([&"healer", &"wizard", &"sustain", &"pet", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_25_0"), SubResource("eff_25_1")])
+board_position = Vector2(-251.023, 251.023)
+
+[sub_resource type="Resource" id="node_26"]
+script = ExtResource("2_node")
+id = &"bridge_beastmaster_logistics"
+display_name = "Beastmaster Logistics"
+description = "Bridge (Arcanist + Commander): Pets cost 20% less and all pet cooldowns tick 20% faster."
+kind = 3
+family = &"tactician"
+cluster = &"commander"
+branch = "Tactician"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_3"), SubResource("node_19")])
+tags = Array[StringName]([&"pet", &"economy", &"wizard", &"soldier", &"healer", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_26_0"), SubResource("eff_26_1")])
+board_position = Vector2(-355.0, 0.0)
+
+[sub_resource type="Resource" id="node_27"]
+script = ExtResource("2_node")
+id = &"bridge_danger_close"
+display_name = "Danger Close"
+description = "Bridge (Commander + Demolitionist): +20% Soldier damage & +25% Blast radius."
+kind = 3
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Hybrid"
+tier = 3
+ring = 3
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_3"), SubResource("node_14")])
+tags = Array[StringName]([&"soldier", &"blast", &"pet", &"bridge"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_27_0"), SubResource("eff_27_1")])
+board_position = Vector2(-251.023, -251.023)
+
+[sub_resource type="Resource" id="node_28"]
+script = ExtResource("2_node")
+id = &"demo_shaped_charge"
+display_name = "Shaped Charge"
+description = "+30% blast radius and +25% damage vs Armored targets."
+kind = 2
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_14")])
+tags = Array[StringName]([&"blast", &"armored"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_28_0")])
+board_position = Vector2(-232.512, -379.425)
+
+[sub_resource type="Resource" id="node_29"]
+script = ExtResource("2_node")
+id = &"demo_concussive_shells"
+display_name = "Concussive Shells"
+description = "+25% knockback and +15% weapon damage on Blast/Shotgun weapons."
+kind = 2
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_14")])
+tags = Array[StringName]([&"blast", &"shotgun", &"knockback"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_29_0"), SubResource("eff_29_1")])
+board_position = Vector2(-103.883, -432.705)
+
+[sub_resource type="Resource" id="node_30"]
+script = ExtResource("2_node")
+id = &"gunner_lead_storm"
+display_name = "Lead Storm"
+description = "Kills grant +18% fire rate for 3s (1.5s CD); +10% fire rate."
+kind = 2
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_15")])
+tags = Array[StringName]([&"automatic", &"fire_rate"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_30_0"), SubResource("eff_30_1")])
+board_position = Vector2(103.883, -432.705)
+
+[sub_resource type="Resource" id="node_31"]
+script = ExtResource("2_node")
+id = &"gunner_ammo_feed"
+display_name = "Endless Belt"
+description = "+35% magazine size and +15% reload speed."
+kind = 2
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_15")])
+tags = Array[StringName]([&"magazine", &"reload", &"automatic"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_31_0"), SubResource("eff_31_1")])
+board_position = Vector2(232.512, -379.425)
+
+[sub_resource type="Resource" id="node_32"]
+script = ExtResource("2_node")
+id = &"marksman_ap_rounds"
+display_name = "Armor-Piercing Rounds"
+description = "Converts shots to PIERCE damage (1.3x vs Armored) and +1 pierce."
+kind = 2
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_16")])
+tags = Array[StringName]([&"pierce", &"armored", &"rifle", &"sidearm"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_32_0")])
+board_position = Vector2(379.425, -232.512)
+
+[sub_resource type="Resource" id="node_33"]
+script = ExtResource("2_node")
+id = &"marksman_grievous"
+display_name = "Grievous Wounds"
+description = "Applies 40% anti-heal pressure and +25% crit damage."
+kind = 2
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_16")])
+tags = Array[StringName]([&"crit", &"sustain", &"boss", &"rifle"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_33_0")])
+board_position = Vector2(432.705, -103.883)
+
+[sub_resource type="Resource" id="node_34"]
+script = ExtResource("2_node")
+id = &"skirmisher_choke_bore"
+display_name = "Choke Bore"
+description = "Shotgun gains +2 pellets and -30% spread."
+kind = 2
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_4")])
+tags = Array[StringName]([&"shotgun", &"pellets"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_34_0")])
+board_position = Vector2(432.705, 103.883)
+
+[sub_resource type="Resource" id="node_35"]
+script = ExtResource("2_node")
+id = &"skirmisher_ghost_step"
+display_name = "Ghost Step"
+description = "+12% dodge chance and +12% move speed."
+kind = 2
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_4")])
+tags = Array[StringName]([&"mobility", &"dodge", &"speed"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_35_0"), SubResource("eff_35_1")])
+board_position = Vector2(379.425, 232.512)
+
+[sub_resource type="Resource" id="node_36"]
+script = ExtResource("2_node")
+id = &"bulwark_iron_wall"
+display_name = "Iron Wall"
+description = "Take 14% less damage and 35% less knockback."
+kind = 2
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_17")])
+tags = Array[StringName]([&"defense", &"vanguard"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_36_0")])
+board_position = Vector2(232.512, 379.425)
+
+[sub_resource type="Resource" id="node_37"]
+script = ExtResource("2_node")
+id = &"bulwark_brawler"
+display_name = "Close Quarters"
+description = "+25% close-range damage and +25% knockback."
+kind = 2
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_17")])
+tags = Array[StringName]([&"shotgun", &"knockback", &"damage"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_37_0"), SubResource("eff_37_1")])
+board_position = Vector2(103.883, 432.705)
+
+[sub_resource type="Resource" id="node_38"]
+script = ExtResource("2_node")
+id = &"lifeline_triage"
+display_name = "Combat Triage"
+description = "Revive teammates 50% faster with +25% extra health."
+kind = 2
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_18")])
+tags = Array[StringName]([&"healer", &"sustain", &"revive"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_38_0")])
+board_position = Vector2(-103.883, 432.705)
+
+[sub_resource type="Resource" id="node_39"]
+script = ExtResource("2_node")
+id = &"lifeline_bio_booster"
+display_name = "Bio-Booster"
+description = "Healer heals 25% more and +12% Siphon cap."
+kind = 2
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_18")])
+tags = Array[StringName]([&"healer", &"sustain", &"pet"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_39_0")])
+board_position = Vector2(-232.512, 379.425)
+
+[sub_resource type="Resource" id="node_40"]
+script = ExtResource("2_node")
+id = &"arcanist_overclocked"
+display_name = "Overclocked Conduit"
+description = "Wizard Arc Spark cooldown cut to 25% with +2 jumps!"
+kind = 2
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_19")])
+tags = Array[StringName]([&"wizard", &"automatic", &"pet", &"arcane"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_40_0")])
+board_position = Vector2(-379.425, 232.512)
+
+[sub_resource type="Resource" id="node_41"]
+script = ExtResource("2_node")
+id = &"arcanist_creeping_frost"
+display_name = "Creeping Frost"
+description = "Wizard cooldowns 20% faster and +30% Frost/Arc radius."
+kind = 2
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_19")])
+tags = Array[StringName]([&"wizard", &"pet", &"slow"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_41_0")])
+board_position = Vector2(-432.705, 103.883)
+
+[sub_resource type="Resource" id="node_42"]
+script = ExtResource("2_node")
+id = &"commander_war_chest"
+display_name = "War Chest"
+description = "+25 interest cap, +15% bounties, and 15% cheaper weapons."
+kind = 2
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_3")])
+tags = Array[StringName]([&"economy", &"shop", &"credits"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_42_0")])
+board_position = Vector2(-432.705, -103.883)
+
+[sub_resource type="Resource" id="node_43"]
+script = ExtResource("2_node")
+id = &"commander_tactical_rally"
+display_name = "Tactical Rally"
+description = "Soldier Rally lasts +3s and Soldier deals +25% damage."
+kind = 2
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 4
+ring = 4
+core_cost = 2
+neighbors = Array[ExtResource("2_node")]([SubResource("node_3")])
+tags = Array[StringName]([&"soldier", &"pet", &"damage"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_43_0")])
+board_position = Vector2(-379.425, -232.512)
+
+[sub_resource type="Resource" id="node_44"]
+script = ExtResource("2_node")
+id = &"demo_spur"
+display_name = "High Explosive"
+description = "+10% blast damage and +10% weapon damage."
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_28"), SubResource("node_29")])
+tags = Array[StringName]([&"blast", &"damage"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_44_0"), SubResource("eff_44_1")])
+board_position = Vector2(-200.909, -485.037)
+
+[sub_resource type="Resource" id="node_45"]
+script = ExtResource("2_node")
+id = &"gunner_spur"
+display_name = "Hot Barrels"
+description = "+12% fire rate and +10% reload speed."
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_30"), SubResource("node_31")])
+tags = Array[StringName]([&"fire_rate", &"reload", &"automatic"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_45_0"), SubResource("eff_45_1")])
+board_position = Vector2(200.909, -485.037)
+
+[sub_resource type="Resource" id="node_46"]
+script = ExtResource("2_node")
+id = &"marksman_spur"
+display_name = "Match Grade"
+description = "+10% crit chance and +10% damage."
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_32"), SubResource("node_33")])
+tags = Array[StringName]([&"crit", &"damage", &"rifle"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_46_0"), SubResource("eff_46_1")])
+board_position = Vector2(485.037, -200.909)
+
+[sub_resource type="Resource" id="node_47"]
+script = ExtResource("2_node")
+id = &"skirmisher_spur"
+display_name = "Quickdraw Grip"
+description = "+15% reload speed and +8% move speed."
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_34"), SubResource("node_35")])
+tags = Array[StringName]([&"reload", &"mobility", &"sidearm", &"shotgun"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_47_0"), SubResource("eff_47_1")])
+board_position = Vector2(485.037, 200.909)
+
+[sub_resource type="Resource" id="node_48"]
+script = ExtResource("2_node")
+id = &"bulwark_spur"
+display_name = "Reinforced Core"
+description = "+15% max health and 5% damage reduction."
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_36"), SubResource("node_37")])
+tags = Array[StringName]([&"health", &"defense"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_48_0"), SubResource("eff_48_1")])
+board_position = Vector2(200.909, 485.037)
+
+[sub_resource type="Resource" id="node_49"]
+script = ExtResource("2_node")
+id = &"lifeline_spur"
+display_name = "Vitality Surge"
+description = "+12% max health and +1.5 HP/s regen."
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_38"), SubResource("node_39")])
+tags = Array[StringName]([&"health", &"sustain"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_49_0"), SubResource("eff_49_1")])
+board_position = Vector2(-200.909, 485.037)
+
+[sub_resource type="Resource" id="node_50"]
+script = ExtResource("2_node")
+id = &"arcanist_spur"
+display_name = "Leyline Surge"
+description = "Wizard deals +20% damage and +10% weapon damage."
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_40"), SubResource("node_41")])
+tags = Array[StringName]([&"wizard", &"pet", &"arcane"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_50_0"), SubResource("eff_50_1")])
+board_position = Vector2(-485.037, 200.909)
+
+[sub_resource type="Resource" id="node_51"]
+script = ExtResource("2_node")
+id = &"commander_spur"
+display_name = "Supply Lines"
+description = "10% cheaper upgrades and +10% pet damage."
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 4
+ring = 4
+neighbors = Array[ExtResource("2_node")]([SubResource("node_42"), SubResource("node_43")])
+tags = Array[StringName]([&"economy", &"pet", &"soldier"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_51_0"), SubResource("eff_51_1")])
+board_position = Vector2(-485.037, -200.909)
+
+[sub_resource type="Resource" id="node_52"]
+script = ExtResource("2_node")
+id = &"orbital_barrage"
+display_name = "Orbital Barrage"
+description = "CAPSTONE: +35% blast damage, +25% blast radius, and kills detonate an 85px blast nova (2s CD)."
+kind = 4
+family = &"ordnance"
+cluster = &"demolitionist"
+branch = "Demolitionist"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_28"), SubResource("node_29"), SubResource("node_44")])
+tags = Array[StringName]([&"blast", &"capstone", &"boss"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_52_0"), SubResource("eff_52_1")])
+board_position = Vector2(-231.523, -558.947)
+
+[sub_resource type="Resource" id="node_53"]
+script = ExtResource("2_node")
+id = &"bullet_hose_overdrive"
+display_name = "Bullet-Hose Overdrive"
+description = "CAPSTONE: +25% fire rate, +30% magazine, and hits grant +20% fire rate bursts."
+kind = 4
+family = &"ordnance"
+cluster = &"gunner"
+branch = "Gunner"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_30"), SubResource("node_31"), SubResource("node_45")])
+tags = Array[StringName]([&"automatic", &"fire_rate", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_53_0"), SubResource("eff_53_1"), SubResource("eff_53_2")])
+board_position = Vector2(231.523, -558.947)
+
+[sub_resource type="Resource" id="node_54"]
+script = ExtResource("2_node")
+id = &"tungsten_executioner"
+display_name = "Tungsten Executioner"
+description = "CAPSTONE: PIERCE damage, +1 pierce, +30% vs bosses, +15% crit chance, 50% anti-heal."
+kind = 4
+family = &"precision"
+cluster = &"marksman"
+branch = "Marksman"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_32"), SubResource("node_33"), SubResource("node_46")])
+tags = Array[StringName]([&"pierce", &"boss", &"crit", &"rifle", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_54_0")])
+board_position = Vector2(558.947, -231.523)
+
+[sub_resource type="Resource" id="node_55"]
+script = ExtResource("2_node")
+id = &"bullet_time"
+display_name = "Bullet Time"
+description = "CAPSTONE: +25% reload, +15% dodge, and kills trigger +25% move speed & +20% fire rate for 3s."
+kind = 4
+family = &"precision"
+cluster = &"skirmisher"
+branch = "Skirmisher"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_34"), SubResource("node_35"), SubResource("node_47")])
+tags = Array[StringName]([&"mobility", &"dodge", &"sidearm", &"shotgun", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_55_0"), SubResource("eff_55_1"), SubResource("eff_55_2"), SubResource("eff_55_3")])
+board_position = Vector2(558.947, 231.523)
+
+[sub_resource type="Resource" id="node_56"]
+script = ExtResource("2_node")
+id = &"juggernaut_breacher"
+display_name = "Juggernaut Breacher"
+description = "CAPSTONE: 20% damage reduction, 50% knockback resistance, +25% max HP, and close-range blasts."
+kind = 4
+family = &"vanguard"
+cluster = &"bulwark"
+branch = "Bulwark"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_36"), SubResource("node_37"), SubResource("node_48")])
+tags = Array[StringName]([&"defense", &"health", &"shotgun", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_56_0"), SubResource("eff_56_1"), SubResource("eff_56_2")])
+board_position = Vector2(231.523, 558.947)
+
+[sub_resource type="Resource" id="node_57"]
+script = ExtResource("2_node")
+id = &"sanctuary_protocol"
+display_name = "Sanctuary Protocol"
+description = "CAPSTONE: +35% Healer potency, +3 HP/s regen, 10% DR, and wave start grants +20% fire rate for 8s."
+kind = 4
+family = &"vanguard"
+cluster = &"lifeline"
+branch = "Lifeline"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_38"), SubResource("node_39"), SubResource("node_49")])
+tags = Array[StringName]([&"healer", &"sustain", &"pet", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_57_0"), SubResource("eff_57_1"), SubResource("eff_57_2")])
+board_position = Vector2(-231.523, 558.947)
+
+[sub_resource type="Resource" id="node_58"]
+script = ExtResource("2_node")
+id = &"stormcaller"
+display_name = "Stormcaller"
+description = "CAPSTONE: Wizard deals +40% damage, 25% faster cooldowns, +2 Arc jumps, and +25% vs slowed/hexed."
+kind = 4
+family = &"tactician"
+cluster = &"arcanist"
+branch = "Arcanist"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_40"), SubResource("node_41"), SubResource("node_50")])
+tags = Array[StringName]([&"wizard", &"arcane", &"pet", &"automatic", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_58_0"), SubResource("eff_58_1")])
+board_position = Vector2(-558.947, 231.523)
+
+[sub_resource type="Resource" id="node_59"]
+script = ExtResource("2_node")
+id = &"grand_strategist"
+display_name = "Grand Strategist"
+description = "CAPSTONE: Soldier deals +40% damage, 25% faster cooldowns, +20% bounties, and kills grant +6 credits."
+kind = 4
+family = &"tactician"
+cluster = &"commander"
+branch = "Commander"
+tier = 5
+ring = 5
+core_cost = 3
+neighbors = Array[ExtResource("2_node")]([SubResource("node_42"), SubResource("node_43"), SubResource("node_51")])
+tags = Array[StringName]([&"soldier", &"economy", &"pet", &"capstone"])
+effects = Array[ExtResource("3_effect")]([SubResource("eff_59_0"), SubResource("eff_59_1"), SubResource("eff_59_2")])
+board_position = Vector2(-558.947, -231.523)
 
 [resource]
 script = ExtResource("1_tree")
-nodes = Array[ExtResource("2_node")]([ExtResource("3_fortitude"), ExtResource("4_quick_hands"), ExtResource("5_quartermaster"), ExtResource("6_scavenger"), ExtResource("7_fleet_foot")])
+nodes = Array[ExtResource("2_node")]([SubResource("node_0"), SubResource("node_1"), SubResource("node_2"), SubResource("node_3"), SubResource("node_4"), SubResource("node_5"), SubResource("node_6"), SubResource("node_7"), SubResource("node_8"), SubResource("node_9"), SubResource("node_10"), SubResource("node_11"), SubResource("node_12"), SubResource("node_13"), SubResource("node_14"), SubResource("node_15"), SubResource("node_16"), SubResource("node_17"), SubResource("node_18"), SubResource("node_19"), SubResource("node_20"), SubResource("node_21"), SubResource("node_22"), SubResource("node_23"), SubResource("node_24"), SubResource("node_25"), SubResource("node_26"), SubResource("node_27"), SubResource("node_28"), SubResource("node_29"), SubResource("node_30"), SubResource("node_31"), SubResource("node_32"), SubResource("node_33"), SubResource("node_34"), SubResource("node_35"), SubResource("node_36"), SubResource("node_37"), SubResource("node_38"), SubResource("node_39"), SubResource("node_40"), SubResource("node_41"), SubResource("node_42"), SubResource("node_43"), SubResource("node_44"), SubResource("node_45"), SubResource("node_46"), SubResource("node_47"), SubResource("node_48"), SubResource("node_49"), SubResource("node_50"), SubResource("node_51"), SubResource("node_52"), SubResource("node_53"), SubResource("node_54"), SubResource("node_55"), SubResource("node_56"), SubResource("node_57"), SubResource("node_58"), SubResource("node_59")])
+clusters = Array[ExtResource("4_cluster")]([SubResource("cluster_0"), SubResource("cluster_1"), SubResource("cluster_2"), SubResource("cluster_3"), SubResource("cluster_4"), SubResource("cluster_5"), SubResource("cluster_6"), SubResource("cluster_7")])
