@@ -15,6 +15,10 @@ Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, show
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
 
+### 2026-11-29 — Boss revamp PR 6: BossDirector, BossStage, topic-5 BossEvents, and debug flags (`enemies`, feat/boss-pr6-director-stage-events)
+Added BossEvents (fixed 32-byte wire codec on NetChannel topic 5), BossAbility base runner, BossProfile resource, BossStage (all-peer state/signal receiver), BossDirector (host-side sidecar wiring ActMachine, AbilityBag, DamageGate, and late-joiner snapshots), and debug launch flags (--boss, --act, --seed, --god).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 5: pure ActMachine, AbilityBag, and DamageGate rules (`enemies`, feat/boss-pr5-act-machine-gate)
 Added pure host-side boss rules under enemies/boss/: seeded AbilityBag (no back-to-back repeats), ActMachine (locked acts, 6 s minimum duration, soft enrage, healing exhaustion, diminishing stun returns), and DamageGate (shield routing, Tempest 0.5% act-HP cap, 2.0x damage-taken cap, act-floor clamping) with full unit tests.
 - **Verified:** check.ps1 -Fast -Fix
