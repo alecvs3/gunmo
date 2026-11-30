@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr16-click-hold-fire",
+  "title": "Boss revamp PR 16: The Click, Hold Your Fire, and RotatingShieldRules",
+  "area": "enemies",
+  "summary": "Added TheClickAbility (counts cancelled reloads and weapon swaps, 4 s silent fallback to loudest shooter, 3.5 s wall-slam stun with diminishing returns), HoldYourFireAbility (+40% dmg open window, 15-bolt cap per player, ORDER_HOLD_FIRE for bots), and RotatingShieldRules.",
+  "verified": "check.ps1 -Fast -Fix"
+}
