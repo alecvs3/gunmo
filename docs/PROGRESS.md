@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 26: 1P-4P SquadScaling (svals), boss HP formula, and 6-act strain targets (`modes`, feat/boss-pr26-squad-scaling)
+Added pure SquadScaling (1P/2P/3P/4P+ non-boss HP/damage multipliers, wave difficulty scale, max_alive cap, spawn_interval multiplier, boss HP probe formula L * D * 0.35 * boss_scale, and 6-act Wave 1-25 strain arc peaking at +20 on Wave 25) ready to wire once PR 0 lands.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
 ### 2026-11-29 — Boss revamp PR 25: BossMusic 5-stem controller and ActTransitionFx (`enemies`, feat/boss-pr25-music-deaths)
 Added BossMusic (96/104/112 BPM, Act-based 5-stem layering, Blackout solo-string isolation) and ActTransitionFx (1.6 s projectile-clearing shockwave, 3.6-5.0 s death timing, monitor_safe_zoom zoom-punch, FlashBudget compliance).
 - **Verified:** check.ps1 -Fast -Fix
