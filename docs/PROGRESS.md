@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 25: BossMusic 5-stem controller and ActTransitionFx (`enemies`, feat/boss-pr25-music-deaths)
+Added BossMusic (96/104/112 BPM, Act-based 5-stem layering, Blackout solo-string isolation) and ActTransitionFx (1.6 s projectile-clearing shockwave, 3.6-5.0 s death timing, monitor_safe_zoom zoom-punch, FlashBudget compliance).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 24: boss modifier caps, revive fatigue, and Exhaustion HUD cue (`modes`, feat/boss-pr24-caps-fatigue)
 Added BossModifierCaps (HP/speed <= 1.15x, Armored >= 0.85x, Regen off on bosses, wired in EnemyVisuals.apply_modifiers) and BossReviveFatigue (bleed-out 20/16/12/8 s, revive hold capped at 4.5 s, 1.5 s post-revive grace, Foster 50% revive HP, Exhaustion HUD cue).
 - **Verified:** check.ps1 -Fast -Fix
