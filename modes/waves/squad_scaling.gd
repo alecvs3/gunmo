@@ -39,6 +39,15 @@ static func max_alive_cap(players: int) -> int:
 	return mini(MAX_ALIVE_BY_PLAYERS[MAX_ALIVE_BY_PLAYERS.size() - 1] + 6 * (n - 4), 72)
 
 
+## How many enemies may be alive at once: the team's cap (max_alive_cap), but never more than the
+## schedule's own `max_alive` (a test or stress schedule keeps its limit). 0 players = the
+## schedule's limit alone.
+static func alive_cap(schedule_max_alive: int, players: int) -> int:
+	if players <= 0:
+		return schedule_max_alive
+	return mini(max_alive_cap(players), schedule_max_alive)
+
+
 static func spawn_interval_mult(players: int) -> float:
 	var n: int = maxi(players, 1)
 	if n <= SPAWN_INTERVAL_BY_PLAYERS.size():

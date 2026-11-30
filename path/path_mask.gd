@@ -5,6 +5,10 @@ extends RefCounted
 
 const BYTE_COUNT: int = 16
 const MAX_BITS: int = BYTE_COUNT * 8
+## Other players' snapshots carry the mask a piece at a time (it only changes in breaks):
+## PIECES pieces of PIECE_BYTES bytes, one per tick in turn.
+const PIECES: int = 16
+const PIECE_BYTES: int = BYTE_COUNT / PIECES
 
 
 static func empty() -> PackedByteArray:
@@ -104,3 +108,18 @@ static func to_u64(mask: PackedByteArray) -> int:
 	for byte_index in limit:
 		bits |= int(mask[byte_index]) << (byte_index * 8)
 	return bits
+
+
+## Bytes of piece `index` (wrapped into 0..PIECES-1), PIECE_BYTES long.
+static func piece(mask: PackedByteArray, index: int) -> PackedByteArray:
+	var start: int = posmod(index, PIECES) * PIECE_BYTES
+	return normalized(mask).slice(start, start + PIECE_BYTES)
+
+
+## Writes `bytes` (PIECE_BYTES, extra ignored, missing = 0) over piece `index` of `mask`.
+static func write_piece(mask: PackedByteArray, index: int, bytes: PackedByteArray) -> void:
+	if mask.size() != BYTE_COUNT:
+		mask.resize(BYTE_COUNT)
+	var start: int = posmod(index, PIECES) * PIECE_BYTES
+	for i in PIECE_BYTES:
+		mask[start + i] = bytes[i] if i < bytes.size() else 0

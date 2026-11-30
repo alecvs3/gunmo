@@ -60,11 +60,13 @@ func touching_hitboxes(
 			overlapping.append(hitbox)
 	if not NetworkManager.latency_policy.fair_contact:
 		return overlapping
+	var remote: Array[Player] = _remote_humans(enemy)
+	if remote.is_empty():
+		return overlapping
 	var half: Vector2 = (
 		contact_half if contact_half != Vector2.ZERO else _contact_half(contact_area)
 	)
 	var touching: Array[HitboxComponent] = []
-	var remote: Array[Player] = _remote_humans(enemy)
 	for hitbox in overlapping:
 		if remote.all(func(player: Player) -> bool: return player.get_hitbox() != hitbox):
 			touching.append(hitbox)
@@ -133,8 +135,12 @@ func _touches_as_seen(player: Player, hitbox_node: HitboxComponent, contact_half
 	if not them.hittable:
 		return false
 	var lag: LagCompensator = NetworkManager.lag_compensator
-	var me: PositionHistory.Place = lag.position_at(hitbox_node, player.timeline.view_at(stamp))
 	var radius: float = player.get_hitbox().circle_radius()
+	# Cheap first: nowhere in this enemy's history is close enough to touch them.
+	var near: Rect2 = Rect2(them.position, Vector2.ZERO).grow(radius + contact_half.length())
+	if not lag.may_reach(hitbox_node, near):
+		return false
+	var me: PositionHistory.Place = lag.position_at(hitbox_node, player.timeline.view_at(stamp))
 	if not ContactJudge.touches(me.position, contact_half, them.position, radius):
 		return false
 	_judged_ticks[player.get_hitbox()] = stamp

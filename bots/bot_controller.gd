@@ -96,6 +96,10 @@ func _tick_timers() -> void:
 
 ## Anything hittable on another team: players of other teams (Gun Game) or enemies (Waves).
 func _pick_target() -> HitboxComponent:
+	var kept: HitboxComponent = BotSensors.kept_target(_player, _target_id, profile.awareness_range)
+	if kept != null:
+		_target_seen_ticks += 1
+		return kept
 	var by_id: Dictionary = {}
 	var candidates: Array[BotBrain.Candidate] = BotSensors.target_candidates(
 		_player, profile.awareness_range, by_id
