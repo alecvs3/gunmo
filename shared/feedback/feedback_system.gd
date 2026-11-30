@@ -116,7 +116,7 @@ func _on_shot_shown(shot_ref: RefCounted) -> void:
 		return
 	var shooter: Player = Player.find_by_id(get_tree(), shot.shooter_id)
 	if shooter != null:
-		_sound.play_at(shooter.get_loadout().current_weapon().fire_sound, shot.origin)
+		_sound.play_at(shooter.get_loadout().arsenal.current_weapon().fire_sound, shot.origin)
 
 
 func _on_local_player_hurt() -> void:

@@ -106,7 +106,7 @@ func _prepare(player: Player) -> void:
 func _bring_back(player: Player) -> void:
 	if player == null:
 		return
-	player.get_loadout().equip_weapon(_tier_weapon(player.get_score().tier))
+	player.get_loadout().arsenal.equip_only(_tier_weapon(player.get_score().tier))
 	player.respawn(level.farthest_respawn_point(_positions_except(player)))
 	player.is_protected = settings.spawn_protection_seconds > 0.0
 	_protected_until[player.peer_id] = SpawnProtection.until_after_spawn(
@@ -164,7 +164,7 @@ func _on_event_received(topic: int, data: PackedByteArray) -> void:
 func _advance(killer: Player) -> void:
 	match _ladder.record_kill(killer.get_score()):
 		GunGameLadder.Result.ADVANCED:
-			killer.get_loadout().equip_weapon(_tier_weapon(killer.get_score().tier))
+			killer.get_loadout().arsenal.equip_only(_tier_weapon(killer.get_score().tier))
 		GunGameLadder.Result.FINISHED:
 			_winner_id = killer.peer_id
 			NetLog.write("gun game won by %s" % killer.display_name)

@@ -8,7 +8,14 @@ const FIRE: int = 1
 const RELOAD: int = 2
 ## Held next to a downed teammate: revive them (co-op).
 const REVIVE: int = 4
-const ALL_BUTTONS: int = FIRE | RELOAD | REVIVE
+## Bits 3..5 of `buttons`: which weapon slot the player asks for this tick (see slot_request).
+const SLOT_SHIFT: int = 3
+const SLOT_MASK: int = 7 << SLOT_SHIFT
+## slot_request() values besides a slot number: nothing, or the next/previous filled slot.
+const NO_SLOT: int = -1
+const NEXT_SLOT: int = 3
+const PREVIOUS_SLOT: int = 4
+const ALL_BUTTONS: int = FIRE | RELOAD | REVIVE | SLOT_MASK
 ## u32 sequence, 2 x f32 move, f64 aim, u8 buttons, f64 view tick, f64 client tick.
 const ENCODED_SIZE: int = 37
 const MAX_PER_PACKET: int = 16
@@ -30,6 +37,18 @@ var client_tick: float = 0.0
 
 func has(button: int) -> bool:
 	return buttons & button != 0
+
+
+## The weapon slot asked for (0..2, a WeaponData.Slot), NEXT_SLOT, PREVIOUS_SLOT or NO_SLOT.
+## Unknown values (a client can send anything) are NO_SLOT.
+func slot_request() -> int:
+	var value: int = ((buttons & SLOT_MASK) >> SLOT_SHIFT) - 1
+	return value if value <= PREVIOUS_SLOT else NO_SLOT
+
+
+## Ask for a slot (a slot_request() value).
+func request_slot(request: int) -> void:
+	buttons = (buttons & ~SLOT_MASK) | ((clampi(request, NO_SLOT, PREVIOUS_SLOT) + 1) << SLOT_SHIFT)
 
 
 ## A copy that is safe to simulate: finite numbers, move at most length 1, known buttons only.

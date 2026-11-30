@@ -252,7 +252,7 @@ func _show_gun_game(player: Player) -> void:
 		_info_label.text = ""
 		return
 	var score: ScoreComponent = player.get_score()
-	var weapon_name: String = player.get_loadout().current_weapon().display_name
+	var weapon_name: String = player.get_loadout().arsenal.current_weapon().display_name
 	_wave_label.text = GunGameHudText.title(_state, score.tier, weapon_name)
 	_info_label.text = GunGameHudText.progress(_state, score.tier, score.tier_kills)
 	if _last_tier >= 0 and score.tier > _last_tier:

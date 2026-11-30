@@ -6,8 +6,12 @@ enum Pose { GUN, MACHINE, SILENCER }
 ## What flies out of it, so every peer draws the same thing (the value travels with each shot).
 ## Append new kinds at the end: the number is sent with every shot.
 enum Projectile { BULLET, ROCKET, PELLET, RIFLE_ROUND, ENEMY_BOLT }
+## Which of a player's slots it goes in (keys 1, 2 and 3; WeaponSlots). The number is a slot
+## index in the snapshot, so keep the order.
+enum Slot { PRIMARY, SECONDARY, UTILITY }
 
 @export var display_name: String = ""
+@export var slot: Slot = Slot.PRIMARY
 ## Weapon class tags matched by Path effects (e.g. &"sidearm", &"automatic", &"shotgun",
 ## &"rifle", &"blast").
 @export var tags: Array[StringName] = []

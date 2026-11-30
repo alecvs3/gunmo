@@ -10,8 +10,9 @@ const FLAG_PROTECTED: int = 2
 ## + u32 last command + u8 weapon index + u32 credits + 16 upgrade levels + i32 team
 ## + 2 x u16 kills/deaths + 2 x u8 tier/tier kills + u16 max health + u16 shield
 ## + 2 x u8 downed + 3 x u8 pet (pet, tier, branch) + 2 x u16 buffs + u8 aura_flags
-## + 16 B Path owned mask + u8 Cores + u8 Path steps used.
-const SIZE: int = 121
+## + 16 B Path owned mask + u8 Cores + u8 Path steps used
+## + 3 x u8 slot weapons + u8 active slot + 3 x u16 holstered ammo.
+const SIZE: int = 131
 ## The public form, for everyone but the player's owner: f32 position + u16 aim (NetCodec
 ## angle) + u16 health + u16 max health + u16 shield + u8 flags (bits 2-5: which Path piece)
 ## + u8 teleports + u8 weapon + i32 team + 2 x u16 + 2 x u8 score + 2 x u8 downed + 3 x u8 pet
@@ -40,8 +41,13 @@ var protected: bool = false
 var teleport_count: int = 0
 ## Sequence of the last input command the host simulated (-1 = none yet).
 var last_command: int = -1
-## Index into the ShopCatalog's weapons.
+## Index into the ShopCatalog's weapons: the gun in hand.
 var weapon_index: int = 0
+## Owner only (prediction rewinds to them): the gun in each slot (WeaponSlots.EMPTY = none),
+## the slot in hand and the holstered guns' ammo (WeaponSlots.FULL = a full magazine).
+var slot_weapons := PackedByteArray()
+var active_slot: int = 0
+var slot_ammo := PackedInt32Array()
 var credits: int = 0
 ## One byte per catalog upgrade (ShopCatalog.MAX_UPGRADES).
 var upgrade_levels := PackedByteArray()
@@ -75,6 +81,8 @@ var path_steps_used: int = 0
 
 func _init() -> void:
 	upgrade_levels.resize(ShopCatalog.MAX_UPGRADES)
+	slot_weapons.resize(WeaponSlots.COUNT)
+	slot_ammo.resize(WeaponSlots.COUNT)
 
 
 func encode(buffer: StreamPeerBuffer) -> void:
@@ -112,6 +120,7 @@ func encode(buffer: StreamPeerBuffer) -> void:
 	buffer.put_data(PathMask.normalized(path_owned))
 	buffer.put_u8(clampi(cores, 0, 255))
 	buffer.put_u8(clampi(path_steps_used, 0, 255))
+	_encode_slots(buffer)
 
 
 func decode(buffer: StreamPeerBuffer) -> void:
@@ -149,6 +158,24 @@ func decode(buffer: StreamPeerBuffer) -> void:
 	path_owned = buffer.get_data(PathMask.BYTE_COUNT)[1]
 	cores = buffer.get_u8()
 	path_steps_used = buffer.get_u8()
+	_decode_slots(buffer)
+
+
+func _encode_slots(buffer: StreamPeerBuffer) -> void:
+	for slot in WeaponSlots.COUNT:
+		buffer.put_u8(slot_weapons[slot] if slot < slot_weapons.size() else WeaponSlots.EMPTY)
+	buffer.put_u8(clampi(active_slot, 0, 255))
+	for slot in WeaponSlots.COUNT:
+		var left: int = slot_ammo[slot] if slot < slot_ammo.size() else WeaponSlots.FULL
+		buffer.put_u16(clampi(left, 0, WeaponSlots.FULL))
+
+
+func _decode_slots(buffer: StreamPeerBuffer) -> void:
+	for slot in WeaponSlots.COUNT:
+		slot_weapons[slot] = buffer.get_u8()
+	active_slot = buffer.get_u8()
+	for slot in WeaponSlots.COUNT:
+		slot_ammo[slot] = buffer.get_u16()
 
 
 func byte_size() -> int:
@@ -237,6 +264,9 @@ func copy() -> PlayerNetState:
 	duplicate.teleport_count = teleport_count
 	duplicate.last_command = last_command
 	duplicate.weapon_index = weapon_index
+	duplicate.slot_weapons = slot_weapons.duplicate()
+	duplicate.active_slot = active_slot
+	duplicate.slot_ammo = slot_ammo.duplicate()
 	duplicate.credits = credits
 	duplicate.upgrade_levels = upgrade_levels.duplicate()
 	duplicate.team_id = team_id

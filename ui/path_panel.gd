@@ -161,7 +161,10 @@ func _show(
 	if _stats.visible:
 		if player != null:
 			_stats.update_stats(
-				_tree, progress, player.get_loadout().current_weapon(), player.get_loadout().pet()
+				_tree,
+				progress,
+				player.get_loadout().arsenal.current_weapon(),
+				player.get_loadout().pet()
 			)
 		else:
 			_stats.update_stats(_tree, progress)

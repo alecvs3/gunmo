@@ -206,7 +206,7 @@ func _refresh_gear(loadout: PlayerLoadout) -> void:
 	if pet != null:
 		_pet_portrait.pet = pet
 		_pet_portrait.tier = loadout.pet_tier
-	var weapon: WeaponData = loadout.current_weapon()
+	var weapon: WeaponData = loadout.arsenal.current_weapon()
 	_weapon_pic.model = weapon.held_model if weapon != null else null
 
 

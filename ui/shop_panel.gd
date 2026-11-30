@@ -90,9 +90,9 @@ func _refresh(player: Player) -> void:
 	_credits_label.text = "%d credits" % credits
 	_upgrades_title.text = "Upgrades for your %s" % held.display_name
 	for i in _cards.size():
-		var equipped: bool = i == loadout.weapon_index
+		var equipped: bool = loadout.arsenal.slots.holds(i)
 		var problem: String = ShopRules.check_weapon(
-			true, _catalog, i, loadout.weapon_index, credits
+			true, _catalog, i, loadout.arsenal.held_in_slot_of(i), credits
 		)
 		_cards[i].show_state(_catalog.weapons[i], equipped, problem.is_empty())
 		if _seen != null and _seen.weapon_bought(now) == i:

@@ -38,7 +38,7 @@ func step_bots_shop(
 			var step_idx: int = BotPathPlanner.choose_step(
 				loadout.path_tree,
 				loadout.path,
-				loadout.current_weapon(),
+				loadout.arsenal.current_weapon(),
 				loadout.pet(),
 				[] as Array[StringName],
 				player.peer_id,
@@ -138,7 +138,12 @@ func _purchase_problem(
 			* loadout.shop_discount_aura
 		)
 		return ShopRules.check_weapon(
-			shop_open, catalog, index, loadout.weapon_index, wallet.credits, w_disc
+			shop_open,
+			catalog,
+			index,
+			loadout.arsenal.held_in_slot_of(index),
+			wallet.credits,
+			w_disc
 		)
 	if kind == ShopRules.KIND_PET:
 		return ShopRules.check_pet(

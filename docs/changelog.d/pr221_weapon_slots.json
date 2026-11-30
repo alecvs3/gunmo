@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "#221",
+  "title": "Weapon slots: primary, secondary, utility and switching",
+  "area": "weapons",
+  "summary": "Players carry a gun per slot (WeaponData.slot; the pistol is the secondary) and switch with keys 1/2/3 or the mouse wheel. Switching takes 0.3 s (PlayerData.swap_time), cancels a reload and keeps each gun's magazine; the request rides in the InputCommand buttons and the owner's snapshot carries every slot (131 / 35 bytes). Waves starts with the pistol and an empty primary; buying a gun puts it in its slot; Gun Game holds only the ladder gun (equip_only). The gun logic lives in PlayerArsenal (loadout.arsenal), keeping PlayerLoadout within its size limits.",
+  "verified": "check.ps1 -Fast, -Changed, -Smoke"
+}

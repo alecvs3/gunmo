@@ -1,7 +1,7 @@
 class_name PlayerLoadout
 extends Node
-## What a player carries and has bought: its weapon (index into the ShopCatalog) and its
-## upgrade levels. PlayerStats turns them into the numbers the components use, the same way on
+## What a player carries and has bought: its guns (PlayerArsenal) and its upgrade levels.
+## PlayerStats turns them into the numbers the components use, the same way on
 ## every peer, so the predicting owner always uses exactly the host's stats. The host changes
 ## the loadout; clients load it from snapshots.
 
@@ -31,7 +31,12 @@ var damage_bonus: float = 0.0
 var damage_multiplier: float = 1.0
 var shop_discount_aura: float = 1.0
 var aura_flags: int = 0
-var weapon_index: int = 0
+## The guns in each slot and which one is in hand (the owner's snapshot carries all of it).
+var arsenal: PlayerArsenal
+## The gun in hand (index into the ShopCatalog's weapons); what others see you carry.
+var weapon_index: int:
+	get:
+		return arsenal.weapon_index()
 ## One level per catalog upgrade (fixed size, so it fits the snapshot).
 var levels := PackedByteArray()
 ## The player's base data with upgrades applied (move speed, max health).
@@ -44,6 +49,7 @@ var _buff_sources: Dictionary = {}
 
 func _init() -> void:
 	levels.resize(ShopCatalog.MAX_UPGRADES)
+	arsenal = PlayerArsenal.new(catalog, _apply)
 
 
 ## Called by the player with its base data, before anything reads effective_player.
@@ -52,11 +58,9 @@ func configure(base_player: PlayerData) -> void:
 	_apply(true)
 
 
-## Host: switch weapons (full magazine; upgrades carry over).
+## Host: a gun into its slot and in hand, full magazine (PlayerArsenal.equip).
 func equip_weapon(index: int) -> void:
-	if catalog.is_weapon_index(index):
-		weapon_index = index
-		_apply(true)
+	arsenal.equip(index, weapon.ammo)
 
 
 ## Host: one more level of an upgrade. Returns false at the cap. More max health heals by the
@@ -178,9 +182,9 @@ func load_pet(pet_code: int, tier: int, branch: int = 0) -> void:
 	_apply(false)
 
 
-## Back to the starting weapon with no upgrades, no pet and an empty Path.
+## Back to the starting weapon (alone, in its slot) with no upgrades, no pet and an empty Path.
 func reset() -> void:
-	weapon_index = 0
+	arsenal.hold_starting_gun()
 	levels.fill(0)
 	pet_index = -1
 	pet_tier = 0
@@ -196,12 +200,12 @@ func reset() -> void:
 	_apply(true)
 
 
-## Clients: take the host's loadout from a snapshot (only does work when it changed).
-func load_state(index: int, state_levels: PackedByteArray) -> void:
-	var weapon_changed: bool = index != weapon_index and catalog.is_weapon_index(index)
+## Other clients: the gun in hand and the upgrades from a snapshot (only does work when they
+## changed). Others don't learn the other slots.
+func load_state(held: int, state_levels: PackedByteArray) -> void:
+	var weapon_changed: bool = arsenal.show_held(held)
 	if not weapon_changed and state_levels == levels:
 		return
-	weapon_index = index if weapon_changed else weapon_index
 	levels = state_levels.duplicate()
 	levels.resize(ShopCatalog.MAX_UPGRADES)
 	_apply(weapon_changed)
@@ -210,12 +214,10 @@ func load_state(index: int, state_levels: PackedByteArray) -> void:
 ## Owner client: atomically apply weapon, upgrades, pet, Path, and buffs from a snapshot in one
 ## pass so max_health and weapon stats are current before health/weapon restore runs.
 func apply_snapshot(state: PlayerNetState) -> void:
-	var weapon_changed: bool = (
-		state.weapon_index != weapon_index and catalog.is_weapon_index(state.weapon_index)
+	var weapon_changed: bool = arsenal.load_slots(
+		state.slot_weapons, state.active_slot, state.slot_ammo
 	)
 	var dirty: bool = weapon_changed or state.upgrade_levels != levels
-	if weapon_changed:
-		weapon_index = state.weapon_index
 	if state.upgrade_levels != levels:
 		levels = state.upgrade_levels.duplicate()
 		levels.resize(ShopCatalog.MAX_UPGRADES)
@@ -253,10 +255,6 @@ func max_level(upgrade_index: int) -> int:
 	return catalog.upgrades[upgrade_index].max_level
 
 
-func current_weapon() -> WeaponData:
-	return catalog.weapon(weapon_index)
-
-
 func _recompute_buff_totals() -> bool:
 	var fire: float = 0.0
 	var move: float = 0.0
@@ -278,11 +276,11 @@ func _recompute_buff_totals() -> bool:
 
 
 func _apply(new_weapon: bool) -> void:
-	var base_weapon: WeaponData = current_weapon()
+	var base_weapon := arsenal.current_weapon()
 	path_mods = PathModifiers.compile(path_tree, path.owned_mask, base_weapon, pet())
 	pet_mods = PetModifiers.compile(pet(), pet_tier, pet_branch)
 	var bonuses: PackedFloat32Array = path_mods.stat_bonuses
-	var stats: WeaponData = PlayerStats.effective_weapon(
+	var stats := PlayerStats.effective_weapon(
 		base_weapon, catalog, levels, bonuses, path_mods, pet_mods
 	)
 	stats.fire_rate *= 1.0 + fire_rate_bonus
