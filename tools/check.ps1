@@ -4,7 +4,7 @@
 # Usage (from anywhere in the repo):
 #   .\tools\check.ps1 -Fast           sub-6s inner loop (changed lint/format + arch + 1-hop GUT)
 #   .\tools\check.ps1                 full local checks except smoke (about 25-30 seconds)
-#   .\tools\check.ps1 -Smoke          also the smoke scenarios A-I (about 2.5 more minutes)
+#   .\tools\check.ps1 -Smoke          also the smoke scenarios A-J (about 2.5 more minutes)
 #   .\tools\check.ps1 -Smoke -Scenarios A,E   only those smoke scenarios
 #   .\tools\check.ps1 -Only tests     one step: import, tests, arch, lint, format, export or smoke
 #   .\tools\check.ps1 -Fix            run gdformat and update the protocol id before checking

@@ -24,6 +24,7 @@ Read `docs/NETCODE.md` for the full design. This page is the short version for w
 | `command_queue.gd` | Host: one player's inputs waiting to run, with a small playout buffer only when they stall |
 | `lag_compensator.gd`, `position_history.gd` | Shots hit what the shooter saw (rewind up to `max_rewind`) |
 | `handshake.gd`, `join_gate.gd`, `build_info.gd` | Who may join: same protocol id and build, lobby not full |
+| `match_pause.gd` | The host's pause (`NetworkManager.pause`): pauses the tree on every peer by event; the services keep running, but `NetClock` and `LagCompensator` stop |
 | `protocol_id.gd` | Generated: a hash per wire-format file, where the protocol id comes from |
 | `ping_tracker.gd`, `net_stats.gd`, `jitter_meter.gd`, `net_log.gd` | Measurements for F3, the logs and the latency checks |
 | `latency_budget.gd`, `latency_budget.tres` | The input-delay and smoothing goals, checked by smoke scenario G |
@@ -55,6 +56,6 @@ Tuning lives in `default_network_config.tres` (`NetworkConfig`), never in code.
 - Unit tests: `tests/shared/network/`. The field round trip test is
   `tests/shared/network/test_net_state_fields.gd`; it has a `NOT_PUBLIC` list of private fields.
 - Run `.\tools\check.ps1 -Smoke` for **any** change here (a big change: `-Changed` picks every scenario too). It runs the multiplayer scenarios in
-  `tests/net/` (lag, dedicated server, waves, shop, gun game, stress, latency, fairness, Waves fairness).
+  `tests/net/` (lag, dedicated server, waves, shop, gun game, stress, latency, fairness, Waves fairness, pause).
 - Soak: `.\tools\check.ps1 -Smoke -Scenarios S` runs the stress scene for 10 minutes and fails
   if memory, objects or nodes keep growing. Opt-in; run it after big changes.

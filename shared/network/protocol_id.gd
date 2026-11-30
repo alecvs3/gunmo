@@ -5,7 +5,7 @@ extends RefCounted
 ## turns them into the protocol id, so exported builds (which have no sources to hash) agree.
 
 const HASHES: Dictionary = {
-	"autoloads/network_manager.gd": "e71aeb1c8adf",
+	"autoloads/network_manager.gd": "478272f6691d",
 	"enemies/boss/boss_events.gd": "c007d4a51e87",
 	"enemies/chaser.tscn": "4f3035bf7a84",
 	"modes/game_mode.gd": "e80d07a39815",
@@ -18,6 +18,7 @@ const HASHES: Dictionary = {
 	"shared/feedback/feedback_system.gd": "c0597155be7a",
 	"shared/network/handshake.gd": "1a50bcfc8798",
 	"shared/network/input_command.gd": "910b71b56725",
+	"shared/network/match_pause.gd": "ece8d4529e1b",
 	"shared/network/net_channel.gd": "1dd3ea431da7",
 	"shared/network/net_codec.gd": "bb6f1719126b",
 	"shared/network/net_state.gd": "e05db0025e49",

@@ -37,7 +37,9 @@ var _shake_rng := RandomNumberGenerator.new()
 ## The scene sets physics_interpolation_mode = Off, top_level and process_callback = Idle:
 ## they must be in place before the camera enters the tree, or Godot (with physics
 ## interpolation on) forces it back to physics ticks, which is 60 Hz steps again.
+## Runs while the match is paused: resizing the window or joining then still frames the player.
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	position_smoothing_enabled = false
 	process_physics_priority = 50
 	snap_to_body()

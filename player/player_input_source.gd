@@ -32,6 +32,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_wheel_request = InputCommand.PREVIOUS_SLOT
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_commands.on_resumed()
+
+
 func configure_queue(config: NetworkConfig) -> void:
 	_commands.configure(config)
 

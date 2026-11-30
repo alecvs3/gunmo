@@ -36,6 +36,7 @@ func setup(clock: NetClock) -> void:
 ## Runs after movement and before bullets, so this tick's positions are on record.
 func _ready() -> void:
 	process_physics_priority = 5
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 
 
 func _physics_process(_delta: float) -> void:

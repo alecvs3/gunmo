@@ -1,7 +1,7 @@
 {
 	"about": "Which smoke scenarios a change needs (tools/check_scope.gd reads this; .\\tools\\check.ps1 -Changed uses it). The longest matching path wins; a path starting with * matches the end of a file name. \"all\" = every scenario, [] = none. A file no path matches needs all of them.",
 	"big_change_files": 25,
-	"scenarios": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
+	"scenarios": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
 	"paths": {
 		"*.md": [],
 		".claude/": [],
@@ -35,6 +35,7 @@
 		"tests/net/gun_smoke.gd": ["E"],
 		"tests/net/latency.gd": ["G"],
 		"tests/net/net_smoke.gd": ["A", "B"],
+		"tests/net/pause_smoke.gd": ["J"],
 		"tests/net/shop_smoke.gd": ["D"],
 		"tests/net/stress.gd": ["F"],
 		"tests/net/waves_fairness.gd": ["I"],
@@ -43,6 +44,8 @@
 		"tools/check.ps1": "all",
 		"tools/check_scope": "all",
 		"ui/": ["C", "D"],
+		"ui/game_menu": ["J"],
+		"ui/pause_banner": ["J"],
 		"upgrades/": ["D"],
 		"weapons/": ["A", "B", "D", "E", "H", "I"]
 	}

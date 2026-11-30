@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "feat/host-pause",
+  "title": "The host can pause the match for everyone",
+  "area": "shared",
+  "summary": "Esc on the host opens the menu and, unless the new box is unticked (it is remembered), pauses the match on every PC: no tick passes, so countdowns stop too, while joining, leaving and the menu keep working. Clients see \"Paused by the host\" and can't pause or resume.",
+  "verified": "check.ps1 -Smoke: all GUT tests, lint, format, arch, export, smoke A-J (new scenario J: pause, late joiner, resume). Not looked at in a window"
+}
