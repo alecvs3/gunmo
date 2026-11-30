@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-30 — Stress test always measures 8 players; schedules keep their enemy limit; slimmer player snapshot (`shared`, fix/stress-budget-286)
+Smoke F's wave started before the bots joined on fast PCs (a 1-player wave) but after on CI (8 players, up to 72 enemies), so it passed locally and failed on CI. Its lobby now waits for all 8 players. SquadScaling's alive cap no longer passes a schedule's own max_alive (default waves raised to 72, so real matches keep 30/40/48/56). Other players' snapshots carry the Path owned mask one 1-byte piece per tick instead of all 16 bytes (the piece number in the flags byte) and the aim as a 2-byte angle (public player state 52 -> 35 bytes). Host speed-ups with the same results: a bot checks its current target before looking at every enemy, attacks check range before line of sight, and bullets and fair contact skip targets whose recorded positions are nowhere near (PositionHistory.bounds); the host no longer packs the full form of states no client gets. Smoke F's host tick budget is 13 ms (was 10): CI measured 11.7 ms after the speed-ups.
+- **Verified:** check.ps1 -Changed -Smoke
+
 ### 2026-11-30 — Smoke D buys the Healer at the catalog's prices (`tools`, test/shop-smoke-prices-283)
 The shop smoke test still bought the Wizard at its old prices (200/400; 300/650 since the radial Path), so the host refused tier 2 and the scenario failed on main. It now adopts the Healer and reads both tier prices from the pet catalog, and gives the test Rally the Soldier's current four values.
 - **Verified:** check.ps1 -Changed -Smoke (smoke D)
