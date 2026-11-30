@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 18: The Listener playable slice, Halo Strike, and ListenerLook (`enemies`, feat/boss-pr18-listener-slice)
+Added listener_profile.tres (5 acts: On Duty, Breath, Lockdown, Lights Out, It Can Hear You), HaloStrikeAbility (safe inside 135 px), ListenerFactory wiring all 7 abilities, and ListenerLook bone-and-teal renderer with V-cone ears, swinging/freezing bell mouth, and hit vibration.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
 ### 2026-11-29 — Boss revamp PR 17: Blackout ability and Layer 5 BlackoutFx (`enemies`, feat/boss-pr17-blackout)
 Added BlackoutAbility (12 s darkness, decaying shot-noise tracker hunting the loudest shooter, 40 dmg + Dread bite) and Layer 5 BlackoutFx (200 px / 350 px reduced_darkness sight radius, 320 px muzzle-flash cutouts, strictly below Layer 8 DangerOverlay).
 - **Verified:** check.ps1 -Fast -Fix
