@@ -7,7 +7,7 @@ const BYTE_COUNT: int = 16
 const MAX_BITS: int = BYTE_COUNT * 8
 ## Other players' snapshots carry the mask a piece at a time (it only changes in breaks):
 ## PIECES pieces of PIECE_BYTES bytes, one per tick in turn.
-const PIECES: int = 4
+const PIECES: int = 16
 const PIECE_BYTES: int = BYTE_COUNT / PIECES
 
 

@@ -22,9 +22,9 @@ can be undone. Recipe: `add-path-node`.
 ## Rules that aren't obvious
 - **Nodes travel by index:** bit i of the owned mask is `PathTree.nodes[i]`, in the request and
   the player snapshot. Appending is safe; reordering or removing breaks saved masks and old peers.
-  The owner's snapshot has the whole mask; everyone else's carries one 4-byte piece per tick in
-  turn (`PathMask.piece`), and `PlayerNetSync` puts them together, so others see a new node
-  within 4 ticks.
+  The owner's snapshot has the whole mask; everyone else's carries one 1-byte piece per tick in
+  turn (`PathMask.piece`, 16 pieces), and `PlayerNetSync` puts them together, so others see a
+  new node within 16 ticks (about 0.27 s).
 - **The host decides** (rule 1): `WaveMode` turns `EventBus.path_step_requested` into
   `REQUEST_PATH`, `modes/waves/wave_path.gd` checks it with `PathRules` and pays Cores. Clients
   only use PathRules to show what can be taken.

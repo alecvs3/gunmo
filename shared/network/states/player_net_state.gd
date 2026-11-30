@@ -12,11 +12,14 @@ const FLAG_PROTECTED: int = 2
 ## + 2 x u8 downed + 3 x u8 pet (pet, tier, branch) + 2 x u16 buffs + u8 aura_flags
 ## + 16 B Path owned mask + u8 Cores + u8 Path steps used.
 const SIZE: int = 121
-## The public form, for everyone but the player's owner: f32 position + f32 aim + u16 health
-## + u16 max health + u16 shield + u8 flags + u8 teleports + u8 weapon + i32 team
-## + 2 x u16 + 2 x u8 score + 2 x u8 downed + 3 x u8 pet + u8 Path piece + 4 B of the Path
-## owned mask (one piece of four per tick: it only changes in breaks).
-const PUBLIC_SIZE: int = 41
+## The public form, for everyone but the player's owner: f32 position + u16 aim (NetCodec
+## angle) + u16 health + u16 max health + u16 shield + u8 flags (bits 2-5: which Path piece)
+## + u8 teleports + u8 weapon + i32 team + 2 x u16 + 2 x u8 score + 2 x u8 downed + 3 x u8 pet
+## + 1 B of the Path owned mask (one piece of PathMask.PIECES per tick: it only changes in
+## breaks).
+const PUBLIC_SIZE: int = 35
+## Where the flags byte keeps the public form's Path piece index.
+const PIECE_SHIFT: int = 2
 
 var position: Vector2 = Vector2.ZERO
 var move_velocity: Vector2 = Vector2.ZERO
@@ -154,11 +157,12 @@ func byte_size() -> int:
 
 func encode_public(buffer: StreamPeerBuffer) -> void:
 	NetCodec.put_vector2(buffer, position)
-	buffer.put_float(aim)
+	NetCodec.put_angle(buffer, aim)
 	buffer.put_u16(clampi(health, 0, 65535))
 	buffer.put_u16(clampi(max_health, 0, 65535))
 	buffer.put_u16(clampi(shield, 0, 65535))
-	buffer.put_u8((FLAG_ALIVE if alive else 0) | (FLAG_PROTECTED if protected else 0))
+	var flags: int = (FLAG_ALIVE if alive else 0) | (FLAG_PROTECTED if protected else 0)
+	buffer.put_u8(flags | posmod(path_piece, PathMask.PIECES) << PIECE_SHIFT)
 	buffer.put_u8(teleport_count & 0xFF)
 	buffer.put_u8(clampi(weapon_index, 0, 255))
 	buffer.put_32(team_id)
@@ -171,19 +175,19 @@ func encode_public(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(pet, 0, 255))
 	buffer.put_u8(clampi(pet_tier, 0, 255))
 	buffer.put_u8(clampi(pet_branch, 0, 255))
-	buffer.put_u8(posmod(path_piece, PathMask.PIECES))
 	buffer.put_data(PathMask.piece(path_owned, path_piece))
 
 
 func decode_public(buffer: StreamPeerBuffer) -> void:
 	position = NetCodec.get_vector2(buffer)
-	aim = buffer.get_float()
+	aim = NetCodec.get_angle(buffer)
 	health = buffer.get_u16()
 	max_health = buffer.get_u16()
 	shield = buffer.get_u16()
 	var flags: int = buffer.get_u8()
 	alive = flags & FLAG_ALIVE != 0
 	protected = flags & FLAG_PROTECTED != 0
+	path_piece = (flags >> PIECE_SHIFT) % PathMask.PIECES
 	teleport_count = buffer.get_u8()
 	weapon_index = buffer.get_u8()
 	team_id = buffer.get_32()
@@ -196,7 +200,6 @@ func decode_public(buffer: StreamPeerBuffer) -> void:
 	pet = buffer.get_u8()
 	pet_tier = buffer.get_u8()
 	pet_branch = buffer.get_u8()
-	path_piece = buffer.get_u8() % PathMask.PIECES
 	path_owned = PathMask.empty()
 	PathMask.write_piece(path_owned, path_piece, buffer.get_data(PathMask.PIECE_BYTES)[1])
 
