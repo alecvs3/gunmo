@@ -15,6 +15,10 @@ Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, show
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
 
+### 2026-11-29 — Boss revamp PR 4: health units, per-player boss HP scale, shared boss bounty (`enemies`, feat/boss-pr4-health-units-scale)
+Added HealthUnits to pack boss HP above 65,535 into EnemyNetState's u16 field with zero extra wire bytes, synced ChaserEnemy.health_scale at spawn for per-player boss HP scaling, raised HealthComponent max_health range, and split boss credit bounties equally among standing players.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 3: HitOrigin tagging and HealthComponent damage filter (`shared`, feat/boss-pr3-hit-origin)
 Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and HealthComponent.take_damage(), added HealthComponent.damage_filter (which suppresses damaged signals when returning <= 0 so absorbed boss hits do not fire ON_HIT procs), and tagged all 17 non-test .hit() call sites.
 - **Verified:** check.ps1 -Fast -Fix
