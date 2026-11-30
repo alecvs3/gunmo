@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://enemies/boss/boss_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+boss_id = 2
+display_name = "The Listener"
+subtitle = "Outpost Alarm · Still On Duty"
+accent_color = Color(0.36, 0.78, 0.75, 1)
+floor_dim = 0.42
+target_length = 140.0
+base_gap = 2.5
+final_act_gap = 1.65
+act_thresholds = PackedFloat32Array(0.8, 0.58, 0.38, 0.18)
+act_names = PackedStringArray("On Duty", "Breath", "Lockdown", "Lights Out", "It Can Hear You")
+act_ability_lists = PackedStringArray("strike,the_click", "pull,strike", "shield,hold_your_fire,the_click", "blackout,strike,pull", "the_click,halo_strike,pull")
