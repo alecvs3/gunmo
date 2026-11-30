@@ -39,4 +39,5 @@ static func configure_director(
 	director.register_ability(TheClickAbility.new())
 	director.register_ability(pull)
 	director.register_ability(EncoreAbility.new())
+	director.register_ability(LiveWireAbility.new())
 	return profile
