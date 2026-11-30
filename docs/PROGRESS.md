@@ -15,6 +15,18 @@ Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, show
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
 
+### 2026-11-29 — Boss revamp PR 3: HitOrigin tagging and HealthComponent damage filter (`shared`, feat/boss-pr3-hit-origin)
+Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and HealthComponent.take_damage(), added HealthComponent.damage_filter (which suppresses damaged signals when returning <= 0 so absorbed boss hits do not fire ON_HIT procs), and tagged all 17 non-test .hit() call sites.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 2: boss payout resilience and anchored displacement immunity (`enemies`, feat/boss-pr2-payout-displacement)
+Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 1: audio buses, sound bus routing, and comfort settings (`shared`, feat/boss-pr1-audio-comfort)
+Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-11-28 — Phase 3 AI-Native Game Architecture: God-Hub Decomposition, Auto-Protocol & ContentRegistry (`shared`, phase-3-ai-native-arch)
 Replaced manual Handshake.PROTOCOL bumps with deterministic auto-hashed Handshake.protocol() over wire-format scripts; added ContentRegistry for deterministic .tres discovery (auto-discovering bosses in tests) and lightweight StatModifiers/TagSet; decomposed chaser.gd (626->251 LOC, fan_out 31->14), wave_mode.gd (451->245 LOC, fan_out 27->11), player.gd (389->295 LOC, fan_out 32->14), bot_controller.gd (382->316 LOC), and net_overlay.gd, zeroing tools/arch_lint_baseline.json across the entire codebase.
 - **Verified:** check.ps1 (full GUT + zero-baseline arch_lint + tooling tests + lint + format) + multiplayer smoke scenarios A-E
