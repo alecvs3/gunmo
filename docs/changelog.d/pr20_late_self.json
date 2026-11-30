@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr20-late-self",
+  "title": "Boss revamp PR 20: Late Self (3.5 s PathRecorder and ghosts)",
+  "area": "enemies",
+  "summary": "Added PathRecorder (3.5 s delayed position history per player) and LateSelfAbility (12 s duration, up to 4 ghosts, 35 dmg + Dizzy touch with 1.5 s hit cooldown, bot leave danger zones).",
+  "verified": "check.ps1 -Fast -Fix"
+}
