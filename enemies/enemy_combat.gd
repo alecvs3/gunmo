@@ -3,6 +3,10 @@ extends RefCounted
 ## Host: owns an enemy's attack execution state — cooldowns, windups, aim-locked volleys,
 ## dashes, touch hits, and self-destruct / death blasts.
 
+## How long an enemy behind a wall waits before it looks for its target again (15 times a
+## second, like the rest of its thinking).
+const SIGHT_RETRY_SECONDS: float = 1.0 / 15.0
+
 var _attack_cooldown_left: float = 0.0
 var _shots_fired: int = 0
 ## Seconds left of a telegraphed attack's windup (0 = not winding up), and its total length.
@@ -20,6 +24,9 @@ var _dash := EnemyDash.new()
 var _touch_left: float = 0.0
 ## A Bomber already exploded (so its death doesn't pop a second blast).
 var _detonated: bool = false
+## Seconds until a blocked line of sight is checked again (one ray per tick behind a wall adds
+## up in a big wave).
+var _sight_wait_left: float = 0.0
 
 
 func is_busy() -> bool:
@@ -88,7 +95,7 @@ func step_attack(
 	if not attack.wants_to_attack(_attack_cooldown_left, distance, can_see):
 		return
 	if can_see and attack.needs_line_of_sight():
-		can_see = _can_see(enemy, target, world_mask)
+		can_see = _sight_check(enemy, target, world_mask, delta)
 	if not attack.wants_to_attack(_attack_cooldown_left, distance, can_see):
 		return
 	if attack.windup > 0.0:
@@ -241,6 +248,17 @@ func _dash_into_players(enemy: Node2D, touching: Array[HitboxComponent]) -> void
 		)
 		EventBus.contact_hit.emit(enemy, hitbox)
 	_dash.hit_player()
+
+
+## Line of sight, but after a blocked check it waits SIGHT_RETRY_SECONDS before casting again.
+func _sight_check(enemy: Node2D, target: Node2D, world_mask: int, delta: float) -> bool:
+	_sight_wait_left -= delta
+	if _sight_wait_left > 0.0:
+		return false
+	if _can_see(enemy, target, world_mask):
+		return true
+	_sight_wait_left = SIGHT_RETRY_SECONDS
+	return false
 
 
 ## No wall between the enemy and its target.

@@ -104,6 +104,7 @@ func _ready() -> void:
 	if navigation_map.is_valid():
 		_agent.set_navigation_map(navigation_map)
 	_motion.configure(enemy_data)
+	_contact.configure_thinking(self)
 	if enemy_data.shield != null:
 		hitbox().guard = _shield_blocks
 	_knockback.pushed.connect(_motion.facing.flinch_from)
@@ -128,11 +129,11 @@ func _physics_process(delta: float) -> void:
 			self, _knockback, _motion.facing, _touching_hitboxes, WORLD_MASK, delta
 		)
 		return
-	var target: Node2D = _contact.nearest_living_player(self)
 	var attack := enemy_data.attack_in(_phase)
 	var rooted: bool = anchored or _combat.is_rooted(attack)
+	var target: Node2D = _contact.think(self, _crowd_area, rooted, now)
 	var move_speed: float = _speed * enemy_data.speed_in(_phase) * status.speed_factor(now)
-	var crowd: Vector2 = Vector2.ZERO if rooted else _contact.crowd_push(self, _crowd_area)
+	var crowd: Vector2 = _contact.crowd()
 	_facing_target = _motion.step(
 		self, _agent, _knockback, target, move_speed, crowd, rooted, _combat.windup_aim(), delta
 	)
