@@ -22,6 +22,11 @@ func _process(_delta: float) -> void:
 	pivot.rotation = current_aim()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_commands.on_resumed()
+
+
 func configure_queue(config: NetworkConfig) -> void:
 	_commands.configure(config)
 

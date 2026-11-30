@@ -28,6 +28,14 @@ func on_server_state(raw_state: NetState) -> void:
 		_pending_state = state
 
 
+## Joined while the match is paused: no tick comes to apply the state, so show it now. Only
+## before our first command; after that a rewind has to wait for the next tick.
+func show_first_state_if_paused(player: Player) -> void:
+	if get_tree().paused and history.size() == 0 and _pending_state != null:
+		_reconcile(player, _pending_state)
+		_pending_state = null
+
+
 func run_tick(player: Player) -> void:
 	if _pending_state != null:
 		_reconcile(player, _pending_state)

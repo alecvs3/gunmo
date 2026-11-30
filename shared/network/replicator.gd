@@ -5,6 +5,7 @@ extends Node
 ## entity's state and sends the snapshot (split into packets that fit the MTU) to each client.
 ## Each state is encoded once per form: a client gets its own player in full (prediction needs
 ## every detail) and everything else in the short public form where there is one.
+## While the match is paused it repeats the stopped tick, so a peer that joins sees the world.
 ## Clients: unpack snapshots, sync the clock, and hand each state to its entity.
 
 var config: NetworkConfig
@@ -32,7 +33,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
 		return
-	if _clock.tick % config.snapshot_interval_ticks != 0:
+	if not get_tree().paused and _clock.tick % config.snapshot_interval_ticks != 0:
 		return
 	var captured: Array[Dictionary] = _capture_all()
 	stats.snapshot_bytes = 0

@@ -83,6 +83,13 @@ func take_for_tick() -> Array[InputCommand]:
 	return taken
 
 
+## The match was paused: the wait isn't jitter, and what arrived meanwhile plays at one per tick
+## (the sender resumes a round trip later, so playing it faster would only run dry).
+func on_resumed() -> void:
+	jitter.reset()
+	_budget = 0.0
+
+
 func pending_count() -> int:
 	return _pending.size()
 

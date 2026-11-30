@@ -4,6 +4,7 @@ extends Node
 ##   JoinGate        the join check            PingTracker     ping, loss, bandwidth
 ##   NetClock        shared tick time          NetChannel      commands/snapshots/events
 ##   Replicator      entity snapshots          LagCompensator  hit tests in the past
+##   MatchPause      the host's pause (everything here keeps running, except shared time)
 
 signal hosting_started
 signal joined_host
@@ -36,6 +37,7 @@ var clock: NetClock
 var channel: NetChannel
 var replicator: Replicator
 var lag_compensator: LagCompensator
+var pause: MatchPause
 
 var _join_target: String = ""
 ## Set when the host tells us why it is about to disconnect us.
@@ -45,6 +47,7 @@ var _join_timer: Timer
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_create_children()
 	configure_simulator(config.sim_latency_ms, config.sim_jitter_ms, config.sim_loss)
 	var scene_multiplayer := multiplayer as SceneMultiplayer
@@ -183,6 +186,8 @@ func _create_children() -> void:
 	lag_compensator = _add_service(LagCompensator.new(), "LagCompensator")
 	lag_compensator.config = config
 	lag_compensator.setup(clock)
+	pause = _add_service(MatchPause.new(), "MatchPause")
+	pause.setup(channel)
 	_join_timer = Timer.new()
 	_join_timer.one_shot = true
 	_join_timer.timeout.connect(_on_join_timed_out)
@@ -232,6 +237,7 @@ func _close() -> void:
 	channel.reset()
 	replicator.reset()
 	stats.reset()
+	pause.reset()
 	is_dedicated = false
 	_notice_from_host = ""
 	_host_closing = false
