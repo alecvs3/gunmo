@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr19-supper-heart",
+  "title": "Boss revamp PR 19: Supper and Runaway Heart (Foster complete)",
+  "area": "enemies",
+  "summary": "Added SupperAbility (Tank/Bomber/Grunt dishes for 20 s or 3 s starve stun on empty plate) and RunawayHeartAbility (14 s chase, invulnerable body, +25% heart damage, extra hearts for 4+ players), completing The Foster's full 4-act kit.",
+  "verified": "check.ps1 -Fast -Fix"
+}
