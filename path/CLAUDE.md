@@ -7,13 +7,17 @@ can be undone. Recipe: `add-path-node`.
 ## Key files
 | File | Job |
 |---|---|
-| `path_node.gd` | One node: name, description, branch, tier, `core_cost`, `requires`, `excludes`, `effects`, `board_position` (its cell on the window's board), optional `icon` |
-| `path_tree.gd` | Every node in a fixed order (at most 64), the owned nodes' effects added up, and `rivals` (exclusions both ways) |
-| `path_effect.gd` | Base effect: hooks that change nothing (`stat_bonus`, `shop_price_multiplier`, `extra_boss_cores`) |
-| `stat_effect.gd`, `economy_effect.gd` | A player stat through PlayerStats' multipliers; shop discount and extra Cores per boss |
-| `path_progress.gd` | One player's Path: owned mask, Cores, whether this break's step is used |
-| `path_rules.gd` | Pure rules: can this player take this node now, is it locked out for good, taking it, a new break, Cores paid |
-| `data/*.tres` | The nodes and `path_tree.tres`. Append new nodes; never reorder (they travel by index) |
+| `path_mask.gd` | Fixed 16-byte (128-bit) owned-node bitmask helpers + u64 bridge |
+| `path_cluster.gd` | Radial archetype spoke / cluster metadata (id, family, color, angle) |
+| `path_node.gd` | One node: id, name, description, kind, family, cluster, ring, `core_cost`, undirected `neighbors`, optional hard `requires`, `excludes`, `tags`, `effects`, `board_position`, optional `icon` |
+| `path_tree.gd` | Every node in a fixed order (up to 128), `clusters`, cached adjacency/rivals/origins, owned effects |
+| `path_graph.gd` | Pure deterministic graph queries: radial neighbor reachability, refund connectivity BFS, Dijkstra shortest Core-cost route, reachability & cycle checks |
+| `path_effect.gd` | Base effect: `apply_to(mods, weapon, pet)` plus legacy scalar hooks |
+| `path_modifiers.gd`, `path_damage.gd` | Compiled per-loadout `PathModifiers` snapshot and deterministic host-only hit damage resolver |
+| `stat_effect.gd`, `economy_effect.gd`, `effects/*.gd` | Typed effects: stat bonuses (optional `weapon_tags`), economy, weapon mods, defense, pet mods, combat procs |
+| `path_progress.gd` | One player's Path: 128-bit `owned_mask` (with legacy `owned` u64 bridge), Cores, `steps_used` (with legacy `stepped` bridge) |
+| `path_rules.gd` | Pure rules: take, atomic batch take, connectivity-checked refund/respec, configurable `steps_per_break`, new break, Cores paid |
+| `data/tree_spec.json`, `data/node_index_lock.json`, `data/path_tree.tres` | Single-source JSON spec + index stability lock compiled via `python tools/build_path_tree.py --write` (verify with `--check`) |
 
 ## Rules that aren't obvious
 - **Nodes travel by index:** bit i of the owned mask is `PathTree.nodes[i]`, in the request and

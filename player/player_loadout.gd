@@ -13,16 +13,24 @@ extends Node
 var catalog: ShopCatalog = ShopCatalog.load_default()
 var pets: PetCatalog = PetCatalog.load_default()
 var path_tree: PathTree = PathTree.load_default()
-## Waves: the Path nodes owned, the Cores to spend and whether this break's step is used. The
-## owned nodes' StatEffects change the stats, so they travel in the snapshot like upgrades.
+## Waves: the Path nodes owned, the Cores to spend and steps used this break. The owned nodes'
+## effects change the stats, so they travel in the snapshot like upgrades.
 var path := PathProgress.new()
-## Waves: the pet (index into the PetCatalog, -1 = none) and how many of its tiers are bought.
+## Compiled Path & Pet modifiers for the current weapon & pet (rebuilt inside _apply).
+var path_mods := PathModifiers.new()
+var pet_mods := PetModifiers.new()
+## Waves: the pet (index into the PetCatalog, -1 = none), tier, and Tier 3 fork (0 = A, 1 = B).
 var pet_index: int = -1
 var pet_tier: int = 0
-## Timed buffs from pets (0.15 = 15% more): fire rate and move speed. They change simulate(), so
-## the snapshot carries them to the predicting owner.
+var pet_branch: int = 0
+## Timed buffs from pets and Path procs (0.15 = 15% more): fire rate and move speed travel in
+## the snapshot to the predicting owner; damage_bonus / damage_multiplier are host-only.
 var fire_rate_bonus: float = 0.0
 var move_bonus: float = 0.0
+var damage_bonus: float = 0.0
+var damage_multiplier: float = 1.0
+var shop_discount_aura: float = 1.0
+var aura_flags: int = 0
 var weapon_index: int = 0
 ## One level per catalog upgrade (fixed size, so it fits the snapshot).
 var levels := PackedByteArray()
@@ -30,6 +38,8 @@ var levels := PackedByteArray()
 var effective_player: PlayerData
 
 var _base_player: PlayerData
+## source StringName -> [fire_rate: float, move: float, damage: float].
+var _buff_sources: Dictionary = {}
 
 
 func _init() -> void:
@@ -70,39 +80,84 @@ func buy_pet_tier(index: int) -> void:
 	else:
 		pet_index = index
 		pet_tier = 1
+		pet_branch = 0
+		_clear_pet_buffs()
+	_apply(false)
+
+
+func _clear_pet_buffs() -> void:
+	_buff_sources.erase(&"soldier")
+	_buff_sources.erase(&"pet_aura")
+	damage_multiplier = 1.0
+	shop_discount_aura = 1.0
+	_recompute_buff_totals()
 
 
 ## Host: take a Path node (PathRules.take decides). More max health heals by the amount gained.
-func take_path_node(index: int, in_break: bool) -> bool:
+func take_path_node(index: int, in_break: bool, steps_per_break: int = 1) -> bool:
 	var old_max: int = health.max_health
-	if not PathRules.take(path_tree, path, index, in_break):
+	if not PathRules.take(path_tree, path, index, in_break, steps_per_break):
 		return false
 	_apply(false)
 	health.heal(health.max_health - old_max)
 	return true
 
 
+## Host: atomically take an ordered sequence of Path nodes; heals by any max health gained.
+func take_path_batch(indices: PackedInt32Array, in_break: bool, steps_per_break: int = 0) -> bool:
+	var old_max: int = health.max_health
+	if not PathRules.take_batch(path_tree, path, indices, in_break, steps_per_break):
+		return false
+	_apply(false)
+	health.heal(health.max_health - old_max)
+	return true
+
+
+## Host: refund one owned Path node if connectivity and rules allow.
+func refund_path_node(index: int, in_break: bool, allow_respec: bool = true) -> bool:
+	if not PathRules.refund(path_tree, path, index, in_break, allow_respec):
+		return false
+	_apply(false)
+	return true
+
+
+## Host: refund the whole Path if respec is enabled.
+func respec_path(in_break: bool, allow_respec: bool = true, refund_ratio: float = 1.0) -> bool:
+	if not PathRules.respec_all(path_tree, path, in_break, allow_respec, refund_ratio):
+		return false
+	_apply(false)
+	return true
+
+
 ## Clients: the Path from a snapshot; recomputes the stats when the owned nodes changed.
-func load_path(owned: int, cores: int, stepped: bool) -> void:
+func load_path(owned_mask: PackedByteArray, cores: int, steps_used: int) -> void:
 	path.cores = cores
-	path.stepped = stepped
-	if owned != path.owned:
-		path.owned = owned
+	path.steps_used = steps_used
+	if path.apply_owned_mask(owned_mask):
 		_apply(false)
 
 
-## What shop upgrades cost this player (the Path's discounts), 1 = full price.
+## What shop upgrades cost this player (Path + Banker discounts), 1 = full price.
 func shop_price_multiplier() -> float:
-	return path_tree.shop_price_multiplier(path.owned)
+	return path_mods.shop_price_multiplier * pet_mods.shop_discount * shop_discount_aura
 
 
-## Host (from pets) and clients (from snapshots): the buffs; recomputes the stats on a change.
+## Clients (from snapshots) or single-source callers: set the default buff source.
 func set_buffs(fire_rate: float, move: float) -> void:
-	if is_equal_approx(fire_rate, fire_rate_bonus) and is_equal_approx(move, move_bonus):
-		return
-	fire_rate_bonus = fire_rate
-	move_bonus = move
-	_apply(false)
+	set_buff_source(&"default", fire_rate, move, 0.0)
+
+
+## Host: register or clear one named buff source (e.g. &"soldier", &"path") without clobbering
+## others. Recomputes stats only when predicted fire_rate_bonus or move_bonus changes.
+func set_buff_source(
+	source: StringName, fire_rate: float, move: float, damage: float = 0.0
+) -> void:
+	if is_zero_approx(fire_rate) and is_zero_approx(move) and is_zero_approx(damage):
+		_buff_sources.erase(source)
+	else:
+		_buff_sources[source] = [fire_rate, move, damage]
+	if _recompute_buff_totals():
+		_apply(false)
 
 
 ## The pet, or null.
@@ -111,9 +166,16 @@ func pet() -> PetData:
 
 
 ## Clients: the pet from a snapshot (`pet` = index + 1, 0 = none).
-func load_pet(pet: int, tier: int) -> void:
-	pet_index = pet - 1 if pets.is_pet_index(pet - 1) else -1
-	pet_tier = clampi(tier, 0, PetData.TIERS) if pet_index >= 0 else 0
+func load_pet(pet_code: int, tier: int, branch: int = 0) -> void:
+	var new_index: int = pet_code - 1 if pets.is_pet_index(pet_code - 1) else -1
+	var new_tier: int = clampi(tier, 0, PetData.TIERS) if new_index >= 0 else 0
+	var new_branch: int = clampi(branch, 0, 1) if new_tier >= PetData.FORK_TIER else 0
+	if new_index == pet_index and new_tier == pet_tier and new_branch == pet_branch:
+		return
+	pet_index = new_index
+	pet_tier = new_tier
+	pet_branch = new_branch
+	_apply(false)
 
 
 ## Back to the starting weapon with no upgrades, no pet and an empty Path.
@@ -122,6 +184,14 @@ func reset() -> void:
 	levels.fill(0)
 	pet_index = -1
 	pet_tier = 0
+	pet_branch = 0
+	aura_flags = 0
+	damage_multiplier = 1.0
+	shop_discount_aura = 1.0
+	_buff_sources.clear()
+	fire_rate_bonus = 0.0
+	move_bonus = 0.0
+	damage_bonus = 0.0
 	path.reset()
 	_apply(true)
 
@@ -135,6 +205,42 @@ func load_state(index: int, state_levels: PackedByteArray) -> void:
 	levels = state_levels.duplicate()
 	levels.resize(ShopCatalog.MAX_UPGRADES)
 	_apply(weapon_changed)
+
+
+## Owner client: atomically apply weapon, upgrades, pet, Path, and buffs from a snapshot in one
+## pass so max_health and weapon stats are current before health/weapon restore runs.
+func apply_snapshot(state: PlayerNetState) -> void:
+	var weapon_changed: bool = (
+		state.weapon_index != weapon_index and catalog.is_weapon_index(state.weapon_index)
+	)
+	var dirty: bool = weapon_changed or state.upgrade_levels != levels
+	if weapon_changed:
+		weapon_index = state.weapon_index
+	if state.upgrade_levels != levels:
+		levels = state.upgrade_levels.duplicate()
+		levels.resize(ShopCatalog.MAX_UPGRADES)
+	var new_pet: int = state.pet - 1 if pets.is_pet_index(state.pet - 1) else -1
+	var new_tier: int = clampi(state.pet_tier, 0, PetData.TIERS) if new_pet >= 0 else 0
+	var new_branch: int = clampi(state.pet_branch, 0, 1) if new_tier >= PetData.FORK_TIER else 0
+	if new_pet != pet_index or new_tier != pet_tier or new_branch != pet_branch:
+		pet_index = new_pet
+		pet_tier = new_tier
+		pet_branch = new_branch
+		dirty = true
+	aura_flags = state.aura_flags
+	path.cores = state.cores
+	path.steps_used = state.path_steps_used
+	if path.apply_owned_mask(state.path_owned):
+		dirty = true
+	_buff_sources.clear()
+	var fire: float = state.buff_fire / 100.0
+	var move: float = state.buff_move / 100.0
+	if not is_zero_approx(fire) or not is_zero_approx(move):
+		_buff_sources[&"default"] = [fire, move, 0.0]
+	if _recompute_buff_totals():
+		dirty = true
+	if dirty:
+		_apply(weapon_changed)
 
 
 func level(upgrade_index: int) -> int:
@@ -151,17 +257,50 @@ func current_weapon() -> WeaponData:
 	return catalog.weapon(weapon_index)
 
 
+func _recompute_buff_totals() -> bool:
+	var fire: float = 0.0
+	var move: float = 0.0
+	var damage: float = 0.0
+	for entry in _buff_sources.values():
+		fire += float(entry[0])
+		move += float(entry[1])
+		damage += float(entry[2])
+	fire = maxf(fire, 0.0)
+	move = maxf(move, 0.0)
+	damage = maxf(damage, 0.0)
+	var changed: bool = (
+		not is_equal_approx(fire, fire_rate_bonus) or not is_equal_approx(move, move_bonus)
+	)
+	fire_rate_bonus = fire
+	move_bonus = move
+	damage_bonus = damage
+	return changed
+
+
 func _apply(new_weapon: bool) -> void:
-	var bonuses: PackedFloat32Array = path_tree.stat_bonuses(path.owned)
-	var stats: WeaponData = PlayerStats.effective_weapon(current_weapon(), catalog, levels, bonuses)
+	var base_weapon: WeaponData = current_weapon()
+	path_mods = PathModifiers.compile(path_tree, path.owned_mask, base_weapon, pet())
+	pet_mods = PetModifiers.compile(pet(), pet_tier, pet_branch)
+	var bonuses: PackedFloat32Array = path_mods.stat_bonuses
+	var stats: WeaponData = PlayerStats.effective_weapon(
+		base_weapon, catalog, levels, bonuses, path_mods, pet_mods
+	)
 	stats.fire_rate *= 1.0 + fire_rate_bonus
-	if new_weapon:
-		weapon.equip(stats)
-	else:
-		weapon.set_stats(stats)
-	look.pose = stats.pose
-	look.held_model = stats.held_model
+	if weapon != null:
+		if new_weapon:
+			weapon.equip(stats)
+		else:
+			weapon.set_stats(stats)
+	if look != null:
+		look.pose = stats.pose
+		look.held_model = stats.held_model
 	if _base_player != null:
-		effective_player = PlayerStats.effective_player(_base_player, catalog, levels, bonuses)
+		effective_player = PlayerStats.effective_player(
+			_base_player, catalog, levels, bonuses, pet_mods
+		)
 		effective_player.move_speed *= 1.0 + move_bonus
-		health.max_health = effective_player.max_health
+		if health != null:
+			health.max_health = effective_player.max_health
+			health.damage_taken_multiplier = (
+				path_mods.damage_taken_multiplier * pet_mods.damage_taken_mult
+			)

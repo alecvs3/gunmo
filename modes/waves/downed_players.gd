@@ -20,7 +20,8 @@ func enabled() -> bool:
 
 func start(player: Player) -> void:
 	player.go_down()
-	_downed[player.peer_id] = ReviveRules.Downed.new(_settings.bleed_out_seconds)
+	var bleed: float = _settings.bleed_out_seconds + player.get_loadout().path_mods.bleedout_bonus
+	_downed[player.peer_id] = ReviveRules.Downed.new(bleed)
 
 
 func clear() -> void:
@@ -40,10 +41,18 @@ func update(players: Array[Player], delta: float) -> void:
 			continue
 		var downed: ReviveRules.Downed = _downed[peer_id]
 		var reviver: Player = _reviver(players, player)
-		var speed: float = PetPowers.revive_speed(reviver)
+		var rev_mods: PathModifiers = reviver.get_loadout().path_mods if reviver != null else null
+		var speed: float = (
+			PetPowers.revive_speed(reviver)
+			+ (rev_mods.revive_speed_bonus if rev_mods != null else 0.0)
+		)
 		match ReviveRules.step(downed, delta * speed, reviver != null, _settings.revive_seconds):
 			ReviveRules.Result.REVIVED:
-				var share: float = _settings.revive_health_share + PetPowers.revive_bonus(reviver)
+				var share: float = (
+					_settings.revive_health_share
+					+ PetPowers.revive_bonus(reviver)
+					+ (rev_mods.revive_health_bonus if rev_mods != null else 0.0)
+				)
 				player.revive_here(minf(share, 1.0))
 				PetPowers.show_heal(player)
 				_downed.erase(peer_id)

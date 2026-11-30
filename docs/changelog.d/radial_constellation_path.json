@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "radial-path-skill-tree",
+  "title": "Enshrouded-style 60-node radial constellation Path system",
+  "area": "modes",
+  "summary": "Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.",
+  "verified": "python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E"
+}

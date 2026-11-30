@@ -100,30 +100,37 @@ func test_economy_effects() -> void:
 
 
 func test_starter_branch_data() -> void:
-	assert_eq(tree.nodes.size(), 5)
+	assert_eq(tree.nodes.size(), 60)
 	assert_lte(tree.nodes.size(), PathTree.MAX_NODES)
-	assert_eq(tree.branches(), ["Logistics"] as Array[String])
+	assert_eq(tree.clusters.size(), 8)
+	assert_eq(tree.origin_indices().size(), 4)
+	var bridges: int = 0
+	var capstones: int = 0
 	for path_node in tree.nodes:
 		assert_false(path_node.display_name.is_empty())
 		assert_false(path_node.effects.is_empty(), path_node.display_name)
-		for needed in path_node.requires + path_node.excludes:
-			assert_ne(tree.index_of(needed), -1, "%s links into the tree" % path_node.display_name)
-		for needed in path_node.requires:
-			assert_lt(needed.tier, path_node.tier, "requirements sit on earlier tiers")
-	assert_eq(tree.nodes[FLEET_FOOT].excludes, [tree.nodes[SCAVENGER]] as Array[PathNode])
+		if path_node.kind == PathNode.Kind.BRIDGE:
+			bridges += 1
+		elif path_node.kind == PathNode.Kind.CAPSTONE:
+			capstones += 1
+	assert_eq(bridges, 8)
+	assert_eq(capstones, 8)
 
 
 func test_a_full_route_through_the_starter_branch() -> void:
 	var progress := PathProgress.new()
-	progress.cores = 8
-	for index in [FORTITUDE, QUICK_HANDS, FLEET_FOOT]:
+	progress.cores = 20
+	var origin: int = tree.index_of_id(&"precision_origin")
+	var marksman_gw: int = tree.index_of_id(&"marksman_gateway")
+	var marksman_in: int = tree.index_of_id(&"marksman_inner")
+	var ap_rounds: int = tree.index_of_id(&"marksman_ap_rounds")
+	var capstone: int = tree.index_of_id(&"tungsten_executioner")
+	var bridge: int = tree.index_of_id(&"bridge_deadeye_stride")
+	for index in [origin, marksman_gw, marksman_in, ap_rounds, capstone, bridge]:
 		PathRules.start_break(progress)
 		assert_true(PathRules.take(tree, progress, index, true), tree.nodes[index].display_name)
-	assert_eq(progress.cores, 2, "8 - 1 - 2 - 3")
+	# Crossing Deadeye Stride unlocks Fleet foot in the adjacent Skirmisher spoke!
 	PathRules.start_break(progress)
-	progress.cores = 10
-	assert_true(PathRules.take(tree, progress, QUARTERMASTER, true))
-	PathRules.start_break(progress)
-	assert_string_contains(
-		PathRules.check(tree, progress, SCAVENGER, true), "Locked out by Fleet foot"
+	assert_true(
+		PathRules.take(tree, progress, FLEET_FOOT, true), "cross-spoke bridge unlocks neighbor"
 	)

@@ -34,7 +34,7 @@ func test_rally_every_n_kills() -> void:
 
 func test_covering_fire_from_tier_3() -> void:
 	assert_eq(SoldierRules.cover_damage(data, 2, 40), 0)
-	assert_eq(SoldierRules.cover_damage(data, 3, 80), 20, "25% of the gun")
+	assert_eq(SoldierRules.cover_damage(data, 3, 80), 28, "35% of the gun")
 	assert_eq(SoldierRules.cover_damage(data, 3, 14), data.cover_min_damage, "the floor (SMG)")
 
 
@@ -53,8 +53,8 @@ func test_airstrike_needs_a_streak_in_the_window() -> void:
 
 
 func test_airstrike_damage_and_line() -> void:
-	assert_eq(SoldierRules.airstrike_damage(data, 10, false), 500)
-	assert_eq(SoldierRules.airstrike_damage(data, 10, true), 125, "a quarter on bosses")
+	assert_eq(SoldierRules.airstrike_damage(data, 10, false), 740)
+	assert_eq(SoldierRules.airstrike_damage(data, 10, true), 185, "a quarter on bosses")
 	assert_true(SoldierRules.under_strike(Vector2(300, 40), Vector2.ZERO, Vector2(600, 0), 50.0))
 	assert_false(SoldierRules.under_strike(Vector2(300, 60), Vector2.ZERO, Vector2(600, 0), 50.0))
 	assert_false(SoldierRules.under_strike(Vector2(700, 0), Vector2.ZERO, Vector2(600, 0), 50.0))

@@ -39,6 +39,8 @@ var blast_damage: int = 0
 ## DamageType.Type of its hit and its blast (host only: only the host's bullets deal damage, and
 ## it comes from the weapon, so it is never sent).
 var damage_type: int = DamageType.Type.KINETIC
+## Optional host-only hit damage resolver: (shot: Shot, hitbox: HitboxComponent) -> int.
+var damage_resolver: Callable = Callable()
 
 
 static func from_weapon(data: WeaponData, origin_point: Vector2, aim_direction: Vector2) -> Shot:

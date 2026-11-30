@@ -49,7 +49,18 @@ static func _make_shot(
 	shot.team = hitbox_team
 	shot.fire_tick = NetworkManager.clock.server_tick_now()
 	shot.view_tick = command.view_tick
-	if is_server and player.damage_bonus > 0.0:
-		shot.damage = roundi(shot.damage * (1.0 + player.damage_bonus))
-		shot.blast_damage = roundi(shot.blast_damage * (1.0 + player.damage_bonus))
+	if is_server:
+		var loadout: PlayerLoadout = player.get_loadout()
+		var scale: float = (1.0 + player.damage_bonus) * loadout.damage_multiplier
+		if not is_equal_approx(scale, 1.0):
+			shot.damage = maxi(roundi(shot.damage * scale), 1)
+			if shot.blast_damage > 0:
+				shot.blast_damage = maxi(roundi(shot.blast_damage * scale), 1)
+		var mods: PathModifiers = loadout.path_mods
+		var pmods: PetModifiers = loadout.pet_mods
+		var has_pet_crit: bool = pmods != null and pmods.crit_chance > 0.0
+		if (mods != null and mods.has_hit_modifiers()) or has_pet_crit:
+			shot.damage_resolver = PathDamage.resolve.bind(
+				mods, seed_value, NetworkManager.clock.tick, pmods
+			)
 	return shot

@@ -23,6 +23,7 @@ var _difficulty: DifficultyModel = DifficultyModel.load_default()
 var _last_tier: int = -1
 var _sounds: SoundData = SoundData.load_default()
 var _sound := SoundPlayback.new()
+var _pet_dock := PetHudDock.new()
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _health_label: Label = %HealthLabel
@@ -120,6 +121,7 @@ func _ready() -> void:
 	hide()
 	_banner.hide()
 	add_child(_sound)
+	add_child(_pet_dock)
 	EventBus.match_state_changed.connect(_on_match_state_changed)
 	EventBus.local_ready_changed.connect(func(is_ready: bool) -> void: _local_ready = is_ready)
 	EventBus.local_call_vote_changed.connect(func(voted: bool) -> void: _local_call = voted)
@@ -172,7 +174,13 @@ func _show_player(player: Player) -> void:
 	var stats: Player.HudStats = player.hud_stats()
 	_health_bar.max_value = stats.max_health
 	_health_bar.value = stats.health
-	_health_label.text = "%d / %d" % [stats.health, stats.max_health]
+	var shield: int = player.get_loadout().health.shield
+	_health_label.text = (
+		"%d / %d (+%d)" % [stats.health, stats.max_health, shield]
+		if shield > 0
+		else "%d / %d" % [stats.health, stats.max_health]
+	)
+	_pet_dock.refresh(player, _state != null and _state.mode_kind == MatchNetState.ModeKind.WAVES)
 	var reload: float = stats.reload
 	_reload_bar.visible = reload > 0.0
 	_reload_bar.value = reload

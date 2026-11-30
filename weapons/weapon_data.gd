@@ -8,6 +8,9 @@ enum Pose { GUN, MACHINE, SILENCER }
 enum Projectile { BULLET, ROCKET, PELLET, RIFLE_ROUND, ENEMY_BOLT }
 
 @export var display_name: String = ""
+## Weapon class tags matched by Path effects (e.g. &"sidearm", &"automatic", &"shotgun",
+## &"rifle", &"blast").
+@export var tags: Array[StringName] = []
 ## How the character holds it (one picture per pose in each CharacterLook), so other players
 ## can tell which weapon you carry.
 @export var pose: Pose = Pose.GUN
