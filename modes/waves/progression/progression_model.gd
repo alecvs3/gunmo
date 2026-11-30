@@ -52,6 +52,11 @@ const DISPLAY_SCALE: float = 10.0
 @export_range(0.0, 1.0) var rune_coverage: float = 0.4
 ## Share of hits that land on slowed enemies (Conduction).
 @export_range(0.0, 1.0) var slowed_share: float = 0.3
+## Share of a Banker's marks the team kills before they run out.
+@export_range(0.0, 1.0) var mark_kill_share: float = 0.5
+## Waves ahead a player counts on when buying a Banker tier, and what a Core is worth in credits.
+@export_range(1, 25) var economy_horizon: int = 8
+@export_range(0.0, 1000.0) var core_credits: float = 60.0
 ## The pet's own aim (covering fire).
 @export_range(0.0, 1.0) var pet_accuracy: float = 0.8
 

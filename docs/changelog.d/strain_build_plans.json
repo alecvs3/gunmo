@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "strain-pets-and-cores",
+  "title": "The strain simulator compares planned builds with unplanned play",
+  "area": "modes",
+  "summary": "BuildPlan routes (one per pet, in modes/waves/data/progression/builds) let a paper player head for Path goals, hold Cores, save for pet tiers and stick to a gun; balance_graphs.ps1 prints each pet's duo with and without a plan. The sim also counts Path procs and no longer credits overkill. tools/build_search.gd looks for each pet's strongest route again after a balance change.",
+  "verified": "check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1; not played"
+}

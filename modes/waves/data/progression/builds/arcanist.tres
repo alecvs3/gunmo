@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuildPlan" format=3]
+
+[ext_resource type="Script" path="res://modes/waves/progression/build_plan.gd" id="1_iu5jq"]
+
+[resource]
+script = ExtResource("1_iu5jq")
+display_name = "Arcanist"
+pet = 1
+pet_wave = 4
+goals = Array[StringName]([&"grand_strategist", &"bridge_beastmaster_logistics"])

@@ -40,7 +40,7 @@ func test_melee_with_no_one_touching_does_not_attack() -> void:
 
 func test_default_types_are_chase_and_melee_with_their_old_numbers() -> void:
 	var expected: Dictionary = {
-		"grunt": [10, 0.5, 350.0], "runner": [6, 0.5, 250.0], "brute": [20, 0.8, 600.0]
+		"grunt": [10, 0.5, 350.0], "runner": [6, 0.5, 250.0], "brute": [32, 0.8, 600.0]
 	}
 	for type_name: String in expected:
 		var data: EnemyData = load("res://enemies/data/%s.tres" % type_name)
@@ -92,7 +92,7 @@ func test_ranged_shot_is_on_the_enemy_team_from_the_muzzle() -> void:
 	assert_eq(shot.team, ChaserEnemy.TEAM)
 	assert_eq(shot.origin, Vector2(100, 120))
 	assert_eq(shot.direction, Vector2(0, 1))
-	assert_eq(shot.damage, 12)
+	assert_eq(shot.damage, 17)
 	assert_eq(shot.projectile, WeaponData.Projectile.ENEMY_BOLT)
 
 

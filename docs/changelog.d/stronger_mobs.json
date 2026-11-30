@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "strain-pets-and-cores",
+  "title": "Much stronger mobs and a steeper Waves difficulty curve",
+  "area": "enemies",
+  "summary": "Mid and late enemies have 2.6-3.3x health and 1.5-1.7x damage, swarmers, splitlings and bombers about 1.4-1.6x health, bosses 1.6-2.4x health, enemy bolts 1.4-1.5x damage; grunts and runners keep theirs. The difficulty curve climbs to 25.5 (was 12.57), so a duo's wave 25 is about twice the score. Bounties are 40% lower so the bigger waves don't pay for themselves. Player and pet numbers are unchanged.",
+  "verified": "check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), wave_report.ps1 before and after, balance seeds 1-3 on paper; not played"
+}

@@ -48,7 +48,7 @@ func test_the_default_curve_rises_with_boss_bumps() -> void:
 	for wave in real.boss_waves:
 		if wave < real.total_waves:
 			assert_gt(targets[wave - 1], targets[wave], "boss wave %d above the next" % wave)
-			assert_lt(targets[wave - 1] - targets[wave], 0.6, "but only a little")
+			assert_lt(targets[wave - 1] - targets[wave], 1.0, "but only a little")
 	for i in range(2, targets.size()):
 		if real.boss_for(i) == null and real.boss_for(i - 1) == null:
 			assert_gt(targets[i], targets[i - 1] - 0.001, "wave %d keeps climbing" % (i + 1))

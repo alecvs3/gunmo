@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_melee"]
 script = ExtResource("2_melee")
 interval = 1.0
-damage = 30
+damage = 51
 knockback = 800.0
 
 [resource]
@@ -17,7 +17,7 @@ script = ExtResource("1_edata")
 display_name = "Tank"
 color = Color(0.6, 0.66, 0.52, 1)
 visual_scale = 1.5
-max_health = 650
+max_health = 2145
 traits = Array[ExtResource("4_trait")]([ExtResource("5_armored")])
 move_speed = 60.0
 repath_interval = 0.4
@@ -28,4 +28,4 @@ knockback_bounce = 0.2
 knockback_taken = 0.05
 first_wave = 9
 spawn_weight = 0.6
-bounty = 70
+bounty = 42

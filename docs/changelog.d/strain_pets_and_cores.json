@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "strain-pets-and-cores",
+  "title": "The strain simulator counts pet passives, forks and the Banker's economy",
+  "area": "modes",
+  "summary": "The progression paper run now feeds PetModifiers into guns, health, crits and prices, picks the stronger tier 3 fork, and models Banker income (marks, Interest, dividend, Core Siphon, Core Priority, team discount), Soul-Forge stacks from real kills and the Path's bounty bonus. The paper buyer takes a Banker tier when it earns its price back within 8 waves. Known limit: the waves are not re-fitted; the average duo's wave 25 strain is far below its target, so pets and the Path need a balance pass first (see #138).",
+  "verified": "check.ps1 -Fast (770/770 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1 before and after; not played"
+}
