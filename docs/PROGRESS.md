@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-30 — Smoke I's volley check no longer fails from one or two misses (`tools`, test/volley-check-289)
+Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.
+- **Verified:** check.ps1 -Changed -Smoke
+
 ### 2026-11-30 — Map picker in the main menu (`ui`, ui/map-picker)
 The host picks the map (Test Arena, Outpost or The Pit) next to the mode. The menu lists every MapData in levels/data/ that supports the mode and starts on the mode's own map; clients get the host's map.
 - **Verified:** check.ps1 (864 tests); hosted all three maps in Waves, Gun Game and a rehearsal; no second player, no smoke

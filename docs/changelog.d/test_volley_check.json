@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "test/volley-check-289",
+  "title": "Smoke I's volley check no longer fails from one or two misses",
+  "area": "tools",
+  "summary": "Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.",
+  "verified": "check.ps1 -Changed -Smoke"
+}
