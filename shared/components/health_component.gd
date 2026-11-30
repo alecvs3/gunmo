@@ -6,7 +6,7 @@ signal damaged(amount: int, source_id: int)
 signal healed(amount: int)
 signal died(source_id: int)
 
-@export_range(1, 10000) var max_health: int = 100
+@export_range(1, 2000000) var max_health: int = 100
 ## Incoming damage is multiplied by this (armor); every hit still does at least 1.
 var damage_taken_multiplier: float = 1.0
 ## Host: incoming damage is also multiplied by the entry for its DamageType (an enemy's traits,

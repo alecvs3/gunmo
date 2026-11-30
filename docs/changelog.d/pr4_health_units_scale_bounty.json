@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr4-health-units-scale",
+  "title": "Boss revamp PR 4: health units, per-player boss HP scale, shared boss bounty",
+  "area": "enemies",
+  "summary": "Added HealthUnits to pack boss HP above 65,535 into EnemyNetState's u16 field with zero extra wire bytes, synced ChaserEnemy.health_scale at spawn for per-player boss HP scaling, raised HealthComponent max_health range, and split boss credit bounties equally among standing players.",
+  "verified": "check.ps1 -Fast -Fix"
+}

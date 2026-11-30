@@ -38,7 +38,15 @@ static func pay_early_call(
 	WavePath.pay_wave(players, settings, prev_wave, powers)
 
 
-## Enemy killed: credits the kill and bounty to the killer, and pays boss Cores to the team.
+## Pure: each standing player's equal share of a boss's credit bounty.
+static func shared_boss_bounty(total_bounty: int, living_count: int) -> int:
+	if total_bounty <= 0 or living_count <= 0:
+		return 0
+	return maxi(ceili(float(total_bounty) / float(living_count)), 1)
+
+
+## Enemy killed: credits the kill and bounty to the killer, and pays boss Cores and shared boss
+## bounty to standing teammates.
 static func on_enemy_killed(
 	level: Level,
 	enemy: Node2D,
@@ -50,15 +58,32 @@ static func on_enemy_killed(
 	var killer: Player = level.player(killer_peer_id)
 	if killer != null:
 		killer.get_score().kills += 1
-		if chaser != null:
-			var mult: float = killer.get_loadout().path_mods.bounty_multiplier
-			var base_bounty: int = maxi(roundi(chaser.enemy_data.bounty * mult), 0)
-			var paid_bounty: int = (
-				powers.modify_bounty(killer, chaser, base_bounty) if powers != null else base_bounty
-			)
-			killer.get_wallet().add(maxi(paid_bounty, 0))
-	if chaser != null and chaser.enemy_data.is_boss():
+	if chaser == null:
+		return
+	if chaser.enemy_data.is_boss():
+		_pay_shared_boss_bounty(level.players(), chaser.enemy_data.bounty)
 		WavePath.pay_boss(level.players(), settings, powers)
+		return
+	if killer != null:
+		var mult: float = killer.get_loadout().path_mods.bounty_multiplier
+		var base_bounty: int = maxi(roundi(chaser.enemy_data.bounty * mult), 0)
+		var paid_bounty: int = (
+			powers.modify_bounty(killer, chaser, base_bounty) if powers != null else base_bounty
+		)
+		killer.get_wallet().add(maxi(paid_bounty, 0))
+
+
+static func _pay_shared_boss_bounty(players: Array[Player], total_bounty: int) -> void:
+	var standing: Array[Player] = []
+	for player in players:
+		if player.is_alive:
+			standing.append(player)
+	var share: int = shared_boss_bounty(total_bounty, standing.size())
+	if share <= 0:
+		return
+	for player in standing:
+		var mult: float = player.get_loadout().path_mods.bounty_multiplier
+		player.get_wallet().add(maxi(roundi(share * mult), 0))
 
 
 static func _pay_clear_and_interest(

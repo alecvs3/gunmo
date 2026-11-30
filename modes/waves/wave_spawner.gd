@@ -20,6 +20,7 @@ var _interval: float = 1.0
 var _time_left: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _modifier_mask: int = 0
+var _player_count: int = 0
 ## The enemies this wave spawned from its queue (split children not included).
 var _spawned: Array[Node] = []
 
@@ -118,6 +119,7 @@ func start_wave(
 ) -> void:
 	_level = level
 	_modifier_mask = modifier_mask
+	_player_count = players
 	_schedule = schedule
 	_rng.seed = seed_value
 	var model: DifficultyModel = DifficultyModel.load_default()
@@ -209,6 +211,8 @@ func _spawn(data: EnemyData, at: Vector2, modifier_mask: int) -> ChaserEnemy:
 	var enemy: ChaserEnemy = CHASER_SCENE.instantiate()
 	enemy.enemy_data = data
 	enemy.modifier_mask = modifier_mask
+	if data.is_boss() and _player_count > 0:
+		enemy.health_scale = HealthUnits.boss_scale_for(_player_count)
 	enemy.position = at
 	_level.add_enemy(enemy)
 	return enemy

@@ -24,3 +24,21 @@ func test_boss_cores_pay_when_killer_has_left() -> void:
 		cores_before,
 		"boss Cores still pay when killer_peer_id is missing"
 	)
+
+
+func test_boss_bounty_is_shared_equally_among_standing_players() -> void:
+	var level: Level = LevelScene.instantiate()
+	add_child_autofree(level)
+	var p1: Player = level.spawn_player(1, "Alex")
+	var p2: Player = level.spawn_player(2, "Yusuf")
+	p1.get_wallet().set_credits(0)
+	p2.get_wallet().set_credits(0)
+
+	var boss: ChaserEnemy = ChaserScene.instantiate()
+	boss.enemy_data = BossData
+	add_child_autofree(boss)
+
+	WaveEconomy.on_enemy_killed(level, boss, 1, DefaultMatch)
+	var expected: int = WaveEconomy.shared_boss_bounty(BossData.bounty, 2)
+	assert_eq(p1.get_wallet().credits, expected)
+	assert_eq(p2.get_wallet().credits, expected)
