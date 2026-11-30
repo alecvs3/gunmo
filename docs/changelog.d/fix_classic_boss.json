@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "fix/classic-boss-282",
+  "title": "Only the default bosses become revamped boss fights",
+  "area": "enemies",
+  "summary": "Since the boss revamp was wired in, every boss of a wave was taken over by the revamped fight for its wave number (its health and abilities), including the small test boss of smoke scenario C, which could no longer be killed. EnemyData now has revamp_boss_id: the Brood Mother, Warden and Overlord name The Foster, The Listener and The Understudy, and a boss with 0 keeps its own health and phases. A rehearsal still runs its chosen fight.",
+  "verified": "check.ps1 -Changed -Smoke"
+}

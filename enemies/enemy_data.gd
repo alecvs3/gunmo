@@ -50,6 +50,10 @@ enum Role { FRONTLINE, RANGED, SWARM, SUPPORT }
 @export var phases: Array[BossPhase] = []
 ## Killing it ends the wave at once (the rest of the wave dies with it): the final boss.
 @export var ends_wave_on_death: bool = false
+## Which revamped boss fight takes it over in a match (BossRoster: 1 = The Foster, 2 = The
+## Listener, 3 = The Understudy): that fight's health, acts and abilities replace its own.
+## 0 = a classic boss: it keeps its own health and phases.
+@export_range(0, 3) var revamp_boss_id: int = 0
 
 @export_group("Knockback")
 ## How fast a push on this enemy dies down (px/s lost per second).

@@ -55,7 +55,9 @@ func _physics_process(_delta: float) -> void:
 
 func _attach_host_boss(boss: ChaserEnemy) -> void:
 	_tracked_boss = boss
-	var boss_id: int = BossRoster.boss_id_for_wave(current_wave, rehearsal_boss_id)
+	var boss_id: int = BossRoster.boss_id_for(boss.enemy_data, rehearsal_boss_id)
+	if boss_id <= 0:
+		return
 	var players: int = maxi(level.players().size(), 1)
 	var profile: BossProfile = BossRoster.configure_director(
 		director, boss_id, players, force_fields
