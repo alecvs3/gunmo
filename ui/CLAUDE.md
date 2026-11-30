@@ -15,7 +15,7 @@ gameplay.
 ## Key files
 | File | Job |
 |---|---|
-| `main_menu.gd` | Name, mode (`MODES`), bots, Host / Join |
+| `main_menu.gd` | Name, mode (`MODES`), map (every `levels/data/*.tres` that suits the mode), bots, Host / Join |
 | `hud.gd`, `gun_game_hud_text.gd` | In-match HUD. Text is built in static functions so it can be tested |
 | `scoreboard.gd` | Tab board and the results board, ranked by `Scoreboard.Row.ranks_above` |
 | `hud_menu.gd` | `HudMenu`, the base of every pop-up menu (Shop, Pets, Path): the bottom-right hint, the dim, the window style, open/close keys and sounds, one menu open at a time |

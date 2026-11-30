@@ -50,6 +50,10 @@ max_length = 16
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="MapSelect" type="OptionButton" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="BotsRow" type="HBoxContainer" parent="Center/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -71,13 +75,17 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Host"
 
-[node name="IpEdit" type="LineEdit" parent="Center/Box"]
+[node name="AddressRow" type="HBoxContainer" parent="Center/Box"]
+layout_mode = 2
+
+[node name="IpEdit" type="LineEdit" parent="Center/Box/AddressRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "127.0.0.1"
 placeholder_text = "Host IP address"
 
-[node name="PortEdit" type="LineEdit" parent="Center/Box"]
+[node name="PortEdit" type="LineEdit" parent="Center/Box/AddressRow"]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Port"
