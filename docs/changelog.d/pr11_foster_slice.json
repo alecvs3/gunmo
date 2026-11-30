@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr11-foster-slice",
+  "title": "Boss revamp PR 11: The Foster playable slice, hit-feel, DeathRecap, and BossIntroCard",
+  "area": "enemies",
+  "summary": "Added foster_profile.tres (4 acts: Welcome, Dinner, Seconds, Empty Nest), FosterFactory wiring Strike + Shield, FosterLook procedural renderer with grounded shadow, floor-bounce amber light, 7 emptying sacs, and hit recoil, DeathRecap (1-verb cause, near-miss progress, wave 9/19/24 foreshadowing), and non-blocking BossIntroCard.",
+  "verified": "check.ps1 -Fast -Fix + full GUT test suite"
+}

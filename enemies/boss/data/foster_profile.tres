@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://enemies/boss/boss_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+boss_id = 1
+display_name = "The Foster"
+subtitle = "Keeper of Strays"
+accent_color = Color(0.91, 0.61, 0.24, 1)
+floor_dim = 0.42
+target_length = 88.0
+base_gap = 2.5
+final_act_gap = 1.75
+act_thresholds = PackedFloat32Array(0.75, 0.5, 0.25)
+act_names = PackedStringArray("Welcome", "Dinner", "Seconds", "Empty Nest")
+act_ability_lists = PackedStringArray("strike", "shield,strike", "strike,shield", "shield,strike")
