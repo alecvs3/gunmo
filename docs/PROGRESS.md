@@ -15,6 +15,10 @@ Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, show
 Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
 - **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
 
+### 2026-11-29 — Boss revamp PR 5: pure ActMachine, AbilityBag, and DamageGate rules (`enemies`, feat/boss-pr5-act-machine-gate)
+Added pure host-side boss rules under enemies/boss/: seeded AbilityBag (no back-to-back repeats), ActMachine (locked acts, 6 s minimum duration, soft enrage, healing exhaustion, diminishing stun returns), and DamageGate (shield routing, Tempest 0.5% act-HP cap, 2.0x damage-taken cap, act-floor clamping) with full unit tests.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 4: health units, per-player boss HP scale, shared boss bounty (`enemies`, feat/boss-pr4-health-units-scale)
 Added HealthUnits to pack boss HP above 65,535 into EnemyNetState's u16 field with zero extra wire bytes, synced ChaserEnemy.health_scale at spawn for per-player boss HP scaling, raised HealthComponent max_health range, and split boss credit bounties equally among standing players.
 - **Verified:** check.ps1 -Fast -Fix
