@@ -33,7 +33,13 @@ static func detonate(
 		return false
 	for hitbox in targets(shot, at, skip, candidates):
 		var away: Vector2 = at.direction_to(hitbox.center())
+		var origin: int = HitOrigin.Type.ENEMY if shot.shooter_id < 0 else HitOrigin.Type.BLAST
 		hitbox.hit(
-			shot.blast_damage, shot.shooter_id, away * shot.knockback, shot.damage_type, away
+			shot.blast_damage,
+			shot.shooter_id,
+			away * shot.knockback,
+			shot.damage_type,
+			away,
+			origin
 		)
 	return true

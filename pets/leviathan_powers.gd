@@ -116,19 +116,8 @@ func _fire_lance(
 			* mods.pet_damage_multiplier
 		)
 	)
-	hb.hit(maxi(dmg, 1), player.peer_id, Vector2.ZERO, dmg_type)
-	if (
-		not target.is_queued_for_deletion()
-		and LeviathanRules.should_execute(
-			data,
-			tier,
-			branch,
-			hb.health.current_health,
-			target.max_health(),
-			target.enemy_data.is_boss()
-		)
-	):
-		hb.hit(hb.health.current_health + 10, player.peer_id, Vector2.ZERO, dmg_type)
+	hb.hit(maxi(dmg, 1), player.peer_id, Vector2.ZERO, dmg_type, Vector2.ZERO, PET_HIT_ORIGIN)
+	_try_execute(player, data, tier, branch, target, hb, dmg_type)
 	if tier >= LeviathanRules.DREADNOUGHT and branch == 1:
 		_annihilator_blast(player, data, dmg, target.global_position)
 	PetEffects.broadcast(
@@ -136,10 +125,47 @@ func _fire_lance(
 	)
 
 
+func _try_execute(
+	player: Player,
+	data: LeviathanData,
+	tier: int,
+	branch: int,
+	target: ChaserEnemy,
+	hb: HitboxComponent,
+	dmg_type: DamageType.Type
+) -> void:
+	if target.is_queued_for_deletion():
+		return
+	var should_exec: bool = LeviathanRules.should_execute(
+		data,
+		tier,
+		branch,
+		hb.health.current_health,
+		target.max_health(),
+		target.enemy_data.is_boss()
+	)
+	if should_exec:
+		hb.hit(
+			hb.health.current_health + 10,
+			player.peer_id,
+			Vector2.ZERO,
+			dmg_type,
+			Vector2.ZERO,
+			PET_HIT_ORIGIN
+		)
+
+
 func _annihilator_blast(player: Player, data: LeviathanData, lance_dmg: int, at: Vector2) -> void:
 	var blast: int = maxi(roundi(lance_dmg * data.annihilator_blast_share), 1)
 	for other in _enemies_near(at, data.annihilator_blast_radius):
-		other.hitbox().hit(blast, player.peer_id, Vector2.ZERO, DamageType.Type.BLAST)
+		other.hitbox().hit(
+			blast,
+			player.peer_id,
+			Vector2.ZERO,
+			DamageType.Type.BLAST,
+			Vector2.ZERO,
+			HitOrigin.Type.PET
+		)
 
 
 func _tick_beam(player: Player, data: LeviathanData, tier: int, stacks: int, now: int) -> void:
@@ -168,7 +194,14 @@ func _tick_beam(player: Player, data: LeviathanData, tier: int, stacks: int, now
 					* mods.pet_damage_multiplier
 				)
 			)
-			hb.hit(maxi(dmg, 1), player.peer_id, dir * 180.0, dmg_type)
+			hb.hit(
+				maxi(dmg, 1),
+				player.peer_id,
+				dir * 180.0,
+				dmg_type,
+				Vector2.ZERO,
+				HitOrigin.Type.PET
+			)
 	PetEffects.broadcast(
 		PetEffects.Kind.VOID_LANCE, PackedVector2Array([from, to]), data.beam_width * 0.5, 0.55
 	)
@@ -184,7 +217,14 @@ func _trigger_supernova(player: Player, data: LeviathanData, tier: int) -> void:
 				* mods.pet_damage_multiplier
 			)
 		)
-		enemy.hitbox().hit(maxi(dmg, 1), player.peer_id, Vector2.ZERO, DamageType.Type.BLAST)
+		enemy.hitbox().hit(
+			maxi(dmg, 1),
+			player.peer_id,
+			Vector2.ZERO,
+			DamageType.Type.BLAST,
+			Vector2.ZERO,
+			HitOrigin.Type.PET
+		)
 	PetEffects.broadcast(
 		PetEffects.Kind.SUPERNOVA,
 		PackedVector2Array([player.global_position]),

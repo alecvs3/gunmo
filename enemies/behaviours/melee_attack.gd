@@ -19,6 +19,13 @@ func add_stats(stats: EnemyStats, weight: float) -> void:
 
 func perform(enemy: Node2D, _target: Node2D, touching: Array[HitboxComponent]) -> bool:
 	for hitbox in touching:
-		hitbox.hit(damage, 0, push(enemy.global_position, hitbox.center()))
+		hitbox.hit(
+			damage,
+			0,
+			push(enemy.global_position, hitbox.center()),
+			DamageType.Type.KINETIC,
+			Vector2.ZERO,
+			HitOrigin.Type.ENEMY
+		)
 		EventBus.contact_hit.emit(enemy, hitbox)
 	return not touching.is_empty()

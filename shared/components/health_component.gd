@@ -14,6 +14,9 @@ var damage_taken_multiplier: float = 1.0
 var type_multipliers := PackedFloat64Array()
 ## Host: no damage at all while set (spawn protection).
 var invulnerable: bool = false
+## Host, optional: func(scaled: int, source_id: int, damage_type: int, origin: int) -> int.
+## Runs after armor/type scaling and before HP is reduced; return <= 0 to absorb without damaged.
+var damage_filter: Callable = Callable()
 
 var current_health: int = 0
 ## Host: Aegis Shield absorbed before health (replicated in PlayerNetState for HUD).
@@ -30,13 +33,20 @@ func is_dead() -> bool:
 
 
 ## source_id is the attacker's peer id (0 when it was not a player). damage_type is a
-## DamageType.Type.
+## DamageType.Type, origin is a HitOrigin.Type.
 func take_damage(
-	amount: int, source_id: int = 0, damage_type: int = DamageType.Type.KINETIC
+	amount: int,
+	source_id: int = 0,
+	damage_type: int = DamageType.Type.KINETIC,
+	origin: int = HitOrigin.Type.UNKNOWN
 ) -> void:
 	if not _can_modify() or amount <= 0 or is_dead() or invulnerable:
 		return
 	var scaled: int = scaled_damage(amount, damage_taken_multiplier * type_factor(damage_type))
+	if damage_filter.is_valid():
+		scaled = int(damage_filter.call(scaled, source_id, damage_type, origin))
+		if scaled <= 0:
+			return
 	if shield > 0:
 		var absorbed: int = mini(scaled, shield)
 		shield -= absorbed
