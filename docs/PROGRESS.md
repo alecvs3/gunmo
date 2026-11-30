@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 19: Supper and Runaway Heart (Foster complete) (`enemies`, feat/boss-pr19-supper-heart)
+Added SupperAbility (Tank/Bomber/Grunt dishes for 20 s or 3 s starve stun on empty plate) and RunawayHeartAbility (14 s chase, invulnerable body, +25% heart damage, extra hearts for 4+ players), completing The Foster's full 4-act kit.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 18: The Listener playable slice, Halo Strike, and ListenerLook (`enemies`, feat/boss-pr18-listener-slice)
 Added listener_profile.tres (5 acts: On Duty, Breath, Lockdown, Lights Out, It Can Hear You), HaloStrikeAbility (safe inside 135 px), ListenerFactory wiring all 7 abilities, and ListenerLook bone-and-teal renderer with V-cone ears, swinging/freezing bell mouth, and hit vibration.
 - **Verified:** check.ps1 -Fast -Fix + full GUT test suite
