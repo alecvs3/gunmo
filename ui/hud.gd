@@ -24,6 +24,7 @@ var _last_tier: int = -1
 var _sounds: SoundData = SoundData.load_default()
 var _sound := SoundPlayback.new()
 var _pet_dock := PetHudDock.new()
+var _teammate_dock := TeammateHudDock.new()
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _health_label: Label = %HealthLabel
@@ -122,6 +123,7 @@ func _ready() -> void:
 	_banner.hide()
 	add_child(_sound)
 	add_child(_pet_dock)
+	add_child(_teammate_dock)
 	EventBus.match_state_changed.connect(_on_match_state_changed)
 	EventBus.local_ready_changed.connect(func(is_ready: bool) -> void: _local_ready = is_ready)
 	EventBus.local_call_vote_changed.connect(func(voted: bool) -> void: _local_call = voted)
@@ -180,7 +182,9 @@ func _show_player(player: Player) -> void:
 		if shield > 0
 		else "%d / %d" % [stats.health, stats.max_health]
 	)
-	_pet_dock.refresh(player, _state != null and _state.mode_kind == MatchNetState.ModeKind.WAVES)
+	var is_waves: bool = _state != null and _state.mode_kind == MatchNetState.ModeKind.WAVES
+	_pet_dock.refresh(player, is_waves)
+	_teammate_dock.refresh(get_tree(), player, is_waves)
 	var reload: float = stats.reload
 	_reload_bar.visible = reload > 0.0
 	_reload_bar.value = reload
