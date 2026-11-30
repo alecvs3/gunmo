@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 20: Late Self (3.5 s PathRecorder and ghosts) (`enemies`, feat/boss-pr20-late-self)
+Added PathRecorder (3.5 s delayed position history per player) and LateSelfAbility (12 s duration, up to 4 ghosts, 35 dmg + Dizzy touch with 1.5 s hit cooldown, bot leave danger zones).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 1: audio buses, sound bus routing, and comfort settings (`shared`, feat/boss-pr1-audio-comfort)
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
