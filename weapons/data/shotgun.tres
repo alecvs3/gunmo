@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_wdata")
 display_name = "Shotgun"
+tags = Array[StringName]([&"shotgun"])
 pose = 2
 price = 300
 pellets = 6

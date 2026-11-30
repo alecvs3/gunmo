@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuildPlan" format=3]
+
+[ext_resource type="Script" path="res://modes/waves/progression/build_plan.gd" id="1_y367d"]
+
+[resource]
+script = ExtResource("1_y367d")
+display_name = "Leviathan"
+pet = 4
+pet_wave = 6
+weapon = 4
+weapon_wave = 6
+goals = Array[StringName]([&"grand_strategist"])

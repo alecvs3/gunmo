@@ -44,15 +44,21 @@ func apply_modifiers(
 	data: EnemyData,
 	modifier_mask: int,
 	combined: WaveModifier = null,
+	health_scale: float = 1.0,
+	apply_boss_caps: bool = false,
 ) -> Dictionary:
 	if combined == null:
 		combined = ModifierCatalog.load_default().combined(modifier_mask)
+	if apply_boss_caps and data.is_boss():
+		combined = BossModifierCaps.clamp_for_boss(combined)
 	var tinted: Color = data.color
 	if modifier_mask != 0:
 		tinted = data.color.lerp(combined.color, 0.45)
 	body.modulate = tinted
 	body.scale = Vector2.ONE * data.visual_scale
-	health.max_health = combined.scaled_health(data.max_health)
+	health.max_health = HealthUnits.scaled_max_health(
+		combined.scaled_health(data.max_health), health_scale
+	)
 	var base_damage_taken: float = combined.damage_taken_multiplier * data.damage_taken
 	health.damage_taken_multiplier = base_damage_taken
 	health.type_multipliers = EnemyTrait.profile(data.traits + combined.adds_traits)
@@ -93,11 +99,16 @@ func set_telegraph_progress(value: float) -> void:
 
 ## Host: builds the replicated snapshot state for this enemy.
 func capture_net_state(
-	pos: Vector2, health: int, facing_target: float, telegraph: int, status_flags: int
+	pos: Vector2,
+	health: int,
+	facing_target: float,
+	telegraph: int,
+	status_flags: int,
+	max_hp: int = 0
 ) -> NetState:
 	var state := EnemyNetState.new()
 	state.position = pos
-	state.health = health
+	state.health = HealthUnits.to_units(health, max_hp) if max_hp > 0 else health
 	state.facing = EnemyNetState.to_facing(facing_target)
 	state.telegraph = telegraph
 	state.status = status_flags
@@ -110,7 +121,7 @@ func apply_net_state(
 ) -> float:
 	var enemy_state := state as EnemyNetState
 	enemy.position = enemy_state.position
-	health.apply_replicated(enemy_state.health)
+	health.apply_replicated(HealthUnits.from_units(enemy_state.health, health.max_health))
 	set_telegraph_progress(enemy_state.telegraph / float(EnemyNetState.TELEGRAPH_STEPS))
 	show_status(body, enemy_state.status)
 	enemy.visible = true

@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr25-music-deaths",
+  "title": "Boss revamp PR 25: BossMusic 5-stem controller and ActTransitionFx",
+  "area": "enemies",
+  "summary": "Added BossMusic (96/104/112 BPM, Act-based 5-stem layering, Blackout solo-string isolation) and ActTransitionFx (1.6 s projectile-clearing shockwave, 3.6-5.0 s death timing, monitor_safe_zoom zoom-punch, FlashBudget compliance).",
+  "verified": "check.ps1 -Fast -Fix"
+}

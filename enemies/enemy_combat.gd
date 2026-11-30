@@ -228,7 +228,14 @@ func _dash_into_players(enemy: Node2D, touching: Array[HitboxComponent]) -> void
 	var attack: ChargeAttack = _dash.attack
 	for hitbox in touching:
 		var away: Vector2 = enemy.global_position.direction_to(hitbox.center())
-		hitbox.hit(attack.damage, 0, away * attack.knockback)
+		hitbox.hit(
+			attack.damage,
+			0,
+			away * attack.knockback,
+			DamageType.Type.KINETIC,
+			Vector2.ZERO,
+			HitOrigin.Type.ENEMY
+		)
 		EventBus.contact_hit.emit(enemy, hitbox)
 	_dash.hit_player()
 

@@ -32,11 +32,15 @@ const CROWD := preload("res://enemies/behaviours/data/crowd.tres")
 var data_path: String = ""
 ## The wave's modifiers (bitmask); set before spawning, synced once.
 var modifier_mask: int = 0
+## Boss HP multiplier fixed at spawn (1.0 for normal enemies); synced once at spawn.
+var health_scale: float = 1.0
 ## Host: the navigation map to path on, set before spawning (Level.add_enemy gives big bodies
 ## the big-body map). Invalid = the world's default map.
 var navigation_map: RID
 ## Host: slowed and hexed by pets (EnemyStatus). Clients: the flags from the snapshot.
 var status := EnemyStatus.new()
+## Host: immune to movement, knockback, crowd push, and rune pulls (boss ability casts).
+var anchored: bool = false
 
 ## Host: the boss phase it is in (always 0 for other enemies).
 var _phase: int = 0
@@ -73,7 +77,9 @@ static func needs_large_navigation(data: EnemyData) -> bool:
 func _ready() -> void:
 	if not multiplayer.is_server():
 		_load_data_from_host()
-	var stats: Dictionary = _visuals.apply_modifiers(_body, _health, enemy_data, modifier_mask)
+	var stats: Dictionary = _visuals.apply_modifiers(
+		_body, _health, enemy_data, modifier_mask, null, health_scale
+	)
 	_base_damage_taken = stats["base_damage_taken"]
 	_speed = stats["speed"]
 	_regen_per_second = stats["regen_per_second"]
@@ -115,7 +121,8 @@ func _physics_process(delta: float) -> void:
 	)
 	_visuals.show_status(_body, _status_flags_now(now))
 	_phase = phase_index()
-	_contact.push_by_players(self, _contact_area, _knockback, _facing_target)
+	if not anchored:
+		_contact.push_by_players(self, _contact_area, _knockback, _facing_target)
 	if _combat.is_busy():
 		_facing_target = _combat.step_dash(
 			self, _knockback, _motion.facing, _touching_hitboxes, WORLD_MASK, delta
@@ -123,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var target: Node2D = _contact.nearest_living_player(self)
 	var attack := enemy_data.attack_in(_phase)
-	var rooted: bool = _combat.is_rooted(attack)
+	var rooted: bool = anchored or _combat.is_rooted(attack)
 	var move_speed: float = _speed * enemy_data.speed_in(_phase) * status.speed_factor(now)
 	var crowd: Vector2 = Vector2.ZERO if rooted else _contact.crowd_push(self, _crowd_area)
 	_facing_target = _motion.step(
@@ -143,7 +150,9 @@ func _process(delta: float) -> void:
 func capture_net_state() -> NetState:
 	var flags: int = _status_flags_now(NetworkManager.clock.tick)
 	var tele: int = _combat.telegraph_byte()
-	return _visuals.capture_net_state(position, _health.current_health, _facing_target, tele, flags)
+	return _visuals.capture_net_state(
+		position, _health.current_health, _facing_target, tele, flags, _health.max_health
+	)
 
 
 func apply_net_state(state: NetState) -> void:
@@ -214,6 +223,13 @@ func is_wounded() -> bool:
 ## Host: heal `amount` points (support enemies), less if it resists healing (heal_received).
 func heal(amount: int) -> void:
 	_health.heal(enemy_data.received_heal(amount))
+
+
+## Host: moves the enemy by `by` unless anchored (Arcanist Gravity Frost Rune, etc.).
+func displace(by: Vector2) -> void:
+	if anchored or not by.is_finite():
+		return
+	global_position += by
 
 
 func max_health() -> int:

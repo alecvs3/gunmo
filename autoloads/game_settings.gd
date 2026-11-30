@@ -12,6 +12,7 @@ extends Node
 
 signal fullscreen_changed(on: bool)
 signal ui_scale_changed(scale: float)
+signal comfort_changed
 
 const VSYNC_NAMES: Dictionary = {
 	DisplayServer.VSYNC_DISABLED: "off",
@@ -37,10 +38,13 @@ var window_rect := Rect2i()
 var window_maximized: bool = false
 ## Where the settings are saved (tests point it at a file of their own).
 var settings_path: String = SETTINGS_PATH
+## Accessibility, comfort, and audio bus volume preferences.
+var comfort: ComfortSettings = ComfortSettings.new()
 
 
 func _ready() -> void:
 	_load()
+	comfort.apply_audio_buses()
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_min_size(WindowRules.MIN_SIZE)
@@ -125,6 +129,89 @@ func set_ui_scale(scale: float) -> void:
 	ui_scale_changed.emit(ui_scale)
 
 
+func set_reduced_flash(on: bool) -> void:
+	if on == comfort.reduced_flash:
+		return
+	comfort.reduced_flash = on
+	_save_comfort("comfort", "reduced_flash", on)
+
+
+func set_screen_effects(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 1.0)
+	if is_equal_approx(clamped, comfort.screen_effects):
+		return
+	comfort.screen_effects = clamped
+	_save_comfort("comfort", "screen_effects", clamped)
+
+
+func set_camera_shake(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 1.0)
+	if is_equal_approx(clamped, comfort.camera_shake):
+		return
+	comfort.camera_shake = clamped
+	_save_comfort("comfort", "camera_shake", clamped)
+
+
+func set_reduced_darkness(on: bool) -> void:
+	if on == comfort.reduced_darkness:
+		return
+	comfort.reduced_darkness = on
+	_save_comfort("comfort", "reduced_darkness", on)
+
+
+func set_high_contrast_danger(on: bool) -> void:
+	if on == comfort.high_contrast_danger:
+		return
+	comfort.high_contrast_danger = on
+	_save_comfort("comfort", "high_contrast_danger", on)
+
+
+func set_captions(on: bool) -> void:
+	if on == comfort.captions:
+		return
+	comfort.captions = on
+	_save_comfort("comfort", "captions", on)
+
+
+func set_monitor_safe_zoom(on: bool) -> void:
+	if on == comfort.monitor_safe_zoom:
+		return
+	comfort.monitor_safe_zoom = on
+	_save_comfort("comfort", "monitor_safe_zoom", on)
+
+
+func set_music_volume(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 0.8)
+	if is_equal_approx(clamped, comfort.music_volume):
+		return
+	comfort.music_volume = clamped
+	_save_audio("music_volume", clamped)
+
+
+func set_world_volume(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 1.0)
+	if is_equal_approx(clamped, comfort.world_volume):
+		return
+	comfort.world_volume = clamped
+	_save_audio("world_volume", clamped)
+
+
+func set_boss_cue_volume(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 1.0)
+	if is_equal_approx(clamped, comfort.boss_cue_volume):
+		return
+	comfort.boss_cue_volume = clamped
+	_save_audio("boss_cue_volume", clamped)
+
+
+func set_ui_volume(level: float) -> void:
+	var clamped: float = ComfortSettings.clamp_unit(level, 1.0)
+	if is_equal_approx(clamped, comfort.ui_volume):
+		return
+	comfort.ui_volume = clamped
+	_save_audio("ui_volume", clamped)
+
+
 static func window_mode_for(on: bool, exclusive: bool = false) -> DisplayServer.WindowMode:
 	return WindowRules.window_mode_for(on, exclusive)
 
@@ -173,6 +260,17 @@ func _restore_window() -> void:
 	DisplayServer.window_set_position(fitted.position)
 
 
+func _save_comfort(section: String, key: String, value: Variant) -> void:
+	_save_value(section, key, value)
+	comfort_changed.emit()
+
+
+func _save_audio(key: String, value: float) -> void:
+	_save_value("audio", key, value)
+	comfort.apply_audio_buses()
+	comfort_changed.emit()
+
+
 func _save_value(section: String, key: String, value: Variant) -> void:
 	var file := ConfigFile.new()
 	file.load(settings_path)
@@ -193,3 +291,4 @@ func _load() -> void:
 		var rect: Variant = file.get_value("display", "window_rect", Rect2i())
 		window_rect = rect if rect is Rect2i else Rect2i()
 		window_maximized = file.get_value("display", "window_maximized", false) == true
+		comfort.load_from(file)

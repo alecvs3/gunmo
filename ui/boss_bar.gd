@@ -18,7 +18,16 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var data: EnemyData = boss.enemy_data
-	var index: int = boss.phase_index()
-	var phase_name: String = data.phases[index].display_name if index < data.phases.size() else ""
-	_label.text = title(data.display_name, phase_name)
+	var stage: BossStage = BossStage.current
+	if stage != null and stage.active and not stage.boss_name.is_empty():
+		var suffix: String = " [EXPOSED]" if stage.vulnerable_left > 0.0 else ""
+		if stage.shield_hp > 0:
+			suffix = " [SHIELD %d/%d]" % [stage.shield_hp, stage.shield_max_hp]
+		_label.text = title(stage.boss_name, stage.act_name) + suffix
+	else:
+		var index: int = boss.phase_index()
+		var phase_name: String = (
+			data.phases[index].display_name if index < data.phases.size() else ""
+		)
+		_label.text = title(data.display_name, phase_name)
 	_bar.value = boss.health_share() * 100.0

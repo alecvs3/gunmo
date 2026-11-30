@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_bash"]
 script = ExtResource("2_melee")
 interval = 0.9
-damage = 14
+damage = 24
 knockback = 700.0
 
 [sub_resource type="Resource" id="Resource_shield"]
@@ -27,7 +27,7 @@ display_name = "Shielder"
 color = Color(0.72, 0.8, 1, 1)
 visual_scale = 1.1
 look = SubResource("Resource_look")
-max_health = 150
+max_health = 495
 move_speed = 90.0
 repath_interval = 0.25
 movement = ExtResource("3_chase")
@@ -40,4 +40,4 @@ body_push = 60.0
 flinch_degrees = 0.0
 first_wave = 7
 spawn_weight = 0.7
-bounty = 22
+bounty = 13

@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr1-audio-comfort",
+  "title": "Boss revamp PR 1: audio buses, sound bus routing, and comfort settings",
+  "area": "shared",
+  "summary": "Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.",
+  "verified": "check.ps1 -Changed"
+}

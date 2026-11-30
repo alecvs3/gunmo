@@ -52,6 +52,38 @@ static func format(
 	return "\n".join(lines)
 
 
+## Each pet's duo with a plan against the same duo without one, as a markdown table: the strain
+## at a few waves, and how much easier the plan makes the last waves (`edge`). `plain` and
+## `planned` hold every build's rows one after another, in the order of `plans`.
+static func builds(
+	plans: Array[BuildPlan],
+	plain: Array[ProgressionRun.Row],
+	planned: Array[ProgressionRun.Row],
+	total: int
+) -> String:
+	var at: Array[int] = [total * 2 / 5, total * 3 / 5, total * 4 / 5, total]
+	var header := PackedStringArray(["Build"])
+	for kind: String in ["Unplanned", "Planned"]:
+		for wave in at:
+			header.append("%s w%d" % [kind, wave])
+	header.append_array(["Edge (last 5)", "Loadout at the end"])
+	var lines := PackedStringArray([WaveReport.table_line(header)])
+	lines.append(WaveReport.table_line(WaveReport.table_rule(header.size())))
+	for i in plans.size():
+		var cells := PackedStringArray([plans[i].display_name])
+		var edge: float = 0.0
+		for runs: Array[ProgressionRun.Row] in [plain, planned]:
+			for wave in at:
+				cells.append("%.0f" % runs[i * total + wave - 1].strain)
+		for wave in range(total - 4, total + 1):
+			var row: int = i * total + wave - 1
+			edge += (plain[row].strain - planned[row].strain) / 5.0
+		cells.append("%.0f" % edge)
+		cells.append(planned[i * total + total - 1].loadouts[0])
+		lines.append(WaveReport.table_line(cells))
+	return "\n".join(lines)
+
+
 ## The waves' side of the graphs.
 static func waves_data(waves: Array[WaveReport.Row], difficulty: DifficultyModel) -> Dictionary:
 	var axes: Array = []
@@ -98,8 +130,9 @@ static func team_data(
 			)
 		)
 	var group: String = "Mixed"
+	var has_plan: bool = not team.plans.is_empty()
 	if not team.members.is_empty() and team.members.count(team.members[0]) == team.members.size():
-		group = team.members[0].display_name
+		group = "Planned" if has_plan else team.members[0].display_name
 	return {"name": team.display_name, "size": team.members.size(), "group": group, "rows": data}
 
 

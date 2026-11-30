@@ -53,6 +53,13 @@ func put(slot: int, index: int) -> void:
 		ammo[slot] = FULL
 
 
+## Only weapon `index`, in `slot` and in hand.
+func hold_only(slot: int, index: int) -> void:
+	clear()
+	put(slot, index)
+	active = slot if is_slot(slot) else 0
+
+
 static func is_slot(slot: int) -> bool:
 	return slot >= 0 and slot < COUNT
 

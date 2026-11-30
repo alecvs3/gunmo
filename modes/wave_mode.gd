@@ -8,7 +8,7 @@ extends GameMode
 const REQUEST_BUY: int = 2
 ## Client request topic: [1 = vote to call the next wave early, 0 = take it back].
 const REQUEST_CALL: int = 3
-## Client request topic: [Path node index] to take that Path step.
+## Client request topic: [op, ...] — see WavePath.OP_* sub-ops.
 const REQUEST_PATH: int = 4
 ## Bots buy at most one thing this often while the shop is open (ticks).
 const BOT_SHOP_TICKS: int = WaveShopHandler.BOT_SHOP_TICKS
@@ -21,8 +21,10 @@ var _planner := WavePlanner.new()
 var _shop := WaveShopHandler.new()
 var _votes := WaveVotes.new()
 var _downed: DownedPlayers = null
-## Host: the pets' abilities.
+## Host: the pets' abilities and Path runtime procs/regen.
 var _powers: PetPowers = null
+var _path_runtime: WavePathRuntime = null
+var _boss_controller: BossMatchController = null
 
 @onready var _spawner: WaveSpawner = $WaveSpawner
 
@@ -32,10 +34,15 @@ func _ready() -> void:
 	set_physics_process(multiplayer.is_server())
 	EventBus.shop_purchase_requested.connect(_on_shop_purchase_requested)
 	EventBus.path_step_requested.connect(_on_path_step_requested)
+	_boss_controller = BossMatchController.new(level)
+	_boss_controller.rehearsal_boss_id = settings.rehearsal_boss_id if settings != null else 0
+	add_child(_boss_controller)
 	if multiplayer.is_server():
 		EventBus.enemy_killed.connect(_on_enemy_killed)
 		_powers = PetPowers.new(level)
 		add_child(_powers)
+		_path_runtime = WavePathRuntime.new(level)
+		add_child(_path_runtime)
 
 
 ## The shop is open in the lobby and in breaks.
@@ -52,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	_handle(_flow.update(NetworkManager.clock.tick, players.size(), living, ready, wave_done))
 	if _votes.early_call_passes(players, call_open()):
 		_handle(_flow.call_early())
-	_shop.step_bots_shop(players, level, shop_open())
+	_shop.step_bots_shop(players, level, shop_open(), _flow.phase == GameMode.Phase.BREAK, settings)
 	var waiting: bool = _flow.phase in [GameMode.Phase.LOBBY, GameMode.Phase.BREAK]
 	_planner.keep_forecast_current(settings.wave_schedule, waiting, players.size())
 	_refresh_state(players.size(), living, ready)
@@ -91,23 +98,37 @@ func set_call_vote(vote: bool) -> void:
 
 func _start() -> void:
 	var total: int = settings.wave_schedule.total_waves
+	var start_wave: int = 0
+	if settings.rehearsal_boss_id > 0:
+		var preset: Dictionary = BossRehearsal.preset_for(settings.rehearsal_boss_id)
+		var target_wave: int = int(preset["wave"])
+		total = target_wave
+		start_wave = target_wave - 1
 	_flow.configure(total, settings.first_break_seconds, settings.break_seconds)
 	_flow.reset()
+	_flow.wave = start_wave
 	if _downed == null:
 		_downed = DownedPlayers.new(settings)
 	_downed.clear()
 	_votes.clear_ready()
 	_spawner.stop()
 	_planner.reset(settings.wave_schedule, level.players().size())
+	if start_wave > 0:
+		_planner.forecast_wave(settings.wave_schedule, start_wave + 1, level.players().size())
 
 
 func _handle(event: WaveFlow.Event) -> void:
 	match event:
 		WaveFlow.Event.EARLY_CALLED:
 			WaveEconomy.pay_early_call(
-				level.players(), _flow.wave - 1, _flow.wave, _spawner.alive_count(), settings
+				level.players(),
+				_flow.wave - 1,
+				_flow.wave,
+				_spawner.alive_count(),
+				settings,
+				_powers
 			)
-			_powers.on_wave_cleared()
+			_powers.on_wave_cleared(settings, _flow.wave - 1)
 			_start_wave()
 		WaveFlow.Event.WAVE_STARTED:
 			_votes.clear_ready()
@@ -115,8 +136,8 @@ func _handle(event: WaveFlow.Event) -> void:
 		WaveFlow.Event.WAVE_CLEARED:
 			_votes.clear_ready()
 			_downed.clear()
-			WaveEconomy.pay_wave_bonus(level.players(), _flow.wave, settings)
-			_powers.on_wave_cleared()
+			WaveEconomy.pay_wave_bonus(level.players(), _flow.wave, settings, _powers)
+			_powers.on_wave_cleared(settings, _flow.wave)
 			_planner.forecast_wave(settings.wave_schedule, _flow.wave + 1, level.players().size())
 			if settings.revive_at_break:
 				_revive(false)
@@ -127,8 +148,12 @@ func _handle(event: WaveFlow.Event) -> void:
 func _start_wave() -> void:
 	_votes.clear_call()
 	_set_local_call_vote(false)
+	if _boss_controller != null:
+		_boss_controller.current_wave = _flow.wave
 	_planner.launch_wave(_spawner, level, settings.wave_schedule, _flow.wave)
 	_powers.on_wave_started(_spawner.planned_health, _flow.wave)
+	if _path_runtime != null:
+		_path_runtime.on_wave_started()
 
 
 func _set_local_call_vote(vote: bool) -> void:
@@ -189,7 +214,7 @@ func _on_bot_removed(peer_id: int) -> void:
 
 
 func _on_enemy_killed(enemy: Node2D, killer_peer_id: int) -> void:
-	WaveEconomy.on_enemy_killed(level, enemy, killer_peer_id, settings)
+	WaveEconomy.on_enemy_killed(level, enemy, killer_peer_id, settings, _powers)
 
 
 ## This peer's shop asked to buy: the host applies it, a client asks the host.
@@ -205,17 +230,24 @@ func _on_request(peer_id: int, topic: int, data: PackedByteArray) -> void:
 		_shop.buy(level, peer_id, data[0], data[1], shop_open())
 	elif topic == REQUEST_CALL and data.size() == 1:
 		_votes.set_call(peer_id, data[0] == 1, call_open())
-	elif topic == REQUEST_PATH and data.size() == 1:
-		_shop.take_path_step(level, peer_id, data[0], _flow.phase == GameMode.Phase.BREAK)
+	elif topic == REQUEST_PATH and not data.is_empty():
+		_shop.handle_path_request(
+			level, peer_id, data, _flow.phase == GameMode.Phase.BREAK, settings
+		)
 
 
 ## This peer's Path window asked for a step: the host applies it, a client asks the host.
 func _on_path_step_requested(index: int) -> void:
+	if WaveShopHandler.is_valid_path_index(index):
+		_send_path_request(WavePath.encode_take(index))
+
+
+func _send_path_request(payload: PackedByteArray) -> void:
 	var in_break: bool = _flow.phase == GameMode.Phase.BREAK
 	if multiplayer.is_server():
-		_shop.take_path_step(level, multiplayer.get_unique_id(), index, in_break)
-	elif WaveShopHandler.is_valid_path_index(index):
-		NetworkManager.channel.send_request(REQUEST_PATH, PackedByteArray([index]))
+		_shop.handle_path_request(level, multiplayer.get_unique_id(), payload, in_break, settings)
+	else:
+		NetworkManager.channel.send_request(REQUEST_PATH, payload)
 
 
 func _on_peer_left(peer_id: int) -> void:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildPlan" format=3]
+
+[ext_resource type="Script" path="res://modes/waves/progression/build_plan.gd" id="1_ymbpq"]
+
+[resource]
+script = ExtResource("1_ymbpq")
+display_name = "Warden"
+pet = 0
+pet_wave = 4
+weapon = 4
+goals = Array[StringName]([&"juggernaut_breacher", &"lifeline_bio_booster"])

@@ -59,3 +59,13 @@ func test_every_shop_gun_has_a_fire_sound() -> void:
 					assert_not_null(
 						randomizer.get_stream(i), "%s variant %d" % [weapon.display_name, i]
 					)
+
+
+func test_resolve_bus_uses_cue_bus_or_fallback() -> void:
+	var cue := SoundCue.new()
+	assert_eq(SoundPlayback.resolve_bus(cue, &"World"), &"World")
+	assert_eq(SoundPlayback.resolve_bus(cue, &"UI"), &"UI")
+	cue.bus = &"BossCues"
+	assert_eq(SoundPlayback.resolve_bus(cue, &"World"), &"BossCues")
+	cue.bus = &"DoesNotExist"
+	assert_eq(SoundPlayback.resolve_bus(cue, &"World"), &"World")

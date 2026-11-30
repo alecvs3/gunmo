@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr2-payout-displacement",
+  "title": "Boss revamp PR 2: boss payout resilience and anchored displacement immunity",
+  "area": "enemies",
+  "summary": "Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().",
+  "verified": "check.ps1 -Fast -Fix"
+}

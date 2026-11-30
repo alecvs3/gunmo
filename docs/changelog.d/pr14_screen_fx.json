@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr14-screen-fx",
+  "title": "Boss revamp PR 14: FlashBudget, ScreenFx state machine, and Layer 5 ScreenFxLayer",
+  "area": "ui",
+  "summary": "Added WCAG 2.2 FlashBudget limiter, pure ScreenFx state machine (6 s repeat immunity, 1.5 total-weight cap, comfort strength scaling), and Layer 5 ScreenFxLayer strictly beneath Layer 8 DangerOverlay.",
+  "verified": "check.ps1 -Fast -Fix"
+}

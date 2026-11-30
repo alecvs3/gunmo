@@ -190,7 +190,7 @@ func _lead(target: HitboxComponent) -> Vector2:
 	var human := body as Player
 	if human != null:
 		position += velocity * human.timeline_lead()
-	var weapon: WeaponData = _player.get_loadout().current_weapon()
+	var weapon: WeaponData = _player.get_loadout().arsenal.current_weapon()
 	return AimLead.intercept(
 		_player.global_position, position, velocity, weapon.bullet_speed, weapon.bullet_lifetime
 	)
@@ -312,5 +312,5 @@ func _turn_step() -> float:
 
 ## How far its bullets fly.
 func _weapon_range() -> float:
-	var weapon: WeaponData = _player.get_loadout().current_weapon()
+	var weapon: WeaponData = _player.get_loadout().arsenal.current_weapon()
 	return weapon.bullet_speed * weapon.bullet_lifetime

@@ -13,7 +13,7 @@
 [sub_resource type="Resource" id="Resource_bite"]
 script = ExtResource("3_melee")
 interval = 1.0
-damage = 35
+damage = 52
 knockback = 900.0
 
 [sub_resource type="Resource" id="Resource_back"]
@@ -33,7 +33,7 @@ max_alive = 30
 [sub_resource type="Resource" id="Resource_frenzy"]
 script = ExtResource("3_melee")
 interval = 0.6
-damage = 25
+damage = 38
 knockback = 700.0
 
 [sub_resource type="Resource" id="Resource_p1"]
@@ -67,7 +67,7 @@ display_name = "Brood Mother"
 color = Color(1, 0.55, 0.45, 1)
 visual_scale = 2.2
 body_scale = 2.0
-max_health = 2400
+max_health = 3840
 damage_taken = 1.0
 heal_received = 0.1
 move_speed = 75.0
@@ -78,7 +78,7 @@ knockback_taken = 0.02
 flinch_degrees = 6.0
 first_wave = 1
 spawn_weight = 1.0
-bounty = 310
+bounty = 186
 ends_wave_on_death = false
 movement = ExtResource("7_chase")
 attack = SubResource("Resource_bite")

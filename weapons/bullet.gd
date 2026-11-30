@@ -268,8 +268,14 @@ func _hit(target: LagCompensator.Hit) -> void:
 ## explodes on it).
 func _damage(hitbox: HitboxComponent, at: Vector2) -> bool:
 	var push: Vector2 = shot.direction * shot.knockback
+	var dmg: int = (
+		int(shot.damage_resolver.call(shot, hitbox))
+		if shot.damage_resolver.is_valid()
+		else shot.damage
+	)
+	var origin: int = HitOrigin.Type.ENEMY if shot.shooter_id < 0 else HitOrigin.Type.GUN
 	var landed: bool = hitbox.hit(
-		shot.damage, shot.shooter_id, push, shot.damage_type, shot.direction
+		dmg, shot.shooter_id, push, shot.damage_type, shot.direction, origin
 	)
 	hit_landed.emit(self, at, hitbox)
 	return landed

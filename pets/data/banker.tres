@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BankerData" format=3]
+
+[ext_resource type="Script" path="res://pets/banker_data.gd" id="1_pet"]
+[ext_resource type="Script" path="res://pets/pet_tier.gd" id="2_tier"]
+
+[sub_resource type="Resource" id="Tier_1"]
+script = ExtResource("2_tier")
+display_name = "Compound Ledger"
+description = "Interest rises to 15% (+100 cap). Every 10 s marks the richest enemy for +100% bonus Credits and charges Core Siphon."
+price = 250
+
+[sub_resource type="Resource" id="Tier_2"]
+script = ExtResource("2_tier")
+display_name = "Syndicate Dividend"
+description = "Teammates gain +20% bounty & wave-clear Credits and +50 interest cap (non-stacking). Core Siphon mints +1 Bonus Core every 30 kills."
+price = 500
+
+[sub_resource type="Resource" id="Tier_3"]
+script = ExtResource("2_tier")
+display_name = "Sovereign Mint ★"
+description = "Interest 20% (+350 cap), +1 Path step per break, and +1 Team Core every 3rd wave & boss. Unlocks Tier 3 Fork."
+price = 950
+
+[sub_resource type="Resource" id="Tier_4"]
+script = ExtResource("2_tier")
+display_name = "Gilded Arsenal"
+description = "Shop upgrades & weapons cost 20% less for you (10% less for teammates). Marks 3 enemies every 7 s (+20% damage taken)."
+price = 1700
+
+[sub_resource type="Resource" id="Tier_5"]
+script = ExtResource("2_tier")
+display_name = "Midas Singularity ★★"
+description = "Interest 25% (+1,150 cap); every 1,000 interest mints +1 Team Core. Every 18 s fires a wealth-scaled Gilded Barrage (3x Credit jackpots)."
+price = 3000
+
+[resource]
+script = ExtResource("1_pet")
+display_name = "Banker"
+role = "Economy"
+blurb = "Prioritizes Credits, Interest, and Path Cores. Starts lean, bankrolls the entire squad, and turns held wealth into orbital firepower."
+kind = 3
+color = Color(1, 0.84, 0.25, 1)
+damage_type = 2
+fork_a_name = "Bullion Reserve"
+fork_a_desc = "+1% weapon damage per 50 Credits currently held (up to +120%)."
+fork_b_name = "Venture Syndicate"
+fork_b_desc = "Teammates get +200 interest cap and a 25% Cash Dividend whenever you collect interest."
+tiers = Array[ExtResource("2_tier")]([SubResource("Tier_1"), SubResource("Tier_2"), SubResource("Tier_3"), SubResource("Tier_4"), SubResource("Tier_5")])

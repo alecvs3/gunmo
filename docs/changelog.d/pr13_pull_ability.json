@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr13-pull",
+  "title": "Boss revamp PR 13: Pull ability (devour, rescue, spit-out, solo mercy)",
+  "area": "enemies",
+  "summary": "Added PullRules (2 s inhale, 4 s pull, 240 px spit-out, narrow-map clearance strength cap, interrupt threshold scaling, team-hero callouts) and PullAbility host runner with ForceFields early snap-shut, Listener first-victim mouth shut, and once-per-fight solo wave-20 mercy.",
+  "verified": "check.ps1 -Fast -Fix"
+}

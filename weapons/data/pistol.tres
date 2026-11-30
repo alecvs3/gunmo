@@ -8,6 +8,7 @@
 script = ExtResource("1_wdata")
 display_name = "Pistol"
 slot = 1
+tags = Array[StringName]([&"sidearm"])
 price = 0
 pellets = 1
 pierce = 0

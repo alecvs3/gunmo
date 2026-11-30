@@ -35,10 +35,14 @@ func step(
 		var goal: Vector2 = movement.goal(enemy.global_position, target.global_position)
 		if enemy.global_position.distance_squared_to(goal) > 1.0:
 			chase = _direction_towards(enemy, agent, goal, delta) * move_speed
-	enemy.velocity = chase + knockback.velocity + crowd
-	enemy.move_and_slide()
-	knockback.bounce_off_collisions(enemy)
-	knockback.step(delta)
+	if enemy.anchored:
+		knockback.velocity = Vector2.ZERO
+		enemy.velocity = Vector2.ZERO
+	else:
+		enemy.velocity = chase + knockback.velocity + crowd
+		enemy.move_and_slide()
+		knockback.bounce_off_collisions(enemy)
+		knockback.step(delta)
 	_turn(enemy, target, windup_aim if rooted else chase, delta)
 	facing.step(delta)
 	# While winding up it faces exactly where it will go (no flinch): the dash line is drawn

@@ -62,7 +62,14 @@ func touch(enemy: Node2D, touching: Array[HitboxComponent]) -> bool:
 		return false
 	for hitbox in touching:
 		var away: Vector2 = enemy.global_position.direction_to(hitbox.center())
-		hitbox.hit(touch_damage, 0, away * touch_knockback)
+		hitbox.hit(
+			touch_damage,
+			0,
+			away * touch_knockback,
+			DamageType.Type.KINETIC,
+			Vector2.ZERO,
+			HitOrigin.Type.ENEMY
+		)
 		EventBus.contact_hit.emit(enemy, hitbox)
 	return not touching.is_empty()
 

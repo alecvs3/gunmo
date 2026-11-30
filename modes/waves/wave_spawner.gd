@@ -20,6 +20,7 @@ var _interval: float = 1.0
 var _time_left: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _modifier_mask: int = 0
+var _player_count: int = 0
 ## The enemies this wave spawned from its queue (split children not included).
 var _spawned: Array[Node] = []
 
@@ -118,6 +119,7 @@ func start_wave(
 ) -> void:
 	_level = level
 	_modifier_mask = modifier_mask
+	_player_count = players
 	_schedule = schedule
 	_rng.seed = seed_value
 	var model: DifficultyModel = DifficultyModel.load_default()
@@ -126,7 +128,11 @@ func start_wave(
 	_spawned.clear()
 	for data in _queue:
 		planned_health += data.max_health
-	_interval = schedule.spawn_interval(wave)
+	_interval = (
+		schedule.spawn_interval(wave) * SquadScaling.spawn_interval_mult(players)
+		if players > 0
+		else schedule.spawn_interval(wave)
+	)
 	_time_left = 0.0
 
 
@@ -154,10 +160,13 @@ func _physics_process(delta: float) -> void:
 	if _queue.is_empty() or _level == null:
 		return
 	_time_left -= delta
-	if _time_left > 0.0 or _level.enemy_count() >= _schedule.max_alive:
+	var cap: int = (
+		SquadScaling.max_alive_cap(_player_count) if _player_count > 0 else _schedule.max_alive
+	)
+	if _time_left > 0.0 or _level.enemy_count() >= cap:
 		return
 	_time_left = _interval
-	var count: int = group_count(_queue, _schedule.max_alive - _level.enemy_count())
+	var count: int = group_count(_queue, cap - _level.enemy_count())
 	var point: Vector2 = _pick_point()
 	for index in count:
 		_spawned.append(
@@ -209,6 +218,12 @@ func _spawn(data: EnemyData, at: Vector2, modifier_mask: int) -> ChaserEnemy:
 	var enemy: ChaserEnemy = CHASER_SCENE.instantiate()
 	enemy.enemy_data = data
 	enemy.modifier_mask = modifier_mask
+	if _player_count > 0:
+		enemy.health_scale = (
+			HealthUnits.boss_scale_for(_player_count)
+			if data.is_boss()
+			else SquadScaling.enemy_hp_mult(_player_count)
+		)
 	enemy.position = at
 	_level.add_enemy(enemy)
 	return enemy

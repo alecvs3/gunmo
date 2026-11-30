@@ -5,60 +5,64 @@
 
 [sub_resource type="Resource" id="Tier_1"]
 script = ExtResource("2_tier")
-display_name = "Drill"
-description = "You deal 8% more damage."
-price = 200
+display_name = "Pointman"
+description = "Immediate autonomous Covering Fire turret (35% gun damage every 0.55 s) plus +12% weapon damage, fire rate, and reload."
+price = 120
 
 [sub_resource type="Resource" id="Tier_2"]
 script = ExtResource("2_tier")
-display_name = "Rally"
-description = "Every 12 kills, teammates within 400 px fire 15% faster for 6 s. Drill: +10%."
-price = 400
+display_name = "Suppression Fire"
+description = "Every 10 kills calls Rally (+25% fire rate for nearby teammates for 6 s). Covering Fire pierces and scales stronger."
+price = 240
 
 [sub_resource type="Resource" id="Tier_3"]
 script = ExtResource("2_tier")
-display_name = "Covering Fire"
-description = "The soldier shoots the nearest enemy coming for you, for 25% of your gun's damage."
-price = 700
+display_name = "Twin-Gunship ★"
+description = "Fires dual synchronized covering bursts at threats near any ally. Unlocks Tier 3 Fork."
+price = 450
 
 [sub_resource type="Resource" id="Tier_4"]
 script = ExtResource("2_tier")
-display_name = "Last Stand"
-description = "While a teammate is down, you deal 25% more damage and move 10% faster. Rally also lifts you."
-price = 1100
+display_name = "Shock & Awe"
+description = "Every 8 kills or while a teammate is down triggers Overdrive (+35% damage, +15% speed, Rally lifts you too, explosive rockets every 3rd shot)."
+price = 800
 
 [sub_resource type="Resource" id="Tier_5"]
 script = ExtResource("2_tier")
-display_name = "Airstrike"
-description = "10 kills within 8 s call an airstrike: a 600 px line, 1.2 s warning, heavy damage (less on bosses). Rally: +20%."
-price = 1600
+display_name = "Valkyrie Barrage ★★"
+description = "8 kills within 8 s call a 3-lane Carpet Airstrike and grant the whole team +45% fire rate and +30% damage for 6 s."
+price = 1400
 
 [resource]
 script = ExtResource("1_pet")
-display_name = "Soldier"
+display_name = "Vanguard"
 role = "Offense"
-blurb = "Hits hard and pushes the whole team forward, especially when things go wrong."
+blurb = "Cheap early-spike tempo pet. Stabilizes Waves 1-5 for aggressive Early-Calls and multiplies late-game squad fire rate."
 kind = 2
-color = Color(1, 0.7, 0.35, 1)
-drill_bonus = 0.08
-drill_bonus_upgraded = 0.1
-rally_kills = 12
-rally_fire_rate = 0.15
-rally_fire_rate_upgraded = 0.2
+color = Color(1, 0.65, 0.3, 1)
+fork_a_name = "Breacher"
+fork_a_desc = "Covering Fire deals Pierce damage and +50% bonus damage vs Armored & Bosses."
+fork_b_name = "Warhorn"
+fork_b_desc = "Rally affects the entire arena, lasts 2x longer, and grants +15% move speed."
+drill_bonus = 0.12
+drill_bonus_upgraded = 0.18
+rally_kills = 10
+rally_fire_rate = 0.25
+rally_fire_rate_upgraded = 0.45
 rally_seconds = 6.0
-rally_reach = 400.0
-cover_interval = 0.8
-cover_damage_share = 0.25
-cover_min_damage = 10
-cover_reach = 350.0
-last_stand_damage = 0.25
-last_stand_move = 0.1
-airstrike_kills = 10
+rally_reach = 450.0
+cover_interval = 0.55
+cover_damage_share = 0.35
+cover_min_damage = 14
+cover_reach = 400.0
+last_stand_damage = 0.35
+last_stand_move = 0.15
+airstrike_kills = 8
 airstrike_window = 8.0
-airstrike_warning = 1.2
-airstrike_length = 600.0
-airstrike_width = 50.0
-airstrike_damage = 300
-airstrike_damage_per_wave = 20
+airstrike_warning = 1.0
+airstrike_length = 650.0
+airstrike_width = 56.0
+airstrike_damage = 420
+airstrike_damage_per_wave = 32
 airstrike_boss_share = 0.25
 tiers = Array[ExtResource("2_tier")]([SubResource("Tier_1"), SubResource("Tier_2"), SubResource("Tier_3"), SubResource("Tier_4"), SubResource("Tier_5")])

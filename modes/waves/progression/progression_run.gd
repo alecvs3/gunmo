@@ -39,6 +39,7 @@ static func run(
 	var players: Array[SimPlayer] = []
 	for i in team.members.size():
 		var player := SimPlayer.make(team.members[i], team.pet_for(i))
+		player.plan = team.plan_for(i)
 		player.credits = settings.starting_credits
 		players.append(player)
 	var rows: Array[Row] = []
@@ -62,8 +63,10 @@ static func _wave(
 	var before: Dictionary = _earned(players)
 	var early: bool = EconomyModel.calls_early(team, wave.wave, schedule.total_waves, settings)
 	var power: TeamPower = _team_power(players, wave, model)
-	EconomyModel.pay_wave(players, power, wave.bounty, wave.wave, early, settings, model)
-	EconomyModel.pay_cores(players, wave.wave, schedule.boss_for(wave.wave) != null, settings)
+	var boss: bool = schedule.boss_for(wave.wave) != null
+	EconomyModel.pay_wave(players, power, wave, boss, early, settings, model)
+	EconomyModel.pay_cores(players, wave.wave, boss, settings)
+	PetIncome.set_discounts(players)
 	if next != null and not early:
 		for player in players:
 			Buyer.take_break(player, next, difficulty, model, settings)
@@ -143,6 +146,8 @@ static func describe(player: SimPlayer) -> String:
 	var pet: PetData = player.pets.pet(player.pet_index)
 	if pet != null:
 		text += ", %s %d" % [pet.display_name, player.pet_tier]
+		if player.pet_tier >= PetData.FORK_TIER and pet.has_fork():
+			text += "AB"[player.pet_branch]
 	var nodes: int = 0
 	for i in player.path_tree.nodes.size():
 		nodes += 1 if player.path.owns(i) else 0

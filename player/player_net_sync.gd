@@ -26,6 +26,7 @@ func capture() -> PlayerNetState:
 	state.aim = player.aim
 	state.health = health.current_health
 	state.max_health = health.max_health
+	state.shield = health.shield
 	state.ammo = weapon.ammo
 	state.cooldown_left = weapon.cooldown_left
 	state.reload_left = weapon.reload_left
@@ -35,8 +36,10 @@ func capture() -> PlayerNetState:
 	state.revive_progress = player.revive_progress
 	state.pet = loadout.pet_index + 1
 	state.pet_tier = loadout.pet_tier
+	state.pet_branch = loadout.pet_branch
 	state.buff_fire = roundi(loadout.fire_rate_bonus * 100.0)
 	state.buff_move = roundi(loadout.move_bonus * 100.0)
+	state.aura_flags = loadout.aura_flags
 	state.team_id = player.team_id
 	state.kills = score.kills
 	state.deaths = score.deaths
@@ -45,14 +48,14 @@ func capture() -> PlayerNetState:
 	state.teleport_count = player.teleport_count
 	state.last_command = player.last_command
 	state.weapon_index = loadout.weapon_index
-	state.slot_weapons = loadout.slots.weapons.duplicate()
-	state.active_slot = loadout.slots.active
-	state.slot_ammo = loadout.slots.ammo.duplicate()
+	state.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
+	state.active_slot = loadout.arsenal.slots.active
+	state.slot_ammo = loadout.arsenal.slots.ammo.duplicate()
 	state.upgrade_levels = loadout.levels.duplicate()
 	state.credits = wallet.credits
-	state.path_owned = loadout.path.owned
+	state.path_owned = loadout.path.owned_mask.duplicate()
 	state.cores = loadout.path.cores
-	state.path_stepped = loadout.path.stepped
+	state.path_steps_used = loadout.path.steps_used
 	return state
 
 
@@ -63,13 +66,16 @@ func show_state(raw_state: NetState) -> void:
 	player.aim = state.aim
 	pivot.rotation = state.aim
 	loadout.load_state(state.weapon_index, state.upgrade_levels)
+	loadout.load_pet(state.pet, state.pet_tier, state.pet_branch)
+	loadout.load_path(state.path_owned, state.cores, state.path_steps_used)
 	health.max_health = maxi(state.max_health, 1)
 	health.apply_replicated(state.health)
+	health.apply_replicated_shield(state.shield)
 	wallet.apply_replicated(state.credits)
 	weapon.ammo = state.ammo
 	player.teleport_count = state.teleport_count
 	player.is_alive = state.alive
-	_apply_shared(state)
+	_apply_common_flags(state)
 
 
 ## Owner client: jump back to the host's state before replaying unconfirmed commands.
@@ -79,25 +85,22 @@ func restore(raw_state: NetState) -> void:
 	player.move_velocity = state.move_velocity
 	knockback.velocity = state.knockback
 	player.aim = state.aim
-	var slots := WeaponSlots.from_state(state.slot_weapons, state.active_slot, state.slot_ammo)
-	loadout.load_state(state.weapon_index, state.upgrade_levels, slots)
+	loadout.apply_snapshot(state)
 	wallet.apply_replicated(state.credits)
 	weapon.restore(state.ammo, state.cooldown_left, state.reload_left)
 	health.apply_replicated(state.health)
+	health.apply_replicated_shield(state.shield)
 	player.teleport_count = state.teleport_count
 	player.last_command = state.last_command
 	player.is_alive = state.alive
-	loadout.set_buffs(state.buff_fire / 100.0, state.buff_move / 100.0)
-	_apply_shared(state)
+	_apply_common_flags(state)
 
 
-## Clients: the parts of a snapshot every peer shows the same way.
-func _apply_shared(state: PlayerNetState) -> void:
+## Clients: non-stat flags and score replicated the same way on every peer.
+func _apply_common_flags(state: PlayerNetState) -> void:
 	player.is_protected = state.protected
 	player.down_left = state.down_left
 	player.revive_progress = state.revive_progress
-	loadout.load_pet(state.pet, state.pet_tier)
-	loadout.load_path(state.path_owned, state.cores, state.path_stepped)
 	if player.team_id != state.team_id:
 		player.team_id = state.team_id
 	score.apply_replicated(state.kills, state.deaths, state.tier, state.tier_kills)

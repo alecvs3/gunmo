@@ -5,7 +5,9 @@
 [ext_resource type="Resource" path="res://pets/data/healer.tres" id="3_healer"]
 [ext_resource type="Resource" path="res://pets/data/wizard.tres" id="4_wizard"]
 [ext_resource type="Resource" path="res://pets/data/soldier.tres" id="5_soldier"]
+[ext_resource type="Resource" path="res://pets/data/banker.tres" id="6_banker"]
+[ext_resource type="Resource" path="res://pets/data/leviathan.tres" id="7_leviathan"]
 
 [resource]
 script = ExtResource("1_catalog")
-pets = Array[ExtResource("2_pet")]([ExtResource("3_healer"), ExtResource("4_wizard"), ExtResource("5_soldier")])
+pets = Array[ExtResource("2_pet")]([ExtResource("3_healer"), ExtResource("4_wizard"), ExtResource("5_soldier"), ExtResource("6_banker"), ExtResource("7_leviathan")])

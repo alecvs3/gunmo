@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="LeviathanData" format=3]
+
+[ext_resource type="Script" path="res://pets/leviathan_data.gd" id="1_pet"]
+[ext_resource type="Script" path="res://pets/pet_tier.gd" id="2_tier"]
+
+[sub_resource type="Resource" id="Tier_1"]
+script = ExtResource("2_tier")
+display_name = "Dormant Construct"
+description = "Soul-Forge: every kill grants +1 permanent stack (+15 on bosses) for +0.3% pet damage. Fires a piercing Void Lance every 1.8 s."
+price = 750
+
+[sub_resource type="Resource" id="Tier_2"]
+script = ExtResource("2_tier")
+display_name = "Adaptive Chassis"
+description = "Auto-adapts damage type to each target's weakness. Deploys 2 orbiting Rail-Pylons firing every 1.2 s."
+price = 1500
+
+[sub_resource type="Resource" id="Tier_3"]
+script = ExtResource("2_tier")
+display_name = "Awakened Dreadnought ★"
+description = "Your own weapon gains 50% of Soul-Forge stacks as damage (+1 pierce, crit). Deploys 4 Rail-Pylons. Unlocks Tier 3 Fork."
+price = 2800
+
+[sub_resource type="Resource" id="Tier_4"]
+script = ExtResource("2_tier")
+display_name = "Titan Engine"
+description = "Every 12 s fires a Sweeping Obliteration Beam across the densest pack. Soul-Forge scaling doubles (+0.6%/stack)."
+price = 4800
+
+[sub_resource type="Resource" id="Tier_5"]
+script = ExtResource("2_tier")
+display_name = "World-Ender Ascension ★★"
+description = "6 Rail-Lances, 2.5x weapon & pet damage multiplier, and an arena Supernova Shockwave every 25 kills."
+price = 8000
+
+[resource]
+script = ExtResource("1_pet")
+display_name = "Leviathan"
+role = "Apex"
+blurb = "Punishingly expensive hyper-carry that devours kills all match and ascends into a screen-clearing endgame war-engine."
+kind = 4
+color = Color(0.95, 0.28, 0.42, 1)
+damage_type = 1
+fork_a_name = "Boss Executioner"
+fork_a_desc = "+100% pet damage vs Bosses and executes non-bosses below 20% HP."
+fork_b_name = "Annihilator"
+fork_b_desc = "Void Lances detonate in Blast shockwaves on every enemy pierced."
+tiers = Array[ExtResource("2_tier")]([SubResource("Tier_1"), SubResource("Tier_2"), SubResource("Tier_3"), SubResource("Tier_4"), SubResource("Tier_5")])

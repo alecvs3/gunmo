@@ -7,6 +7,134 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-29 — Bottom-left co-op teammates HUD display (`ui`, ui/teammate-hud)
+Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, showing each co-op teammate's player sprite on the left, name and color-coded health/downed bar in the middle, and live pet portrait (or a muted gray default pet silhouette) stacked over their equipped weapon on the right.
+- **Verified:** check.ps1 -Fast (756/756 GUT + arch + lint + format + changelog)
+
+### 2026-11-29 — Much stronger mobs and a steeper Waves difficulty curve (`enemies`, strain-pets-and-cores)
+Mid and late enemies have 2.6-3.3x health and 1.5-1.7x damage, swarmers, splitlings and bombers about 1.4-1.6x health, bosses 1.6-2.4x health, enemy bolts 1.4-1.5x damage; grunts and runners keep theirs. The difficulty curve climbs to 25.5 (was 12.57), so a duo's wave 25 is about twice the score. Bounties are 40% lower so the bigger waves don't pay for themselves. Player and pet numbers are unchanged.
+- **Verified:** check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), wave_report.ps1 before and after, balance seeds 1-3 on paper; not played
+
+### 2026-11-29 — The strain simulator counts pet passives, forks and the Banker's economy (`modes`, strain-pets-and-cores)
+The progression paper run now feeds PetModifiers into guns, health, crits and prices, picks the stronger tier 3 fork, and models Banker income (marks, Interest, dividend, Core Siphon, Core Priority, team discount), Soul-Forge stacks from real kills and the Path's bounty bonus. The paper buyer takes a Banker tier when it earns its price back within 8 waves. Known limit: the waves are not re-fitted; the average duo's wave 25 strain is far below its target, so pets and the Path need a balance pass first (see #138).
+- **Verified:** check.ps1 -Fast (770/770 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1 before and after; not played
+
+### 2026-11-29 — The strain simulator compares planned builds with unplanned play (`modes`, strain-pets-and-cores)
+BuildPlan routes (one per pet, in modes/waves/data/progression/builds) let a paper player head for Path goals, hold Cores, save for pet tiers and stick to a gun; balance_graphs.ps1 prints each pet's duo with and without a plan. The sim also counts Path procs and no longer credits overkill. tools/build_search.gd looks for each pet's strongest route again after a balance change.
+- **Verified:** check.ps1 -Fast (781/781 GUT, arch, lint, format, changelog, protocol), balance_graphs.ps1; not played
+
+### 2026-11-29 — Enshrouded-style 60-node radial constellation Path system (`modes`, radial-path-skill-tree)
+Replaced the 5-node linear Path with a 60-node radial constellation (4 macro-families, 8 archetype spokes, 8 cross-spoke Hybrid Bridges, and 8 Capstones) backed by a 128-bit PathMask, compiled PathModifiers with weapon/pet/defense/proc hooks, a single-source tree_spec.json compiler, BotPathPlanner, upgraded progression simulator, and a custom-drawn cosmic observatory UI with a seam-free Simplex nebula shader, search, hover route preview, goal bookmarking, and Build Stats drawer.
+- **Verified:** python tools/build_path_tree.py --check, check.ps1 -Fast, smoke C/D/E
+
+### 2026-11-29 — Boss revamp PR 9: generic BotBossOrders for boss danger zones (`bots`, feat/boss-pr9-bot-orders)
+Added pure BotBossOrders (leave, stay_out, focus, hold_fire, bait, keep_distance) driven solely by BossDirector's published danger zones so bots react to Strike, Pull, Shield, Hold Your Fire, and Live Wire without boss-specific bot code.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 8: Strike ability, midpoint lightning VFX, and 0.4 s audio silence (`enemies`, feat/boss-pr8-strike)
+Implemented StrikeRules (flat/% max-HP floor with sqrt(armor), never one-shots from full, 220 px/s + 160 ms escape guarantee), StrikeAbility host runner, deterministic BoltGeometry midpoint-displacement lightning, StrikeFx presenter (8 px visual margin, 3-pass lightning, 9 s scorch, reduced_flash support), and BossAudio 0.4 s Strike silence dip/restore.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 7: arena dimming, Layer 8 DangerOverlay, and boss-fight pet recolor (`enemies`, feat/boss-pr7-arena-dim-danger)
+Added FxPalette (locked boss danger palette, floor dimming with Reduced Darkness support, and pet blue/violet recoloring during boss fights), ArenaDimmer, Layer 8 DangerOverlay (follow_viewport_enabled, high-contrast danger lines, off-screen edge arrows), and PetEffects boss-fight tint hook.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 6: BossDirector, BossStage, topic-5 BossEvents, and debug flags (`enemies`, feat/boss-pr6-director-stage-events)
+Added BossEvents (fixed 32-byte wire codec on NetChannel topic 5), BossAbility base runner, BossProfile resource, BossStage (all-peer state/signal receiver), BossDirector (host-side sidecar wiring ActMachine, AbilityBag, DamageGate, and late-joiner snapshots), and debug launch flags (--boss, --act, --seed, --god).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 5: pure ActMachine, AbilityBag, and DamageGate rules (`enemies`, feat/boss-pr5-act-machine-gate)
+Added pure host-side boss rules under enemies/boss/: seeded AbilityBag (no back-to-back repeats), ActMachine (locked acts, 6 s minimum duration, soft enrage, healing exhaustion, diminishing stun returns), and DamageGate (shield routing, Tempest 0.5% act-HP cap, 2.0x damage-taken cap, act-floor clamping) with full unit tests.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 4: health units, per-player boss HP scale, shared boss bounty (`enemies`, feat/boss-pr4-health-units-scale)
+Added HealthUnits to pack boss HP above 65,535 into EnemyNetState's u16 field with zero extra wire bytes, synced ChaserEnemy.health_scale at spawn for per-player boss HP scaling, raised HealthComponent max_health range, and split boss credit bounties equally among standing players.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 3: HitOrigin tagging and HealthComponent damage filter (`shared`, feat/boss-pr3-hit-origin)
+Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and HealthComponent.take_damage(), added HealthComponent.damage_filter (which suppresses damaged signals when returning <= 0 so absorbed boss hits do not fire ON_HIT procs), and tagged all 17 non-test .hit() call sites.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 2: boss payout resilience and anchored displacement immunity (`enemies`, feat/boss-pr2-payout-displacement)
+Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 26: 1P-4P SquadScaling (svals), boss HP formula, and 6-act strain targets (`modes`, feat/boss-pr26-squad-scaling)
+Added pure SquadScaling (1P/2P/3P/4P+ non-boss HP/damage multipliers, wave difficulty scale, max_alive cap, spawn_interval multiplier, boss HP probe formula L * D * 0.35 * boss_scale, and 6-act Wave 1-25 strain arc peaking at +20 on Wave 25) ready to wire once PR 0 lands.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
+### 2026-11-29 — Boss revamp PR 25: BossMusic 5-stem controller and ActTransitionFx (`enemies`, feat/boss-pr25-music-deaths)
+Added BossMusic (96/104/112 BPM, Act-based 5-stem layering, Blackout solo-string isolation) and ActTransitionFx (1.6 s projectile-clearing shockwave, 3.6-5.0 s death timing, monitor_safe_zoom zoom-punch, FlashBudget compliance).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 24: boss modifier caps, revive fatigue, and Exhaustion HUD cue (`modes`, feat/boss-pr24-caps-fatigue)
+Added BossModifierCaps (HP/speed <= 1.15x, Armored >= 0.85x, Regen off on bosses, wired in EnemyVisuals.apply_modifiers) and BossReviveFatigue (bleed-out 20/16/12/8 s, revive hold capped at 4.5 s, 1.5 s post-revive grace, Foster 50% revive HP, Exhaustion HUD cue).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 23: Live Wire ability (`enemies`, feat/boss-pr23-live-wire)
+Added LiveWireAbility (12 s tether, 160-440 px safe band, solo arena stake variant, taut wire cuts crossing enemies for 30 dmg per 0.25 s, ORDER_KEEP_DISTANCE for bots) and registered it in UnderstudyFactory.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 22: The Understudy playable slice (Wave 25 5-act boss) (`enemies`, feat/boss-pr22-understudy)
+Added understudy_profile.tres (5 acts: I Prologue through V Encore, 210 s target length), UnderstudyFactory wiring Strike/Supper/ShellGame/Shield/LateSelf/Click/Pull/Encore, and UnderstudyLook theatrical renderer with orbiting rattling half-masks.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 21: Shell Game and Encore abilities (`enemies`, feat/boss-pr21-shell-encore)
+Added ShellGameAbility (deterministic seeded 4-swap shuffle so every peer sees the same shuffle, BLAST anti-cheese guard, 4 s Vulnerable on correct pick) and EncoreAbility (deterministic 4-wedge musical sequence).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 20: Late Self (3.5 s PathRecorder and ghosts) (`enemies`, feat/boss-pr20-late-self)
+Added PathRecorder (3.5 s delayed position history per player) and LateSelfAbility (12 s duration, up to 4 ghosts, 35 dmg + Dizzy touch with 1.5 s hit cooldown, bot leave danger zones).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 1: audio buses, sound bus routing, and comfort settings (`shared`, feat/boss-pr1-audio-comfort)
+Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
+- **Verified:** check.ps1 -Changed
+
+### 2026-11-29 — Boss revamp PR 19: Supper and Runaway Heart (Foster complete) (`enemies`, feat/boss-pr19-supper-heart)
+Added SupperAbility (Tank/Bomber/Grunt dishes for 20 s or 3 s starve stun on empty plate) and RunawayHeartAbility (14 s chase, invulnerable body, +25% heart damage, extra hearts for 4+ players), completing The Foster's full 4-act kit.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 18: The Listener playable slice, Halo Strike, and ListenerLook (`enemies`, feat/boss-pr18-listener-slice)
+Added listener_profile.tres (5 acts: On Duty, Breath, Lockdown, Lights Out, It Can Hear You), HaloStrikeAbility (safe inside 135 px), ListenerFactory wiring all 7 abilities, and ListenerLook bone-and-teal renderer with V-cone ears, swinging/freezing bell mouth, and hit vibration.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
+### 2026-11-29 — Boss revamp PR 17: Blackout ability and Layer 5 BlackoutFx (`enemies`, feat/boss-pr17-blackout)
+Added BlackoutAbility (12 s darkness, decaying shot-noise tracker hunting the loudest shooter, 40 dmg + Dread bite) and Layer 5 BlackoutFx (200 px / 350 px reduced_darkness sight radius, 320 px muzzle-flash cutouts, strictly below Layer 8 DangerOverlay).
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 16: The Click, Hold Your Fire, and RotatingShieldRules (`enemies`, feat/boss-pr16-click-hold-fire)
+Added TheClickAbility (counts cancelled reloads and weapon swaps, 4 s silent fallback to loudest shooter, 3.5 s wall-slam stun with diminishing returns), HoldYourFireAbility (+40% dmg open window, 15-bolt cap per player, ORDER_HOLD_FIRE for bots), and RotatingShieldRules.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 15: Boss Rehearsal presets, best times, and RehearsalPanel (`modes`, feat/boss-pr15-rehearsal)
+Added BossRehearsal (wave 10/20/25 credit and Core presets, persistent personal best clear times and best Acts reached, Defeat-screen Rehearse This Boss label) and RehearsalPanel picker UI.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 14: FlashBudget, ScreenFx state machine, and Layer 5 ScreenFxLayer (`ui`, feat/boss-pr14-screen-fx)
+Added WCAG 2.2 FlashBudget limiter, pure ScreenFx state machine (6 s repeat immunity, 1.5 total-weight cap, comfort strength scaling), and Layer 5 ScreenFxLayer strictly beneath Layer 8 DangerOverlay.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 13: Pull ability (devour, rescue, spit-out, solo mercy) (`enemies`, feat/boss-pr13-pull)
+Added PullRules (2 s inhale, 4 s pull, 240 px spit-out, narrow-map clearance strength cap, interrupt threshold scaling, team-hero callouts) and PullAbility host runner with ForceFields early snap-shut, Listener first-victim mouth shut, and once-per-fight solo wave-20 mercy.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 12: predicted deterministic ForceFields (`shared`, feat/boss-pr12-force-fields)
+Added shared/network/force_fields.gd for deterministic tick-indexed Pull force fields (0.7 speed-build scaling, personal PNR ring solver, 1.0 s rewind linger, 0.30 s early snap-shut lead, client_tick clamping) with host/client replay tests verifying < 8 px prediction error.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp PR 11: The Foster playable slice, hit-feel, DeathRecap, and BossIntroCard (`enemies`, feat/boss-pr11-foster-slice)
+Added foster_profile.tres (4 acts: Welcome, Dinner, Seconds, Empty Nest), FosterFactory wiring Strike + Shield, FosterLook procedural renderer with grounded shadow, floor-bounce amber light, 7 emptying sacs, and hit recoil, DeathRecap (1-verb cause, near-miss progress, wave 9/19/24 foreshadowing), and non-blocking BossIntroCard.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
+### 2026-11-29 — Boss revamp PR 10: Shield ability, called-wave caps, and hex glass VFX (`enemies`, feat/boss-pr10-shield)
+Added ShieldRules (per-player HP scaling, 60% second shield, 12-add reward cap, max 32 called cap, accelerating swarm cadence), ShieldAbility host runner (Vulnerable 4 s on break, zero stalemate via DamageGate 60 s forced break), and ShieldFx procedural hex glass dome + shatter burst.
+- **Verified:** check.ps1 -Fast -Fix
+
+### 2026-11-29 — Boss revamp live match integration, ForceFields, SquadScaling, and MainMenu Boss Rehearsal (`modes`, feat/boss-live-integration)
+Wired BossMatchController into WaveMode (attaching BossDirector, BossStage, DangerOverlay, ScreenFxLayer, BossAudio, StrikeFx, ShieldFx, ActTransitionFx, BossIntroCard, and Foster/Listener/Understudy procedural looks on Wave 10/20/25), wired ForceFields into Player.simulate(), wired 1P-4P SquadScaling into WaveSpawner, updated BossBar with Act/Shield/EXPOSED state, and added 3 Boss Rehearsal modes directly to MainMenu.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
 ### 2026-11-28 — Phase 3 AI-Native Game Architecture: God-Hub Decomposition, Auto-Protocol & ContentRegistry (`shared`, phase-3-ai-native-arch)
 Replaced manual Handshake.PROTOCOL bumps with deterministic auto-hashed Handshake.protocol() over wire-format scripts; added ContentRegistry for deterministic .tres discovery (auto-discovering bosses in tests) and lightweight StatModifiers/TagSet; decomposed chaser.gd (626->251 LOC, fan_out 31->14), wave_mode.gd (451->245 LOC, fan_out 27->11), player.gd (389->295 LOC, fan_out 32->14), bot_controller.gd (382->316 LOC), and net_overlay.gd, zeroing tools/arch_lint_baseline.json across the entire codebase.
 - **Verified:** check.ps1 (full GUT + zero-baseline arch_lint + tooling tests + lint + format) + multiplayer smoke scenarios A-E

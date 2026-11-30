@@ -42,7 +42,12 @@ static func bonus(bonuses: PackedFloat32Array, stat: UpgradeData.Stat) -> float:
 ## A copy of `base` with the upgrades and Path bonuses applied (the shared .tres is never
 ## changed).
 static func effective_weapon(
-	base: WeaponData, catalog: ShopCatalog, levels: PackedByteArray, bonuses := PackedFloat32Array()
+	base: WeaponData,
+	catalog: ShopCatalog,
+	levels: PackedByteArray,
+	bonuses := PackedFloat32Array(),
+	mods: PathModifiers = null,
+	pet_mods: PetModifiers = null
 ) -> WeaponData:
 	var weapon: WeaponData = base.duplicate()
 	var stat := UpgradeData.Stat
@@ -60,7 +65,35 @@ static func effective_weapon(
 	weapon.knockback = base.knockback + base.knockback_per_level * knockback
 	if not bonuses.is_empty():
 		_apply_weapon_bonuses(weapon, bonuses)
+	if mods != null:
+		_apply_weapon_mods(weapon, mods)
+	if pet_mods != null:
+		_apply_pet_weapon_mods(weapon, pet_mods)
 	return weapon
+
+
+static func _apply_pet_weapon_mods(weapon: WeaponData, pet_mods: PetModifiers) -> void:
+	weapon.damage = maxi(roundi(weapon.damage * pet_mods.damage_mult), 1)
+	if weapon.blast_damage > 0:
+		weapon.blast_damage = maxi(roundi(weapon.blast_damage * pet_mods.damage_mult), 1)
+	weapon.fire_rate *= pet_mods.fire_rate_mult
+	weapon.magazine_size = maxi(roundi(weapon.magazine_size * pet_mods.magazine_mult), 1)
+	var reload: float = weapon.reload_time / maxf(pet_mods.reload_mult, 0.1)
+	weapon.reload_time = maxf(reload, minf(weapon.reload_time, MIN_RELOAD_TIME))
+	weapon.pierce = maxi(weapon.pierce + pet_mods.extra_pierce, 0)
+
+
+static func _apply_weapon_mods(weapon: WeaponData, mods: PathModifiers) -> void:
+	weapon.pellets = clampi(weapon.pellets + mods.extra_pellets, 1, Shot.MAX_PELLETS)
+	weapon.pierce = maxi(weapon.pierce + mods.extra_pierce, 0)
+	weapon.spread = clampf(weapon.spread * mods.spread_multiplier, 0.0, 90.0)
+	weapon.bullet_speed = maxf(weapon.bullet_speed * mods.bullet_speed_multiplier, 1.0)
+	weapon.bullet_lifetime = maxf(weapon.bullet_lifetime * mods.bullet_lifetime_multiplier, 0.05)
+	if mods.damage_type_override >= 0:
+		weapon.damage_type = mods.damage_type_override as DamageType.Type
+	if weapon.explodes():
+		weapon.blast_radius *= mods.blast_radius_multiplier
+		weapon.blast_damage = roundi(weapon.blast_damage * (1.0 + mods.blast_damage_bonus))
 
 
 static func _apply_weapon_bonuses(weapon: WeaponData, bonuses: PackedFloat32Array) -> void:
@@ -76,7 +109,11 @@ static func _apply_weapon_bonuses(weapon: WeaponData, bonuses: PackedFloat32Arra
 
 
 static func effective_player(
-	base: PlayerData, catalog: ShopCatalog, levels: PackedByteArray, bonuses := PackedFloat32Array()
+	base: PlayerData,
+	catalog: ShopCatalog,
+	levels: PackedByteArray,
+	bonuses := PackedFloat32Array(),
+	pet_mods: PetModifiers = null
 ) -> PlayerData:
 	var player: PlayerData = base.duplicate()
 	var stat := UpgradeData.Stat
@@ -84,5 +121,8 @@ static func effective_player(
 	player.move_speed = base.move_speed * move
 	var more_health: float = bonus(bonuses, stat.MAX_HEALTH)
 	var health: float = base.max_health * multiplier(catalog, levels, stat.MAX_HEALTH, more_health)
+	if pet_mods != null:
+		player.move_speed *= pet_mods.move_speed_mult
+		health *= pet_mods.max_health_mult
 	player.max_health = maxi(roundi(health), 1)
 	return player

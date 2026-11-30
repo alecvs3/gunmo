@@ -151,7 +151,10 @@ func simulate(command: InputCommand, replaying: bool) -> void:
 	_pivot.rotation = aim
 	var stats: PlayerData = _loadout.effective_player
 	move_velocity = PlayerMotor.step(move_velocity, command.move, delta, stats)
-	velocity = move_velocity + _net_sync.knockback.velocity
+	var pull: Vector2 = ForceFields.current_velocity(
+		global_position, command.client_tick, stats.move_speed
+	)
+	velocity = move_velocity + _net_sync.knockback.velocity + pull
 	move_and_slide()
 	_net_sync.knockback.bounce_off_collisions(self)
 	_net_sync.knockback.step(delta)
@@ -168,10 +171,10 @@ func simulate(command: InputCommand, replaying: bool) -> void:
 func _switch_slot(request: int, swap_time: float) -> void:
 	if request == InputCommand.NO_SLOT:
 		return
-	var slots: WeaponSlots = _loadout.slots
+	var arsenal := _loadout.arsenal
 	if request == InputCommand.NEXT_SLOT or request == InputCommand.PREVIOUS_SLOT:
-		request = slots.cycled(1 if request == InputCommand.NEXT_SLOT else -1)
-	_loadout.switch_to(request, swap_time)
+		request = arsenal.slots.cycled(1 if request == InputCommand.NEXT_SLOT else -1)
+	arsenal.switch_to(request, swap_time, _loadout.weapon)
 
 
 ## What the HUD shows about this player.

@@ -167,3 +167,67 @@ func test_boss_cores_include_the_paths_extra() -> void:
 	assert_eq(PathRules.boss_cores(settings, tree, progress), 2)
 	progress.owned = 1
 	assert_eq(PathRules.boss_cores(settings, tree, progress), 3)
+
+
+func test_bit_127_and_high_bit_boss_cores() -> void:
+	var big := PathTree.new()
+	for i in PathTree.MAX_NODES:
+		big.nodes.append(_node("N%d" % i, 1, 0))
+	var extra := EconomyEffect.new()
+	extra.boss_cores = 2
+	big.nodes[127].effects.assign([extra])
+	PathRules.start_break(progress)
+	assert_true(PathRules.take(big, progress, 127, true, 0))
+	assert_true(progress.owns(127))
+	assert_false(progress.owns(126))
+	var settings := MatchSettings.new()
+	settings.cores_per_boss = 3
+	assert_eq(PathRules.boss_cores(settings, big, progress), 5)
+
+
+func test_unlimited_and_multi_step_breaks() -> void:
+	PathRules.start_break(progress)
+	assert_true(PathRules.take(tree, progress, 0, true, 2))
+	assert_true(PathRules.take(tree, progress, 1, true, 2))
+	assert_string_contains(PathRules.check(tree, progress, 3, true, 2), "Step limit")
+	assert_true(PathRules.take(tree, progress, 3, true, 0), "0 = unlimited steps per break")
+	assert_eq(progress.steps_used, 3)
+
+
+func test_atomic_batch_take_and_rollback_on_failure() -> void:
+	PathRules.start_break(progress)
+	progress.cores = 5
+	var bad_batch := PackedInt32Array([0, 1, 3])  # costs 1 + 2 + 3 = 6 > 5
+	assert_string_contains(PathRules.check_batch(tree, progress, bad_batch, true, 0), "Cores")
+	assert_false(PathRules.take_batch(tree, progress, bad_batch, true, 0))
+	assert_eq(progress.cores, 5, "failed batch spends nothing")
+	assert_eq(PathMask.count(progress.owned_mask), 0, "failed batch owns nothing")
+	progress.cores = 6
+	assert_true(PathRules.take_batch(tree, progress, bad_batch, true, 0))
+	assert_eq(progress.cores, 0)
+	assert_true(progress.owns(3))
+
+
+func test_refund_and_respec_all() -> void:
+	var radial := PathTree.new()
+	var origin: PathNode = _node("Origin", 1, 1)
+	origin.kind = PathNode.Kind.ORIGIN
+	var outer: PathNode = _node("Outer", 2, 2)
+	outer.neighbors.assign([origin])
+	radial.nodes.assign([origin, outer])
+
+	PathRules.start_break(progress)
+	assert_string_contains(PathRules.check(radial, progress, 1, true, 0), "adjacent")
+	assert_true(PathRules.take_batch(radial, progress, PackedInt32Array([0, 1]), true, 0))
+	assert_eq(progress.cores, 17)
+	assert_string_contains(PathRules.check_refund(radial, progress, 0, true, true), "depend")
+	assert_false(PathRules.refund(radial, progress, 0, true, true))
+	assert_false(PathRules.refund(radial, progress, 1, true, false), "disabled")
+	assert_true(PathRules.refund(radial, progress, 1, true, true))
+	assert_eq(progress.cores, 19)
+	assert_false(progress.owns(1))
+
+	assert_true(PathRules.take(radial, progress, 1, true, 0))
+	assert_true(PathRules.respec_all(radial, progress, true, true, 0.5))
+	assert_eq(PathMask.count(progress.owned_mask), 0)
+	assert_eq(progress.cores, 18, "17 + floor(3 * 0.5)")

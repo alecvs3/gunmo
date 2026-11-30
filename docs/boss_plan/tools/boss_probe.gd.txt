@@ -1,0 +1,251 @@
+extends SceneTree
+## Scratch tool: strain + single-target boss DPS for archetypes x sizes. --seeds 1,2,3 --out path
+const MATCH: String = "res://modes/data/default_match.tres"
+const DIR: String = "res://modes/waves/data/progression/"
+
+
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var out: String = args[args.find("--out") + 1]
+	var seeds: PackedStringArray = args[args.find("--seeds") + 1].split(",")
+	var settings := load(MATCH) as MatchSettings
+	var model: ProgressionModel = ProgressionModel.load_default()
+	var diff: DifficultyModel = DifficultyModel.load_default()
+	var cat: ModifierCatalog = ModifierCatalog.load_default()
+	var sched: WaveSchedule = settings.wave_schedule
+	var teams: Array = _teams(model)
+	var data: Array = []
+	var waves_out: Dictionary = {}
+	for s in seeds:
+		var by_size: Dictionary = {}
+		for entry in teams:
+			var n: int = entry[1]
+			if not by_size.has(n):
+				by_size[n] = WaveReport.build(sched, cat, diff, s.to_int(), n)
+				var wr: Array = []
+				for r in by_size[n]:
+					wr.append(
+						{
+							"w": r.wave,
+							"d": r.difficulty,
+							"t": r.target,
+							"ax": Array(r.axis_scores),
+							"n": r.enemies,
+							"hp": r.total_health,
+							"eff": r.effective_health,
+							"mods": r.modifiers,
+							"b": r.bounty
+						}
+					)
+				waves_out["%s_%d" % [s, n]] = wr
+			data.append(
+				_run(entry[0], n, s.to_int(), entry[2], by_size[n], sched, settings, diff, model)
+			)
+	var f := FileAccess.open(out, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"teams": data, "waves": waves_out}))
+	f.close()
+	quit(0)
+
+
+func _teams(model: ProgressionModel) -> Array:
+	var teams: Array = []
+	var nov := load(DIR + "novice.tres") as PlayerArchetype
+	var avg := load(DIR + "average.tres") as PlayerArchetype
+	var exp_ := load(DIR + "expert.tres") as PlayerArchetype
+	var named: Array = [["novice", nov], ["average", avg], ["expert", exp_]]
+	for pair in named:
+		for n in [1, 2, 3, 4, 6, 8]:
+			teams.append([pair[0], n, TeamSetup.uniform(pair[1], n, model.team_pets)])
+	teams.append(["average_ref", 2, model.reference_team])
+	teams.append(["mixed", 4, load(DIR + "mixed_squad.tres") as TeamSetup])
+	var pool: Array[PlayerArchetype] = [avg, nov, exp_, nov, avg, avg, nov, exp_]
+	for n in [1, 2, 3, 8]:
+		var t := TeamSetup.new()
+		t.display_name = "mixed%d" % n
+		for i in n:
+			t.members.append(pool[i])
+			t.pets.append(model.team_pets[i % model.team_pets.size()])
+		teams.append(["mixed", n, t])
+	for b in ["warden", "arcanist", "vanguard", "banker", "leviathan"]:
+		var plan := load(DIR + "builds/" + b + ".tres") as BuildPlan
+		teams.append(["plan_" + b, 2, TeamSetup.planned(avg, plan, 2)])
+		teams.append(["xplan_" + b, 2, TeamSetup.planned(exp_, plan, 2)])
+	for b in ["leviathan", "arcanist"]:
+		teams.append(
+			[
+				"xplan_" + b,
+				8,
+				TeamSetup.planned(exp_, load(DIR + "builds/" + b + ".tres") as BuildPlan, 8)
+			]
+		)
+	return teams
+
+
+func _run(
+	id: String,
+	n: int,
+	sd: int,
+	team: TeamSetup,
+	waves: Array,
+	sched: WaveSchedule,
+	settings: MatchSettings,
+	diff: DifficultyModel,
+	model: ProgressionModel
+) -> Dictionary:
+	var players: Array[SimPlayer] = []
+	for i in team.members.size():
+		var p := SimPlayer.make(team.members[i], team.pet_for(i))
+		p.plan = team.plan_for(i)
+		p.credits = settings.starting_credits
+		players.append(p)
+	var rows: Array = []
+	for i in waves.size():
+		var w: WaveReport.Row = waves[i]
+		var next: WaveReport.Row = waves[i + 1] if i + 1 < waves.size() else null
+		var powers: Array[PlayerPower] = []
+		for p in players:
+			powers.append(PlayerPower.of(p, w, model))
+		var tp: TeamPower = TeamPower.of(powers)
+		var row: Dictionary = {"w": w.wave}
+		if w.wave in [10, 20, 25]:
+			row["boss"] = _boss(players, w, model)
+		var r: ProgressionRun.Row = ProgressionRun._wave(
+			players, team, w, next, sched, settings, diff, model
+		)
+		row["d"] = r.difficulty * 10.0
+		row["p"] = r.progression * 10.0
+		row["strain"] = r.strain
+		row["target"] = r.target_strain
+		row["ax"] = Array(r.axis_scores)
+		row["dps"] = tp.dps
+		row["mh"] = tp.melee_health
+		row["rh"] = tp.ranged_health
+		row["mob"] = tp.mobility
+		row["held"] = r.held
+		if w.wave in [10, 20, 25]:
+			row["load"] = Array(r.loadouts)
+		rows.append(row)
+	return {"id": id, "n": n, "seed": sd, "rows": rows}
+
+
+## Damage per second on ONE boss at 100% uptime, accuracy applied, against damage type factor 1.
+func _boss(players: Array[SimPlayer], w: WaveReport.Row, model: ProgressionModel) -> Dictionary:
+	var per: Array = []
+	var rate: float = 0.0
+	var hex: float = 0.0
+	var tempest: float = 0.0
+	for p in players:
+		var mods: PathModifiers = p.path_mods()
+		var pm: PetModifiers = p.pet_mods()
+		var gun: WeaponData = p.weapon()
+		var procs: PathProcPower = PathProcPower.of(p, mods, gun, w, model)
+		gun.fire_rate *= 1.0 + procs.fire
+		var cc: float = minf(mods.crit_chance + pm.crit_chance, 1.0)
+		var cm: float = maxf(mods.crit_multiplier, pm.crit_mult)
+		var crit: float = 1.0 + cc * (cm - 1.0)
+		var cond: float = (
+			1.0
+			+ mods.vs_boss_bonus
+			+ mods.close_damage_bonus * 0.25
+			+ mods.vs_slowed_bonus * model.slowed_share
+		)
+		var bonus: float = 1.0 + PetPowerExtra.own_damage(p) + procs.damage
+		var soldier := p.pet() as SoldierData
+		if soldier != null:
+			bonus += SoldierRules.damage_bonus(soldier, p.pet_tier, false)
+		gun.damage = roundi(gun.damage * bonus)
+		gun.blast_damage = roundi(gun.blast_damage * bonus)
+		var hit: float = gun.damage * gun.pellets
+		if gun.explodes():
+			hit += gun.blast_damage
+		var cycle: float = gun.magazine_size / gun.fire_rate + gun.reload_time
+		var acc: float = 1.0 - (1.0 - p.archetype.accuracy) * 0.6
+		var gdps: float = hit * gun.magazine_size / cycle * crit * cond * acc
+		var pet: float = 0.0
+		var pd: float = mods.pet_damage_multiplier
+		var cd: float = mods.pet_cooldown_multiplier
+		var t: int = p.pet_tier
+		var pdata: PetData = p.pet()
+		if pdata is SoldierData:
+			var d := pdata as SoldierData
+			var base: float = maxf(gun.damage * d.cover_damage_share, d.cover_min_damage)
+			if PetForkPower.on_fork(p, 0):
+				base *= 1.5
+			var shots: float = 2.0 if t >= SoldierRules.COVER else 1.0
+			if t >= SoldierRules.LAST_STAND:
+				shots += 0.33
+			pet += base * shots * pd / (d.cover_interval * cd)
+			if t >= SoldierRules.AIRSTRIKE:
+				pet += SoldierRules.airstrike_damage(d, w.wave, true) * pd / model.airstrike_seconds
+			if t >= SoldierRules.RALLY:
+				rate = maxf(
+					rate,
+					(
+						SoldierRules.rally_fire_rate(d, t)
+						* minf(model.rally_uptime * PetForkPower.rally_scale(p), 1.0)
+					)
+				)
+		elif pdata is WizardData:
+			var d := pdata as WizardData
+			var hi: float = WizardRules.hex_interval(d, t) * cd
+			if hi > 0.0:
+				hex = maxf(hex, d.hex_bonus * minf(d.hex_seconds / hi, 1.0))
+			if t >= WizardRules.TEMPEST:
+				tempest += (
+					d.tempest_boss_share * pd / maxf(WizardRules.tempest_interval(d, t) * cd, 0.5)
+				)
+		elif pdata is BankerData:
+			var d := pdata as BankerData
+			if t >= BankerRules.MIDAS:
+				pet += BankerRules.barrage_damage(d, floori(p.credits), true) / d.barrage_interval
+		elif pdata is LeviathanData:
+			var d := pdata as LeviathanData
+			var st: int = floori(p.forge_stacks)
+			pet += (
+				LeviathanRules.lance_damage(d, t, p.pet_branch, gun.damage, st, true)
+				* pd
+				/ maxf(LeviathanRules.lance_interval(d, t) * cd, 0.2)
+			)
+			if t >= LeviathanRules.TITAN:
+				pet += (
+					LeviathanRules.beam_damage(d, t, w.wave, st, true)
+					* pd
+					/ maxf(d.beam_interval * cd, 1.0)
+				)
+		var healer := pdata as HealerData
+		var siphon: float = 0.0
+		var seraph: bool = false
+		var mend: float = 0.0
+		var rev: float = 1.0 + mods.revive_speed_bonus
+		if healer != null:
+			rev += HealerRules.revive_speed(healer, t) - 1.0
+			mend = HealerRules.mending_share(healer, t)
+			seraph = t >= HealerRules.GUARDIAN
+			if t >= 3 and p.pet_branch == 0:
+				siphon = healer.siphon_share
+		per.append(
+			{
+				"gun": gdps,
+				"pet": pet,
+				"name": p.catalog.weapon(p.weapon_index).display_name,
+				"type": gun.damage_type,
+				"hp": p.stats().max_health,
+				"taken": maxf(mods.damage_taken_multiplier * pm.damage_taken_mult, 0.25),
+				"regen": mods.regen_per_second,
+				"speed": p.stats().move_speed * (1.0 + procs.move),
+				"revive": rev,
+				"siphon": siphon,
+				"ser": seraph,
+				"mend": mend,
+				"tier": t,
+				"kind": pdata.kind if pdata != null else -1,
+				"stacks": p.forge_stacks,
+				"credits": p.credits,
+				"mag": hit * gun.magazine_size * crit * cond,
+				"cd": cd,
+				"pd": pd,
+				"vsboss": mods.vs_boss_bonus,
+				"acc": p.archetype.accuracy
+			}
+		)
+	return {"per": per, "rate": rate, "hex": hex, "tempest": tempest}

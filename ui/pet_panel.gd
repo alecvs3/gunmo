@@ -19,16 +19,22 @@ var _role := Label.new()
 var _blurb := Label.new()
 var _buy := Button.new()
 var _warning := Label.new()
+var _preview_label := Label.new()
+var _fork_box := HBoxContainer.new()
+var _fork_a := Button.new()
+var _fork_b := Button.new()
+var _preview_tier: int = -1
 
 
 ## The big button: adopt the pet, buy its next tier, or nothing left to buy.
-static func buy_text(pet: PetData, owned: int) -> String:
+static func buy_text(pet: PetData, owned: int, discount: float = 1.0) -> String:
 	if owned >= pet.tiers.size():
 		return "%s is at its highest tier" % pet.display_name
+	var cost: int = pet.next_price(owned, discount)
 	if owned == 0:
-		return "Adopt %s · %d" % [pet.display_name, pet.tiers[0].price]
+		return "Adopt %s · %d" % [pet.display_name, cost]
 	var tier: PetTier = pet.tiers[owned]
-	return "Tier %d: %s · %d" % [owned + 1, tier.display_name, tier.price]
+	return "Tier %d: %s · %d" % [owned + 1, tier.display_name, cost]
 
 
 ## Said before you swap pets ("" when you have none, or are looking at your own).
@@ -78,12 +84,18 @@ func _build_content(into: PanelContainer) -> void:
 
 func _select(index: int) -> void:
 	_selected = index
+	_preview_tier = -1
 	_sound.play(_sounds.click)
 
 
 func _buy_pressed() -> void:
 	_sound.play(_sounds.click)
 	EventBus.shop_purchase_requested.emit(ShopRules.KIND_PET, _selected)
+
+
+func _fork_pressed(branch: int) -> void:
+	_sound.play(_sounds.click)
+	EventBus.shop_purchase_requested.emit(ShopRules.KIND_PET_BRANCH, branch)
 
 
 func _refresh(player: Player) -> void:
@@ -95,36 +107,62 @@ func _refresh(player: Player) -> void:
 		_cards[i].show_state(owned, i == _selected)
 	var pet: PetData = _pets.pet(_selected)
 	var owned_here: int = loadout.pet_tier if _selected == loadout.pet_index else 0
+	var disc: float = loadout.path_mods.pet_price_multiplier
 	var problem: String = ShopRules.check_pet(
-		true, _pets, _selected, loadout.pet_index, loadout.pet_tier, credits
+		true, _pets, _selected, loadout.pet_index, loadout.pet_tier, credits, disc
 	)
-	_show_detail(pet, owned_here, problem.is_empty())
+	_show_detail(pet, owned_here, problem.is_empty(), disc, loadout.pet_branch)
 	_warning.text = switch_warning(loadout.pet(), loadout.pet_tier, pet)
 	_warning.visible = not _warning.text.is_empty()
 	_pop_if_bought(loadout)
 
 
-## The right-hand side: the pet, its ladder and the buy button.
-func _show_detail(pet: PetData, owned: int, can_buy: bool) -> void:
+## The right-hand side: the pet, its ladder, Tier 3 Fork picker, and the buy button.
+func _show_detail(
+	pet: PetData, owned: int, can_buy: bool, discount: float = 1.0, branch: int = 0
+) -> void:
 	_portrait.pet = pet
 	_portrait.tier = owned
+	_portrait.preview_tier = _preview_tier
+	_preview_label.visible = _preview_tier > 0
+	if _preview_tier > 0:
+		_preview_label.text = "PREVIEW · TIER %s" % PetTierRow.NUMERALS[_preview_tier - 1]
 	_name.text = pet.display_name
 	_role.text = pet.role
 	_role.add_theme_color_override("font_color", pet.color)
 	_blurb.text = pet.blurb
 	for i in _rows.size():
 		_rows[i].show_tier(pet, i, owned)
-	_buy.text = buy_text(pet, owned)
+	_refresh_fork(pet, owned, branch)
+	_buy.text = buy_text(pet, owned, discount)
 	_buy.disabled = not can_buy
 
 
-## A tier the host confirmed since the last refresh: its row flashes and the bought sound plays.
+func _refresh_fork(pet: PetData, owned: int, branch: int) -> void:
+	var unlocked: bool = owned >= PetData.FORK_TIER and pet.has_fork()
+	_fork_box.visible = pet.has_fork()
+	_fork_a.text = "A: %s\n%s" % [pet.fork_a_name, pet.fork_a_desc]
+	_fork_b.text = "B: %s\n%s" % [pet.fork_b_name, pet.fork_b_desc]
+	_fork_a.disabled = not unlocked
+	_fork_b.disabled = not unlocked
+	var active_box := box(Color(GOLD, 0.24), GOLD, 2)
+	var idle_box := box(Color(0.14, 0.16, 0.2, 0.9), Color(1, 1, 1, 0.14), 1)
+	_fork_a.add_theme_stylebox_override(
+		"normal", active_box if unlocked and branch == 0 else idle_box
+	)
+	_fork_b.add_theme_stylebox_override(
+		"normal", active_box if unlocked and branch == 1 else idle_box
+	)
+
+
+## A tier the host confirmed since the last refresh: its row flashes, portrait pops, sound plays.
 func _pop_if_bought(loadout: PlayerLoadout) -> void:
 	var now := Vector2i(loadout.pet_index, loadout.pet_tier)
 	var grew: bool = now.x == _last_owned.x and now.y > _last_owned.y
 	var adopted: bool = _last_owned.x != -2 and now.x != _last_owned.x and now.x >= 0
 	if (grew or adopted) and now.x == _selected and now.y > 0:
 		_rows[now.y - 1].pop()
+		_portrait.pop()
 		_sound.play(_sounds.bought)
 	_last_owned = now
 
@@ -173,7 +211,14 @@ func _build_detail() -> Control:
 	top.add_child(words)
 	_name.add_theme_font_size_override("font_size", 22)
 	words.add_child(_name)
-	words.add_child(_role)
+	var sub := HBoxContainer.new()
+	sub.add_theme_constant_override("separation", 10)
+	sub.add_child(_role)
+	_preview_label.add_theme_font_size_override("font_size", 11)
+	_preview_label.add_theme_color_override("font_color", Color(0.45, 0.9, 1.0))
+	_preview_label.hide()
+	sub.add_child(_preview_label)
+	words.add_child(sub)
 	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_blurb.add_theme_color_override("font_color", MUTED)
 	words.add_child(_blurb)
@@ -202,6 +247,21 @@ func _build_ladder() -> Control:
 	scroll.add_child(ladder)
 	for i in PetData.TIERS:
 		var row := PetTierRow.new()
+		row.mouse_entered.connect(func() -> void: _preview_tier = i + 1)
+		row.mouse_exited.connect(func() -> void: _preview_tier = -1)
 		ladder.add_child(row)
 		_rows.append(row)
+	ladder.add_child(_build_fork_bar())
 	return scroll
+
+
+func _build_fork_bar() -> Control:
+	_fork_box.add_theme_constant_override("separation", 8)
+	for pair in [[_fork_a, 0], [_fork_b, 1]]:
+		var btn: Button = pair[0]
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.pressed.connect(_fork_pressed.bind(int(pair[1])))
+		_fork_box.add_child(btn)
+	return _fork_box

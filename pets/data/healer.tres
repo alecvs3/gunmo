@@ -5,50 +5,54 @@
 
 [sub_resource type="Resource" id="Tier_1"]
 script = ExtResource("2_tier")
-display_name = "Mending"
-description = "Once the team has dealt half of the wave's enemy health, heals you 12% of your max health. Once a wave."
-price = 200
+display_name = "Mending Pulse"
+description = "Once half the wave's health is dealt (and every 8 s), heals 14% max HP. Excess healing converts into an Aegis Shield (up to 35% max HP)."
+price = 180
 
 [sub_resource type="Resource" id="Tier_2"]
 script = ExtResource("2_tier")
-display_name = "Wave's End"
-description = "When a wave is cleared, you and every teammate heal 8%. Mending heals 15%."
-price = 400
+display_name = "Battlefield Triage"
+description = "Wave clear heals everyone 15% (+Aegis carry-over). Mending heals 18%. Revives are 60% faster and return allies with +30% HP."
+price = 380
 
 [sub_resource type="Resource" id="Tier_3"]
 script = ExtResource("2_tier")
-display_name = "Triage"
-description = "Anyone you revive comes back with 20% more health, and your revives are 25% faster. Wave's End heals 10%."
+display_name = "Aegis Conduit ★"
+description = "While you or a teammate have an Aegis Shield, that player deals +25% damage and moves 10% faster. Unlocks Tier 3 Fork."
 price = 700
 
 [sub_resource type="Resource" id="Tier_4"]
 script = ExtResource("2_tier")
-display_name = "Siphon"
-description = "2% of the damage you deal heals you, at most 10% of your max health a wave."
-price = 1100
+display_name = "Sanctuary Dome"
+description = "4% of damage dealt heals/shields (up to 25% max HP/wave). Every 16 s projects a Sanctuary pulse granting Aegis Shield to nearby allies."
+price = 1250
 
 [sub_resource type="Resource" id="Tier_5"]
 script = ExtResource("2_tier")
-display_name = "Guardian"
-description = "The first time each wave you would go down, you stay up at 20% health instead. Siphon heals up to 15%."
-price = 1600
+display_name = "Seraphim Protocol ★★"
+description = "Once per wave per teammate, fatal damage triggers a Radiant Nova (40% HP + full Aegis Shield + +50% damage for 6 s)."
+price = 2200
 
 [resource]
 script = ExtResource("1_pet")
-display_name = "Healer"
+display_name = "Warden"
 role = "Support"
-blurb = "Keeps the team standing. Heals are shares of max health with a limit each wave, so it never makes anyone unkillable."
+blurb = "Turns survival into offense. Converts overhealing into Aegis Shields that amplify team damage and prevent late-wave wipes."
 kind = 0
-color = Color(0.45, 1, 0.6, 1)
+color = Color(0.42, 1, 0.65, 1)
+fork_a_name = "Blood Siphon"
+fork_a_desc = "4% of all damage dealt converts directly into Aegis Shield (up to 75% max HP)."
+fork_b_name = "Bastion Link"
+fork_b_desc = "Pulses shield the lowest-HP teammate and grant them +20% damage reduction."
 mending_threshold = 0.5
-mending_share = 0.12
-mending_share_upgraded = 0.15
-wave_end_share = 0.08
-wave_end_share_upgraded = 0.1
-triage_health_bonus = 0.2
-triage_revive_speed = 1.25
-siphon_share = 0.02
-siphon_cap = 0.1
-siphon_cap_upgraded = 0.15
-guardian_share = 0.2
+mending_share = 0.14
+mending_share_upgraded = 0.18
+wave_end_share = 0.15
+wave_end_share_upgraded = 0.18
+triage_health_bonus = 0.3
+triage_revive_speed = 1.6
+siphon_share = 0.04
+siphon_cap = 0.25
+siphon_cap_upgraded = 0.4
+guardian_share = 0.4
 tiers = Array[ExtResource("2_tier")]([SubResource("Tier_1"), SubResource("Tier_2"), SubResource("Tier_3"), SubResource("Tier_4"), SubResource("Tier_5")])

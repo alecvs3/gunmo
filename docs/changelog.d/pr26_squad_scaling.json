@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr26-squad-scaling",
+  "title": "Boss revamp PR 26: 1P-4P SquadScaling (svals), boss HP formula, and 6-act strain targets",
+  "area": "modes",
+  "summary": "Added pure SquadScaling (1P/2P/3P/4P+ non-boss HP/damage multipliers, wave difficulty scale, max_alive cap, spawn_interval multiplier, boss HP probe formula L * D * 0.35 * boss_scale, and 6-act Wave 1-25 strain arc peaking at +20 on Wave 25) ready to wire once PR 0 lands.",
+  "verified": "check.ps1 -Fast -Fix + full GUT test suite"
+}

@@ -1,29 +1,49 @@
 class_name PetEffects
 extends Node2D
-## Every peer: draws what pets do, as the host announces it (heals, lightning, runes, marks,
-## airstrikes). The host calls PetEffects.broadcast(): it shows here at once (EventBus
-## pet_effect_shown) and goes to every client as a reliable NetChannel event. Looks only.
+## Every peer: draws what pets do as announced by the host (heals, arcs, runes, hexes, airstrikes,
+## Banker coin bursts / vault shockwaves / dividend rings, Leviathan void lances / supernovas,
+## and Warden sanctuary domes). Caps active entries for co-op visual clarity.
 
-enum Kind { HEAL, ARC, RUNE, HEX, STRIKE_WARNING, STRIKE, TEMPEST_WARNING, RALLY, TRACER }
+enum Kind {
+	HEAL,
+	ARC,
+	RUNE,
+	HEX,
+	STRIKE_WARNING,
+	STRIKE,
+	TEMPEST_WARNING,
+	RALLY,
+	TRACER,
+	COIN_BURST,
+	DIVIDEND_RING,
+	VAULT_BURST,
+	VOID_LANCE,
+	SUPERNOVA,
+	SANCTUARY,
+}
 
-## NetChannel event topic (ProjectileSystem uses 1, the kill feed 3):
-## [u8 kind, f32 radius, f32 seconds, u8 count, count x (f32, f32) points].
 const TOPIC: int = 4
 const MAX_POINTS: int = 16
+const MAX_ACTIVE: int = 48
 const COLORS: Dictionary = {
-	Kind.HEAL: Color(0.45, 1, 0.6),
-	Kind.ARC: Color(0.55, 0.75, 1),
-	Kind.RUNE: Color(0.6, 0.85, 1),
-	Kind.HEX: Color(0.8, 0.4, 1),
-	Kind.STRIKE_WARNING: Color(1, 0.45, 0.2),
-	Kind.STRIKE: Color(1, 0.85, 0.4),
-	Kind.TEMPEST_WARNING: Color(0.55, 0.75, 1),
-	Kind.RALLY: Color(1, 0.7, 0.35),
-	Kind.TRACER: Color(1, 0.9, 0.55),
+	Kind.HEAL: Color(0.45, 1.0, 0.6),
+	Kind.ARC: Color(0.55, 0.78, 1.0),
+	Kind.RUNE: Color(0.6, 0.85, 1.0),
+	Kind.HEX: Color(0.82, 0.42, 1.0),
+	Kind.STRIKE_WARNING: Color(1.0, 0.45, 0.2),
+	Kind.STRIKE: Color(1.0, 0.85, 0.4),
+	Kind.TEMPEST_WARNING: Color(0.55, 0.78, 1.0),
+	Kind.RALLY: Color(1.0, 0.7, 0.35),
+	Kind.TRACER: Color(1.0, 0.9, 0.55),
+	Kind.COIN_BURST: Color(1.0, 0.86, 0.28),
+	Kind.DIVIDEND_RING: Color(1.0, 0.82, 0.32),
+	Kind.VAULT_BURST: Color(1.0, 0.9, 0.38),
+	Kind.VOID_LANCE: Color(0.98, 0.28, 0.48),
+	Kind.SUPERNOVA: Color(1.0, 0.35, 0.32),
+	Kind.SANCTUARY: Color(0.38, 1.0, 0.72),
 }
 
 
-## One effect being drawn.
 class Shown:
 	var kind: int
 	var points: PackedVector2Array
@@ -36,7 +56,6 @@ var _shown: Array[Shown] = []
 var _rng := RandomNumberGenerator.new()
 
 
-## Host: show an effect on every peer for `seconds`.
 static func broadcast(
 	kind: int, points: PackedVector2Array, radius: float = 0.0, seconds: float = 0.5
 ) -> void:
@@ -53,7 +72,6 @@ static func broadcast(
 		NetworkManager.channel.send_event(peer_id, TOPIC, buffer.data_array)
 
 
-## Clients: an announced effect, checked like any packet (only the host sends these).
 static func decode(data: PackedByteArray) -> Array:
 	if data.size() < 10:
 		return []
@@ -94,6 +112,8 @@ func _add(kind: int, points: PackedVector2Array, radius: float, seconds: float) 
 	shown.radius = radius
 	shown.seconds = seconds
 	_shown.append(shown)
+	if _shown.size() > MAX_ACTIVE:
+		_shown.remove_at(0)
 
 
 func _process(delta: float) -> void:
@@ -104,28 +124,38 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var boss_active: bool = not get_tree().get_nodes_in_group(Groups.BOSSES).is_empty()
 	for shown in _shown:
-		var fade: float = 1.0 - shown.age / shown.seconds
-		var color: Color = Color(COLORS.get(shown.kind, Color.WHITE), fade)
+		var progress: float = clampf(shown.age / shown.seconds, 0.0, 1.0)
+		var fade: float = 1.0 - progress
+		var base_color: Color = COLORS.get(shown.kind, Color.WHITE)
+		if boss_active:
+			base_color = FxPalette.boss_pet_tint(shown.kind, base_color)
+		var color := Color(base_color, fade)
 		match shown.kind:
 			Kind.HEAL:
 				_draw_heal(shown, color)
 			Kind.ARC:
 				_draw_arc_chain(shown, color)
 			Kind.STRIKE_WARNING, Kind.STRIKE, Kind.TRACER:
-				_draw_strike(shown, color)
+				_draw_strike(shown, color, progress)
+			Kind.VOID_LANCE:
+				_draw_void_lance(shown, color)
+			Kind.COIN_BURST:
+				_draw_coin_burst(shown, color, progress)
+			Kind.VAULT_BURST, Kind.SUPERNOVA:
+				_draw_shockwave(shown, color, progress)
 			_:
-				_draw_ring(shown, color)
+				_draw_ring(shown, color, progress)
 
 
 func _draw_heal(shown: Shown, color: Color) -> void:
-	var at: Vector2 = shown.points[0] + Vector2(0, -30.0 * shown.age / shown.seconds)
+	var at: Vector2 = shown.points[0] + Vector2(0.0, -30.0 * shown.age / shown.seconds)
 	draw_arc(shown.points[0], 26.0 + 14.0 * shown.age, 0.0, TAU, 32, color, 3.0)
-	draw_rect(Rect2(at - Vector2(9, 3), Vector2(18, 6)), color)
-	draw_rect(Rect2(at - Vector2(3, 9), Vector2(6, 18)), color)
+	draw_rect(Rect2(at - Vector2(9.0, 3.0), Vector2(18.0, 6.0)), color)
+	draw_rect(Rect2(at - Vector2(3.0, 9.0), Vector2(6.0, 18.0)), color)
 
 
-## Lightning: a jagged line through every point, re-jagged each frame.
 func _draw_arc_chain(shown: Shown, color: Color) -> void:
 	for i in shown.points.size() - 1:
 		var from: Vector2 = shown.points[i]
@@ -136,21 +166,54 @@ func _draw_arc_chain(shown: Shown, color: Color) -> void:
 			var jitter: float = _rng.randf_range(-10.0, 10.0)
 			line.append(from.lerp(to, step / 6.0) + side * jitter)
 		line.append(to)
-		draw_polyline(line, Color(1, 1, 1, color.a), 1.5)
-		draw_polyline(line, color, 4.0)
+		draw_polyline(line, Color(color, color.a * 0.35), 8.0)
+		draw_polyline(line, color, 3.5)
+		draw_polyline(line, Color(1.0, 1.0, 1.0, color.a), 1.4)
 
 
-func _draw_strike(shown: Shown, color: Color) -> void:
+func _draw_strike(shown: Shown, color: Color, progress: float) -> void:
 	var width: float = maxf(shown.radius, 2.0)
 	if shown.kind == Kind.STRIKE_WARNING:
-		var pulse: float = 0.35 + 0.25 * sin(shown.age * 20.0)
+		var pulse: float = 0.25 + 0.25 * sin(shown.age * 20.0)
 		draw_line(shown.points[0], shown.points[1], Color(color, pulse), width)
+		draw_line(shown.points[0], shown.points[1], Color(color, 0.65), width * progress)
 	else:
 		draw_line(shown.points[0], shown.points[1], color, width * 1.4)
+		draw_line(shown.points[0], shown.points[1], Color(1.0, 1.0, 1.0, color.a), width * 0.45)
 
 
-func _draw_ring(shown: Shown, color: Color) -> void:
+func _draw_void_lance(shown: Shown, color: Color) -> void:
+	if shown.points.size() < 2:
+		return
+	var w: float = maxf(shown.radius, 3.0)
+	draw_line(shown.points[0], shown.points[1], Color(color, color.a * 0.35), w * 2.8)
+	draw_line(shown.points[0], shown.points[1], color, w * 1.2)
+	draw_line(shown.points[0], shown.points[1], Color(1.0, 0.92, 0.96, color.a), w * 0.45)
+
+
+func _draw_coin_burst(shown: Shown, color: Color, progress: float) -> void:
+	for at in shown.points:
+		var r: float = maxf(shown.radius, 22.0) * (0.4 + 0.9 * progress)
+		draw_arc(at, r, 0.0, TAU, 24, color, 2.0)
+		for i in 8:
+			var a: float = i * TAU / 8.0 + progress * 2.0
+			var p: Vector2 = at + Vector2.from_angle(a) * r
+			draw_circle(p, 3.2 * (1.0 - progress * 0.5), color)
+
+
+func _draw_shockwave(shown: Shown, color: Color, progress: float) -> void:
+	for at in shown.points:
+		var max_r: float = maxf(shown.radius, 48.0)
+		var r: float = max_r * ease(progress, 0.4)
+		draw_circle(at, r, Color(color, color.a * 0.14))
+		draw_arc(at, r, 0.0, TAU, 44, color, 4.0 * (1.0 - progress * 0.5))
+		draw_arc(at, r * 0.72, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, color.a * 0.6), 2.0)
+
+
+func _draw_ring(shown: Shown, color: Color, progress: float) -> void:
 	for at in shown.points:
 		var r: float = maxf(shown.radius, 20.0)
-		draw_circle(at, r, Color(color, color.a * 0.18))
-		draw_arc(at, r, 0.0, TAU, 40, color, 2.5)
+		draw_circle(at, r, Color(color, color.a * 0.12))
+		draw_arc(at, r, 0.0, TAU, 40, color, 2.2)
+		if shown.kind == Kind.TEMPEST_WARNING:
+			draw_circle(at, r * progress, Color(color, 0.25))

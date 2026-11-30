@@ -23,6 +23,8 @@ var _difficulty: DifficultyModel = DifficultyModel.load_default()
 var _last_tier: int = -1
 var _sounds: SoundData = SoundData.load_default()
 var _sound := SoundPlayback.new()
+var _pet_dock := PetHudDock.new()
+var _teammate_dock := TeammateHudDock.new()
 
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _health_label: Label = %HealthLabel
@@ -120,6 +122,8 @@ func _ready() -> void:
 	hide()
 	_banner.hide()
 	add_child(_sound)
+	add_child(_pet_dock)
+	add_child(_teammate_dock)
 	EventBus.match_state_changed.connect(_on_match_state_changed)
 	EventBus.local_ready_changed.connect(func(is_ready: bool) -> void: _local_ready = is_ready)
 	EventBus.local_call_vote_changed.connect(func(voted: bool) -> void: _local_call = voted)
@@ -172,7 +176,15 @@ func _show_player(player: Player) -> void:
 	var stats: Player.HudStats = player.hud_stats()
 	_health_bar.max_value = stats.max_health
 	_health_bar.value = stats.health
-	_health_label.text = "%d / %d" % [stats.health, stats.max_health]
+	var shield: int = player.get_loadout().health.shield
+	_health_label.text = (
+		"%d / %d (+%d)" % [stats.health, stats.max_health, shield]
+		if shield > 0
+		else "%d / %d" % [stats.health, stats.max_health]
+	)
+	var is_waves: bool = _state != null and _state.mode_kind == MatchNetState.ModeKind.WAVES
+	_pet_dock.refresh(player, is_waves)
+	_teammate_dock.refresh(get_tree(), player, is_waves)
 	var reload: float = stats.reload
 	_reload_bar.visible = reload > 0.0
 	_reload_bar.value = reload
@@ -240,7 +252,7 @@ func _show_gun_game(player: Player) -> void:
 		_info_label.text = ""
 		return
 	var score: ScoreComponent = player.get_score()
-	var weapon_name: String = player.get_loadout().current_weapon().display_name
+	var weapon_name: String = player.get_loadout().arsenal.current_weapon().display_name
 	_wave_label.text = GunGameHudText.title(_state, score.tier, weapon_name)
 	_info_label.text = GunGameHudText.progress(_state, score.tier, score.tier_kills)
 	if _last_tier >= 0 and score.tier > _last_tier:

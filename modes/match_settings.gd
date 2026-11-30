@@ -52,8 +52,16 @@ extends Resource
 @export_range(0, 20) var cores_per_boss: int = 0
 @export_range(0, 20) var cores_solo_bonus: int = 0
 @export_range(0, 25) var cores_solo_every: int = 0
+## Max Path steps per break (0 = unlimited while in Phase.BREAK).
+@export_range(0, 255) var path_steps_per_break: int = 1
+## Whether players may refund individual nodes or respec the Path during Phase.BREAK.
+@export var path_allow_respec: bool = false
+## Share of spent Cores returned on a full Path respec (1.0 = full refund).
+@export_range(0.0, 1.0) var path_respec_refund_ratio: float = 1.0
 ## How the waves grow (wave mode).
 @export var wave_schedule: WaveSchedule
+## 0 = normal waves; 1/2/3 = Boss Rehearsal (Foster W10 / Listener W20 / Understudy W25).
+@export_range(0, 3) var rehearsal_boss_id: int = 0
 
 @export_group("Gun Game")
 ## The guns in order, first to last. Each must be in the shop catalog (peers name guns by

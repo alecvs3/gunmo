@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr22-understudy",
+  "title": "Boss revamp PR 22: The Understudy playable slice (Wave 25 5-act boss)",
+  "area": "enemies",
+  "summary": "Added understudy_profile.tres (5 acts: I Prologue through V Encore, 210 s target length), UnderstudyFactory wiring Strike/Supper/ShellGame/Shield/LateSelf/Click/Pull/Encore, and UnderstudyLook theatrical renderer with orbiting rattling half-masks.",
+  "verified": "check.ps1 -Fast -Fix"
+}

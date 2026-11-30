@@ -22,7 +22,7 @@ wallet, score, loadout.
 | `player_input_source.gd` | Owner: keys and mouse → one `InputCommand` per tick. `scripted` lets tests drive it |
 | `player_prediction.gd`, `own_player_drawing.gd` | Your own player: instant response, corrections eased out |
 | `player_loadout.gd` | The guns in each slot and upgrade levels → effective stats (`upgrades/player_stats.gd`) |
-| `weapon_slots.gd` | Pure: the gun per slot (primary, secondary, utility), the slot in hand, holstered magazines |
+| `player_arsenal.gd`, `weapon_slots.gd` | The guns a player carries (`PlayerLoadout.arsenal`): buying into a slot, switching, snapshots; `WeaponSlots` is the pure data (gun per slot, slot in hand, holstered magazines) |
 | `player_camera.gd`, `player_spectate.gd` | Camera (plus screen shake through its `offset`: hurt, nearby blasts; `FeedbackData`), and watching a teammate once out (a downed player keeps its own camera) |
 | `fair_view.gd` | Every window shape sees the same world box (`PlayerData.view_size`): the camera's zoom, and where `ui/view_mask.gd` puts its bars |
 | `player_look.gd`, `character_look.gd`, `looks/` | The sprite per weapon pose and where its barrel ends |
@@ -45,11 +45,12 @@ wallet, score, loadout.
   visible; `down_left` and `revive_progress` are in the snapshot. `held_buttons` lets the mode
   see who holds revive (`InputCommand.REVIVE`, key E).
 - **Weapon slots:** keys 1/2/3 and the mouse wheel put a slot request in the `InputCommand`
-  (`slot_request()`); `simulate()` switches through `PlayerLoadout.switch_to`, which keeps the
+  (`slot_request()`); `simulate()` switches through `PlayerArsenal.switch_to`, which keeps the
   holstered gun's magazine, cancels a reload and blocks firing for `PlayerData.swap_time` (the
   weapon's cooldown). Buying a gun puts it in its `WeaponData.slot` and takes it in hand. The
   owner's snapshot carries every slot; others only see the gun in hand. A mode that gives one
-  gun at a time (Gun Game) calls `equip_only`. Gun upgrades apply to whichever gun is in hand.
+  gun at a time (Gun Game) calls `arsenal.equip_only`. Gun upgrades apply to whichever gun is in
+  hand. Read the gun in hand with `loadout.arsenal.current_weapon()`.
 - **Path nodes:** `PlayerLoadout.path` (a `PathProgress`: owned mask, Cores, this break's step)
   travels in the snapshot; `_apply` turns the owned StatEffects into stats on every peer.
 - **Pet buffs:** fire rate and move speed come from the loadout (`set_buffs`, in the snapshot);

@@ -20,17 +20,16 @@ const NOT_PUBLIC: Array[String] = [
 	"PlayerNetState.upgrade_levels",
 	"PlayerNetState.buff_fire",
 	"PlayerNetState.buff_move",
+	"PlayerNetState.aura_flags",
 	"PlayerNetState.cores",
-	"PlayerNetState.path_stepped",
+	"PlayerNetState.path_steps_used",
 	"PlayerNetState.slot_weapons",
 	"PlayerNetState.active_slot",
 	"PlayerNetState.slot_ammo",
 ]
 const KINDS: Array[int] = [NetKinds.PLAYER, NetKinds.ENEMY, NetKinds.MATCH]
 ## Integer fields packed into fewer bits: "Class.field" -> how many values fit.
-const NARROW: Dictionary = {
-	"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32, "PlayerNetState.cores": 128
-}
+const NARROW: Dictionary = {"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32}
 
 var _rng := RandomNumberGenerator.new()
 

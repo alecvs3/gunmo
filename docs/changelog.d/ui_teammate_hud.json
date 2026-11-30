@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "ui/teammate-hud",
+  "title": "Bottom-left co-op teammates HUD display",
+  "area": "ui",
+  "summary": "Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, showing each co-op teammate's player sprite on the left, name and color-coded health/downed bar in the middle, and live pet portrait (or a muted gray default pet silhouette) stacked over their equipped weapon on the right.",
+  "verified": "check.ps1 -Fast (756/756 GUT + arch + lint + format + changelog)"
+}

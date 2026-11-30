@@ -5,22 +5,24 @@ extends ScrollContainer
 ## Scrolls when the window is too short for all of it.
 
 signal take_pressed
+signal bookmark_pressed
 
-const WIDTH: float = 240.0
-const BADGE_RADIUS: float = 34.0
+const WIDTH: float = 224.0
+const BADGE_RADIUS: float = 30.0
 const ROMAN: Array[String] = ["I", "II", "III", "IV", "V"]
 const WARNING := Color(0.95, 0.45, 0.42, 1)
 
 var _node: PathNode
 var _look: int = -1
 var _badge := Control.new()
-var _name := HudMenu.label("", 20, Color.WHITE)
-var _where := HudMenu.label("", 13, HudMenu.MUTED)
-var _about := HudMenu.label("", 14, Color.WHITE)
-var _requires := HudMenu.label("", 13, HudMenu.GOLD)
-var _rivals := HudMenu.label("", 13, HudMenu.MUTED)
+var _name := HudMenu.label("", 18, Color.WHITE)
+var _where := HudMenu.label("", 12, HudMenu.MUTED)
+var _about := HudMenu.label("", 13, Color.WHITE)
+var _requires := HudMenu.label("", 12, HudMenu.GOLD)
+var _rivals := HudMenu.label("", 12, HudMenu.MUTED)
 var _take := Button.new()
-var _warning := HudMenu.label("Permanent: cannot be undone.", 12, WARNING)
+var _bookmark := Button.new()
+var _warning := HudMenu.label("Hold LMB on node or click Take.", 11, WARNING)
 
 
 ## "1 Core", "3 Cores".
@@ -74,13 +76,23 @@ func _ready() -> void:
 		(line as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(line)
 	column.add_child(_build_take())
+	column.add_child(_build_bookmark())
 	_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_warning)
 
 
-func show_node(tree: PathTree, index: int, progress: PathProgress, in_break: bool) -> void:
+func show_node(
+	tree: PathTree,
+	index: int,
+	progress: PathProgress,
+	in_break: bool,
+	bookmarked: bool = false,
+	steps_per_break: int = 1
+) -> void:
 	var path_node: PathNode = tree.node(index)
-	var status: PathRules.Status = PathRules.status(tree, progress, index, in_break)
+	var status: PathRules.Status = PathRules.status(
+		tree, progress, index, in_break, steps_per_break
+	)
 	var shown: int = PathTokenArt.look(status, PathRules.is_locked_out(tree, progress, index))
 	if path_node != _node or shown != _look:
 		_node = path_node
@@ -91,9 +103,22 @@ func show_node(tree: PathTree, index: int, progress: PathProgress, in_break: boo
 	_about.text = path_node.description
 	_requires.text = requires_text(path_node)
 	_rivals.text = rivals_text(tree, index)
-	_take.text = take_text(path_node, status, PathRules.check(tree, progress, index, in_break))
+	var problem: String = PathRules.check(tree, progress, index, in_break, steps_per_break)
+	_take.text = take_text(path_node, status, problem)
 	_take.disabled = status != PathRules.Status.AVAILABLE
+	_bookmark.text = "Unpin Goal" if bookmarked else "Bookmark Goal"
+	_bookmark.visible = status != PathRules.Status.OWNED
 	_warning.visible = status == PathRules.Status.AVAILABLE
+
+
+func _build_bookmark() -> Button:
+	_bookmark.custom_minimum_size = Vector2(0, 30)
+	_bookmark.add_theme_font_size_override("font_size", 12)
+	var cyan: Color = PathPalette.PREVIEW_CYAN
+	_bookmark.add_theme_stylebox_override("normal", HudMenu.box(Color(cyan, 0.12), cyan, 1))
+	_bookmark.add_theme_stylebox_override("hover", HudMenu.box(Color(cyan, 0.24), cyan, 1))
+	_bookmark.pressed.connect(bookmark_pressed.emit)
+	return _bookmark
 
 
 func _build_take() -> Button:

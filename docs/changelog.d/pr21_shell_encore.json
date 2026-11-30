@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr21-shell-encore",
+  "title": "Boss revamp PR 21: Shell Game and Encore abilities",
+  "area": "enemies",
+  "summary": "Added ShellGameAbility (deterministic seeded 4-swap shuffle so every peer sees the same shuffle, BLAST anti-cheese guard, 4 s Vulnerable on correct pick) and EncoreAbility (deterministic 4-wedge musical sequence).",
+  "verified": "check.ps1 -Fast -Fix"
+}

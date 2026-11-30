@@ -36,35 +36,35 @@ func test_pistol_is_the_only_secondary() -> void:
 
 
 func test_start_with_the_pistol_in_hand_and_no_primary() -> void:
-	assert_eq(loadout.slots.active, SECONDARY)
+	assert_eq(loadout.arsenal.slots.active, SECONDARY)
 	assert_eq(loadout.weapon_index, 0)
-	assert_eq(loadout.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
-	assert_false(loadout.switch_to(PRIMARY, SWAP_TIME), "nothing to switch to")
+	assert_eq(loadout.arsenal.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
+	assert_false(loadout.arsenal.switch_to(PRIMARY, SWAP_TIME, weapon), "nothing to switch to")
 
 
 func test_buying_a_primary_keeps_the_pistol() -> void:
 	weapon.ammo = 5
 	loadout.equip_weapon(SMG)
-	assert_eq(loadout.slots.active, PRIMARY, "a bought gun comes out in hand")
+	assert_eq(loadout.arsenal.slots.active, PRIMARY, "a bought gun comes out in hand")
 	assert_eq(loadout.weapon_index, SMG)
-	assert_eq(loadout.slots.weapon(SECONDARY), 0)
+	assert_eq(loadout.arsenal.slots.weapon(SECONDARY), 0)
 	assert_eq(weapon.ammo, catalog.weapon(SMG).magazine_size)
-	assert_true(loadout.switch_to(SECONDARY, SWAP_TIME))
+	assert_true(loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon))
 	assert_eq(weapon.ammo, 5, "the pistol kept its magazine")
 
 
 func test_switching_keeps_each_magazine_and_waits() -> void:
 	loadout.equip_weapon(SMG)
 	weapon.ammo = 7
-	assert_true(loadout.switch_to(SECONDARY, SWAP_TIME))
+	assert_true(loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon))
 	assert_eq(loadout.weapon_index, 0)
 	assert_eq(weapon.ammo, catalog.weapon(0).magazine_size, "never-fired pistol: full")
 	assert_almost_eq(weapon.cooldown_left, SWAP_TIME, 0.0001)
 	assert_false(weapon.can_fire(), "swap delay")
 	weapon.ammo = 3
-	assert_true(loadout.switch_to(PRIMARY, SWAP_TIME))
+	assert_true(loadout.arsenal.switch_to(PRIMARY, SWAP_TIME, weapon))
 	assert_eq(weapon.ammo, 7, "SMG came back with what it had")
-	assert_true(loadout.switch_to(SECONDARY, SWAP_TIME))
+	assert_true(loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon))
 	assert_eq(weapon.ammo, 3, "and so did the pistol")
 
 
@@ -73,15 +73,15 @@ func test_switching_cancels_a_reload() -> void:
 	weapon.ammo = 1
 	weapon.start_reload()
 	assert_true(weapon.is_reloading())
-	loadout.switch_to(SECONDARY, SWAP_TIME)
-	loadout.switch_to(PRIMARY, SWAP_TIME)
+	loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon)
+	loadout.arsenal.switch_to(PRIMARY, SWAP_TIME, weapon)
 	assert_false(weapon.is_reloading())
 	assert_eq(weapon.ammo, 1, "no free reload from swapping")
 
 
 func test_can_fire_again_after_the_swap_time() -> void:
 	loadout.equip_weapon(SMG)
-	loadout.switch_to(SECONDARY, SWAP_TIME)
+	loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon)
 	var tick: float = 1.0 / 60.0
 	var ticks: int = 0
 	while not weapon.step(tick, true, false):
@@ -95,9 +95,9 @@ func test_can_fire_again_after_the_swap_time() -> void:
 func test_switching_to_the_slot_in_hand_or_an_empty_one_does_nothing() -> void:
 	loadout.equip_weapon(SMG)
 	weapon.ammo = 4
-	assert_false(loadout.switch_to(PRIMARY, SWAP_TIME))
-	assert_false(loadout.switch_to(UTILITY, SWAP_TIME))
-	assert_false(loadout.switch_to(9, SWAP_TIME))
+	assert_false(loadout.arsenal.switch_to(PRIMARY, SWAP_TIME, weapon))
+	assert_false(loadout.arsenal.switch_to(UTILITY, SWAP_TIME, weapon))
+	assert_false(loadout.arsenal.switch_to(9, SWAP_TIME, weapon))
 	assert_eq(weapon.ammo, 4)
 	assert_almost_eq(weapon.cooldown_left, 0.0, 0.0001)
 
@@ -105,10 +105,10 @@ func test_switching_to_the_slot_in_hand_or_an_empty_one_does_nothing() -> void:
 func test_a_new_primary_replaces_the_old_one() -> void:
 	loadout.equip_weapon(SMG)
 	loadout.equip_weapon(SHOTGUN)
-	assert_eq(loadout.slots.weapon(PRIMARY), SHOTGUN)
-	assert_false(loadout.slots.holds(SMG))
-	assert_eq(loadout.held_in_slot_of(SMG), SHOTGUN)
-	assert_eq(loadout.held_in_slot_of(0), 0)
+	assert_eq(loadout.arsenal.slots.weapon(PRIMARY), SHOTGUN)
+	assert_false(loadout.arsenal.slots.holds(SMG))
+	assert_eq(loadout.arsenal.held_in_slot_of(SMG), SHOTGUN)
+	assert_eq(loadout.arsenal.held_in_slot_of(0), 0)
 
 
 func test_upgrades_apply_to_both_guns() -> void:
@@ -116,39 +116,43 @@ func test_upgrades_apply_to_both_guns() -> void:
 	loadout.add_level(0)  # Damage
 	var smg: WeaponData = catalog.weapon(SMG)
 	assert_eq(weapon.weapon_data.damage, smg.damage + smg.damage_per_level)
-	loadout.switch_to(SECONDARY, SWAP_TIME)
+	loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon)
 	var pistol: WeaponData = catalog.weapon(0)
 	assert_eq(weapon.weapon_data.damage, pistol.damage + pistol.damage_per_level)
 
 
 func test_equip_only_leaves_one_gun() -> void:
 	loadout.equip_weapon(SMG)
-	loadout.equip_only(0)
+	loadout.arsenal.equip_only(0)
 	assert_eq(loadout.weapon_index, 0)
-	assert_eq(loadout.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
-	loadout.equip_only(SHOTGUN)
-	assert_eq(loadout.slots.weapon(SECONDARY), WeaponSlots.EMPTY, "Gun Game: ladder gun only")
-	assert_false(loadout.switch_to(SECONDARY, SWAP_TIME))
+	assert_eq(loadout.arsenal.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
+	loadout.arsenal.equip_only(SHOTGUN)
+	assert_eq(
+		loadout.arsenal.slots.weapon(SECONDARY), WeaponSlots.EMPTY, "Gun Game: ladder gun only"
+	)
+	assert_false(loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon))
 
 
 func test_reset_goes_back_to_the_pistol_alone() -> void:
 	loadout.equip_weapon(SMG)
 	loadout.reset()
 	assert_eq(loadout.weapon_index, 0)
-	assert_eq(loadout.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
+	assert_eq(loadout.arsenal.slots.weapon(PRIMARY), WeaponSlots.EMPTY)
 
 
 func test_owner_snapshot_restores_every_slot() -> void:
 	loadout.equip_weapon(SMG)
 	weapon.ammo = 6
-	loadout.switch_to(SECONDARY, SWAP_TIME)
-	var state := WeaponSlots.from_state(
-		loadout.slots.weapons, loadout.slots.active, loadout.slots.ammo
-	)
+	loadout.arsenal.switch_to(SECONDARY, SWAP_TIME, weapon)
+	var slots: WeaponSlots = loadout.arsenal.slots
+	var saved_weapons: PackedByteArray = slots.weapons.duplicate()
+	var saved_ammo: PackedInt32Array = slots.ammo.duplicate()
+	var saved_active: int = slots.active
 	loadout.reset()
-	loadout.load_state(0, loadout.levels, state)
-	assert_eq(loadout.slots.weapon(PRIMARY), SMG)
-	assert_true(loadout.switch_to(PRIMARY, SWAP_TIME))
+	var changed: bool = loadout.arsenal.load_slots(saved_weapons, saved_active, saved_ammo)
+	assert_false(changed, "the pistol is in hand on both sides")
+	assert_eq(loadout.arsenal.slots.weapon(PRIMARY), SMG)
+	assert_true(loadout.arsenal.switch_to(PRIMARY, SWAP_TIME, weapon))
 	assert_eq(weapon.ammo, 6)
 
 
@@ -204,12 +208,14 @@ func test_unknown_slot_values_mean_no_switch() -> void:
 func test_a_held_slot_cant_be_bought_again() -> void:
 	loadout.equip_weapon(SMG)
 	var problem: String = ShopRules.check_weapon(
-		true, catalog, SMG, loadout.held_in_slot_of(SMG), 99999
+		true, catalog, SMG, loadout.arsenal.held_in_slot_of(SMG), 99999
 	)
 	assert_eq(problem, "Already equipped.")
-	var pistol: String = ShopRules.check_weapon(true, catalog, 0, loadout.held_in_slot_of(0), 99999)
+	var pistol: String = ShopRules.check_weapon(
+		true, catalog, 0, loadout.arsenal.held_in_slot_of(0), 99999
+	)
 	assert_eq(pistol, "Already equipped.", "the pistol is still in its slot")
 	var other: String = ShopRules.check_weapon(
-		true, catalog, SHOTGUN, loadout.held_in_slot_of(SHOTGUN), 99999
+		true, catalog, SHOTGUN, loadout.arsenal.held_in_slot_of(SHOTGUN), 99999
 	)
 	assert_eq(other, "")
