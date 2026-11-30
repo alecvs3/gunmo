@@ -2,17 +2,20 @@ extends GutTest
 ## The shop's looks: which purchase pops, how gun pictures fit their card, how wide the dots are.
 
 
-func _seen(weapon: int, levels: Array[int]) -> ShopSeen:
+## Pistol in the secondary slot, `primary` in the primary one (WeaponSlots.EMPTY = none).
+func _seen(primary: int, levels: Array[int]) -> ShopSeen:
 	var seen := ShopSeen.new()
-	seen.weapon_index = weapon
+	seen.slot_weapons = PackedByteArray([primary, 0, WeaponSlots.EMPTY])
 	seen.levels = levels
 	return seen
 
 
 func test_only_a_confirmed_purchase_pops() -> void:
-	var before: ShopSeen = _seen(0, [1, 0] as Array[int])
-	assert_eq(before.weapon_bought(_seen(0, [1, 0] as Array[int])), -1, "nothing changed")
+	var before: ShopSeen = _seen(WeaponSlots.EMPTY, [1, 0] as Array[int])
+	var same: ShopSeen = _seen(WeaponSlots.EMPTY, [1, 0] as Array[int])
+	assert_eq(before.weapon_bought(same), -1, "nothing changed")
 	assert_eq(before.weapon_bought(_seen(2, [1, 0] as Array[int])), 2, "a new gun")
+	assert_eq(_seen(1, [] as Array[int]).weapon_bought(_seen(2, [] as Array[int])), 2, "replaced")
 	assert_true(before.level_bought(_seen(0, [1, 1] as Array[int]), 1), "a new level")
 	assert_false(before.level_bought(_seen(0, [1, 1] as Array[int]), 0), "another upgrade")
 	assert_false(before.level_bought(_seen(0, [0, 0] as Array[int]), 0), "a reset is no purchase")
@@ -46,3 +49,8 @@ func test_dots_width() -> void:
 	assert_eq(ShopPips.width_for(1), ShopPips.DOT)
 	assert_eq(ShopPips.width_for(5), 5 * ShopPips.DOT + 4 * ShopPips.GAP)
 	assert_eq(ShopPips.width_for(0), 0.0)
+
+
+func test_slots_strip_shows_holstered_ammo() -> void:
+	assert_eq(WeaponSlotsHud.holstered_ammo(WeaponSlots.FULL), "full", "never fired")
+	assert_eq(WeaponSlotsHud.holstered_ammo(7), "7")

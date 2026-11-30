@@ -1,7 +1,8 @@
 class_name BotShopping
 extends RefCounted
-## What a bot buys between waves, by simple rules (pure, tested): the dearest gun it can afford
-## that costs more than the one it holds; otherwise the cheapest next upgrade level it can
+## What a bot buys between waves, by simple rules (pure, tested): the dearest primary gun it can
+## afford that costs more than the primary it carries (never a secondary, never re-equipping an
+## owned gun: those are all cheaper); otherwise the cheapest next upgrade level it can
 ## afford. In Waves it also raises its pet (each bot has its own favourite) whenever the next
 ## tier costs no more than twice the cheapest upgrade. Every choice is a purchase ShopRules
 ## allows. The host sends it through the same
@@ -9,10 +10,11 @@ extends RefCounted
 
 
 ## [kind, index] to buy (ShopRules.KIND_*), or [] for nothing.
+## `primary` is the gun in the bot's primary slot (WeaponSlots.EMPTY when none).
 static func choose(
-	catalog: ShopCatalog, weapon_index: int, levels: PackedByteArray, credits: int
+	catalog: ShopCatalog, primary: int, levels: PackedByteArray, credits: int
 ) -> Array[int]:
-	var weapon: int = _best_weapon(catalog, weapon_index, credits)
+	var weapon: int = _best_weapon(catalog, primary, credits)
 	if weapon >= 0:
 		return [ShopRules.KIND_WEAPON, weapon]
 	var upgrade: int = _cheapest_upgrade(catalog, levels, credits)
@@ -26,6 +28,8 @@ static func _best_weapon(catalog: ShopCatalog, current: int, credits: int) -> in
 	var best: int = -1
 	var best_price: int = held_price
 	for index in catalog.weapons.size():
+		if catalog.weapons[index].slot != WeaponData.Slot.PRIMARY:
+			continue
 		if not ShopRules.check_weapon(true, catalog, index, current, credits).is_empty():
 			continue
 		var price: int = catalog.weapons[index].price

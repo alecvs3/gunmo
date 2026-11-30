@@ -51,6 +51,7 @@ func capture() -> PlayerNetState:
 	state.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
 	state.active_slot = loadout.arsenal.slots.active
 	state.slot_ammo = loadout.arsenal.slots.ammo.duplicate()
+	state.owned_weapons = loadout.arsenal.owned
 	state.upgrade_levels = loadout.levels.duplicate()
 	state.credits = wallet.credits
 	state.path_owned = loadout.path.owned_mask.duplicate()

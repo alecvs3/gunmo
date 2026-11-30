@@ -34,14 +34,16 @@ static func check_upgrade(
 
 
 ## "" if the weapon may be bought, otherwise why not. `current_index` is the gun already in the
-## slot this weapon goes in (PlayerLoadout.held_in_slot_of).
+## slot this weapon goes in (PlayerArsenal.held_in_slot_of); an `owned` gun (bought earlier this
+## run, PlayerArsenal.owns) is equipped again for free.
 static func check_weapon(
 	shop_open: bool,
 	catalog: ShopCatalog,
 	index: int,
 	current_index: int,
 	credits: int,
-	discount: float = 1.0
+	discount: float = 1.0,
+	owned: bool = false
 ) -> String:
 	if not shop_open:
 		return "The shop is only open between waves."
@@ -49,9 +51,16 @@ static func check_weapon(
 		return "No such weapon."
 	if index == current_index:
 		return "Already equipped."
-	if credits < weapon_price(catalog, index, discount):
+	if credits < weapon_cost(catalog, index, discount, owned):
 		return "Not enough credits."
 	return ""
+
+
+## What equipping the weapon takes from the wallet: nothing for an owned gun.
+static func weapon_cost(
+	catalog: ShopCatalog, index: int, discount: float = 1.0, owned: bool = false
+) -> int:
+	return 0 if owned else weapon_price(catalog, index, discount)
 
 
 static func weapon_price(catalog: ShopCatalog, index: int, discount: float = 1.0) -> int:

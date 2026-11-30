@@ -13,6 +13,7 @@ const NOT_PUBLIC: Array[String] = [
 	"PlayerNetState.move_velocity",
 	"PlayerNetState.knockback",
 	"PlayerNetState.ammo",
+	"PlayerNetState.owned_weapons",
 	"PlayerNetState.cooldown_left",
 	"PlayerNetState.reload_left",
 	"PlayerNetState.last_command",

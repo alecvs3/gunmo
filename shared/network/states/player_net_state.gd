@@ -11,8 +11,8 @@ const FLAG_PROTECTED: int = 2
 ## + 2 x u16 kills/deaths + 2 x u8 tier/tier kills + u16 max health + u16 shield
 ## + 2 x u8 downed + 3 x u8 pet (pet, tier, branch) + 2 x u16 buffs + u8 aura_flags
 ## + 16 B Path owned mask + u8 Cores + u8 Path steps used
-## + 3 x u8 slot weapons + u8 active slot + 3 x u16 holstered ammo.
-const SIZE: int = 131
+## + 3 x u8 slot weapons + u8 active slot + 3 x u16 holstered ammo + u32 owned guns.
+const SIZE: int = 135
 ## The public form, for everyone but the player's owner: f32 position + f32 aim + u16 health
 ## + u16 max health + u16 shield + u8 flags + u8 teleports + u8 weapon + i32 team
 ## + 2 x u16 + 2 x u8 score + 2 x u8 downed + 3 x u8 pet + 16 B Path owned mask.
@@ -44,6 +44,8 @@ var weapon_index: int = 0
 var slot_weapons := PackedByteArray()
 var active_slot: int = 0
 var slot_ammo := PackedInt32Array()
+## Owner only: the guns bought this run, one bit per catalog index (PlayerArsenal.owned).
+var owned_weapons: int = 0
 var credits: int = 0
 ## One byte per catalog upgrade (ShopCatalog.MAX_UPGRADES).
 var upgrade_levels := PackedByteArray()
@@ -161,6 +163,7 @@ func _encode_slots(buffer: StreamPeerBuffer) -> void:
 	for slot in WeaponSlots.COUNT:
 		var left: int = slot_ammo[slot] if slot < slot_ammo.size() else WeaponSlots.FULL
 		buffer.put_u16(clampi(left, 0, WeaponSlots.FULL))
+	buffer.put_u32(owned_weapons & 0xFFFFFFFF)
 
 
 func _decode_slots(buffer: StreamPeerBuffer) -> void:
@@ -169,6 +172,7 @@ func _decode_slots(buffer: StreamPeerBuffer) -> void:
 	active_slot = buffer.get_u8()
 	for slot in WeaponSlots.COUNT:
 		slot_ammo[slot] = buffer.get_u16()
+	owned_weapons = buffer.get_u32()
 
 
 func byte_size() -> int:
@@ -257,6 +261,7 @@ func copy() -> PlayerNetState:
 	duplicate.slot_weapons = slot_weapons.duplicate()
 	duplicate.active_slot = active_slot
 	duplicate.slot_ammo = slot_ammo.duplicate()
+	duplicate.owned_weapons = owned_weapons
 	duplicate.credits = credits
 	duplicate.upgrade_levels = upgrade_levels.duplicate()
 	duplicate.team_id = team_id

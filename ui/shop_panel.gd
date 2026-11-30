@@ -1,6 +1,7 @@
 class_name ShopPanel
 extends HudMenu
-## The shop (B): guns on the left, upgrades for the held gun on the right. Opening, closing and
+## The shop (B): guns on the left in a section per slot (Primary, Secondary, Utility; a section
+## with no guns is left out), upgrades for both guns on the right. Opening, closing and
 ## the look of the window come from HudMenu.
 ## Cards and buy buttons only *ask* to buy (EventBus.shop_purchase_requested); the host checks
 ## and applies. Credits, levels and the equipped weapon come from your own player's replicated
@@ -8,8 +9,11 @@ extends HudMenu
 
 const WEAPON_CARD: PackedScene = preload("res://ui/shop_weapon_card.tscn")
 const UPGRADE_ROW: PackedScene = preload("res://ui/shop_upgrade_row.tscn")
+const SECTION_TITLES: Array[String] = ["Primary", "Secondary", "Utility"]
+const SECTION_COLOR: Color = Color(0.55, 0.6, 0.66)
 
 var _catalog: ShopCatalog = ShopCatalog.load_default()
+## One card per catalog weapon, by catalog index.
 var _cards: Array[ShopWeaponCard] = []
 var _rows: Array[ShopUpgradeRow] = []
 ## What the last refresh showed (null = nothing yet, so opening the shop pops nothing).
@@ -63,18 +67,37 @@ func _on_opened(_player: Player) -> void:
 
 
 func _build_content(_into: PanelContainer) -> void:
-	for weapon in _catalog.weapons:
-		var card: ShopWeaponCard = WEAPON_CARD.instantiate()
-		_weapons_box.add_child(card)
-		card.show_weapon(weapon)
-		card.pressed.connect(_request.bind(ShopRules.KIND_WEAPON, _cards.size()))
-		_cards.append(card)
+	_cards.resize(_catalog.weapons.size())
+	for slot in WeaponSlots.COUNT:
+		_build_section(slot)
 	for i in mini(_catalog.upgrades.size(), ShopCatalog.MAX_UPGRADES):
 		var row: ShopUpgradeRow = UPGRADE_ROW.instantiate()
 		_upgrades_box.add_child(row)
 		row.show_upgrade(_catalog.upgrades[i], 0, _catalog.weapon(0), false)
 		row.buy_pressed.connect(_request.bind(ShopRules.KIND_UPGRADE, i))
 		_rows.append(row)
+
+
+## The title and cards of the guns that go in `slot` (nothing when no gun does).
+func _build_section(slot: int) -> void:
+	var flow: HFlowContainer = null
+	for i in _catalog.weapons.size():
+		if _catalog.weapons[i].slot != slot:
+			continue
+		if flow == null:
+			var title := Label.new()
+			title.text = SECTION_TITLES[slot]
+			title.add_theme_color_override("font_color", SECTION_COLOR)
+			_weapons_box.add_child(title)
+			flow = HFlowContainer.new()
+			flow.add_theme_constant_override("h_separation", 8)
+			flow.add_theme_constant_override("v_separation", 8)
+			_weapons_box.add_child(flow)
+		var card: ShopWeaponCard = WEAPON_CARD.instantiate()
+		flow.add_child(card)
+		card.show_weapon(_catalog.weapons[i])
+		card.pressed.connect(_request.bind(ShopRules.KIND_WEAPON, i))
+		_cards[i] = card
 
 
 func _request(kind: int, index: int) -> void:
@@ -88,13 +111,14 @@ func _refresh(player: Player) -> void:
 	var held: WeaponData = _catalog.weapon(loadout.weapon_index)
 	var now := ShopSeen.from_loadout(loadout, _rows.size())
 	_credits_label.text = "%d credits" % credits
-	_upgrades_title.text = "Upgrades for your %s" % held.display_name
+	_upgrades_title.text = "Upgrades (both guns)"
+	var arsenal: PlayerArsenal = loadout.arsenal
 	for i in _cards.size():
-		var equipped: bool = loadout.arsenal.slots.holds(i)
+		var owned: bool = arsenal.owns(i)
 		var problem: String = ShopRules.check_weapon(
-			true, _catalog, i, loadout.arsenal.held_in_slot_of(i), credits
+			true, _catalog, i, arsenal.held_in_slot_of(i), credits, 1.0, owned
 		)
-		_cards[i].show_state(_catalog.weapons[i], equipped, problem.is_empty())
+		_cards[i].show_state(_catalog.weapons[i], arsenal.slots.holds(i), problem.is_empty(), owned)
 		if _seen != null and _seen.weapon_bought(now) == i:
 			_cards[i].pop()
 			_sound.play(_sounds.bought)

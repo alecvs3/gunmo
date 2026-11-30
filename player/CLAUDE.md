@@ -22,7 +22,7 @@ wallet, score, loadout.
 | `player_input_source.gd` | Owner: keys and mouse → one `InputCommand` per tick. `scripted` lets tests drive it |
 | `player_prediction.gd`, `own_player_drawing.gd` | Your own player: instant response, corrections eased out |
 | `player_loadout.gd` | The guns in each slot and upgrade levels → effective stats (`upgrades/player_stats.gd`) |
-| `player_arsenal.gd`, `weapon_slots.gd` | The guns a player carries (`PlayerLoadout.arsenal`): buying into a slot, switching, snapshots; `WeaponSlots` is the pure data (gun per slot, slot in hand, holstered magazines) |
+| `player_arsenal.gd`, `weapon_slots.gd` | The guns a player carries (`PlayerLoadout.arsenal`): buying into a slot, switching, owned guns (Waves: bought this run, free to re-equip; `reset` forgets them), snapshots; `WeaponSlots` is the pure data (gun per slot, slot in hand, holstered magazines) |
 | `player_camera.gd`, `player_spectate.gd` | Camera (plus screen shake through its `offset`: hurt, nearby blasts; `FeedbackData`), and watching a teammate once out (a downed player keeps its own camera) |
 | `fair_view.gd` | Every window shape sees the same world box (`PlayerData.view_size`): the camera's zoom, and where `ui/view_mask.gd` puts its bars |
 | `player_look.gd`, `character_look.gd`, `looks/` | The sprite per weapon pose and where its barrel ends |

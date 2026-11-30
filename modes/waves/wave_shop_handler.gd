@@ -48,7 +48,7 @@ func step_bots_shop(
 			if step_idx >= 0:
 				take_path_step(level, player.peer_id, step_idx, true, steps_limit)
 		var choice: Array[int] = BotShopping.choose(
-			loadout.catalog, loadout.weapon_index, loadout.levels, player.get_wallet().credits
+			loadout.catalog, loadout.arsenal.primary(), loadout.levels, player.get_wallet().credits
 		)
 		var pet_choice: int = BotShopping.pet_tier_to_buy(
 			loadout, player.get_wallet().credits, absi(player.peer_id) % loadout.pets.pets.size()
@@ -109,13 +109,20 @@ func buy(level: Level, peer_id: int, kind: int, index: int, shop_open: bool) -> 
 		wallet.spend(ShopRules.price(loadout.catalog, kind, index, loadout.level(index), disc))
 		loadout.add_level(index)
 	else:
-		var w_disc: float = (
-			loadout.path_mods.weapon_price_multiplier
-			* loadout.pet_mods.shop_discount
-			* loadout.shop_discount_aura
+		var owned: bool = loadout.arsenal.owns(index)
+		wallet.spend(
+			ShopRules.weapon_cost(loadout.catalog, index, _weapon_discount(loadout), owned)
 		)
-		wallet.spend(ShopRules.weapon_price(loadout.catalog, index, w_disc))
 		loadout.equip_weapon(index)
+
+
+## Path, pet and aura discounts on guns (1 = full price).
+static func _weapon_discount(loadout: PlayerLoadout) -> float:
+	return (
+		loadout.path_mods.weapon_price_multiplier
+		* loadout.pet_mods.shop_discount
+		* loadout.shop_discount_aura
+	)
 
 
 func _purchase_problem(
@@ -132,18 +139,14 @@ func _purchase_problem(
 			loadout.shop_price_multiplier()
 		)
 	if kind == ShopRules.KIND_WEAPON:
-		var w_disc: float = (
-			loadout.path_mods.weapon_price_multiplier
-			* loadout.pet_mods.shop_discount
-			* loadout.shop_discount_aura
-		)
 		return ShopRules.check_weapon(
 			shop_open,
 			catalog,
 			index,
 			loadout.arsenal.held_in_slot_of(index),
 			wallet.credits,
-			w_disc
+			_weapon_discount(loadout),
+			loadout.arsenal.owns(index)
 		)
 	if kind == ShopRules.KIND_PET:
 		return ShopRules.check_pet(

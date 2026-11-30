@@ -215,7 +215,7 @@ func load_state(held: int, state_levels: PackedByteArray) -> void:
 ## pass so max_health and weapon stats are current before health/weapon restore runs.
 func apply_snapshot(state: PlayerNetState) -> void:
 	var weapon_changed: bool = arsenal.load_slots(
-		state.slot_weapons, state.active_slot, state.slot_ammo
+		state.slot_weapons, state.active_slot, state.slot_ammo, state.owned_weapons
 	)
 	var dirty: bool = weapon_changed or state.upgrade_levels != levels
 	if state.upgrade_levels != levels:
