@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 14: FlashBudget, ScreenFx state machine, and Layer 5 ScreenFxLayer (`ui`, feat/boss-pr14-screen-fx)
+Added WCAG 2.2 FlashBudget limiter, pure ScreenFx state machine (6 s repeat immunity, 1.5 total-weight cap, comfort strength scaling), and Layer 5 ScreenFxLayer strictly beneath Layer 8 DangerOverlay.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 13: Pull ability (devour, rescue, spit-out, solo mercy) (`enemies`, feat/boss-pr13-pull)
 Added PullRules (2 s inhale, 4 s pull, 240 px spit-out, narrow-map clearance strength cap, interrupt threshold scaling, team-hero callouts) and PullAbility host runner with ForceFields early snap-shut, Listener first-victim mouth shut, and once-per-fight solo wave-20 mercy.
 - **Verified:** check.ps1 -Fast -Fix
