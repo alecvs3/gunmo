@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 13: Pull ability (devour, rescue, spit-out, solo mercy) (`enemies`, feat/boss-pr13-pull)
+Added PullRules (2 s inhale, 4 s pull, 240 px spit-out, narrow-map clearance strength cap, interrupt threshold scaling, team-hero callouts) and PullAbility host runner with ForceFields early snap-shut, Listener first-victim mouth shut, and once-per-fight solo wave-20 mercy.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 12: predicted deterministic ForceFields (`shared`, feat/boss-pr12-force-fields)
 Added shared/network/force_fields.gd for deterministic tick-indexed Pull force fields (0.7 speed-build scaling, personal PNR ring solver, 1.0 s rewind linger, 0.30 s early snap-shut lead, client_tick clamping) with host/client replay tests verifying < 8 px prediction error.
 - **Verified:** check.ps1 -Fast -Fix
