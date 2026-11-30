@@ -46,20 +46,19 @@ static func on_enemy_killed(
 	settings: MatchSettings,
 	powers: PetPowers = null
 ) -> void:
-	var killer: Player = level.player(killer_peer_id)
-	if killer == null:
-		return
-	killer.get_score().kills += 1
 	var chaser := enemy as ChaserEnemy
-	if chaser != null:
-		var mult: float = killer.get_loadout().path_mods.bounty_multiplier
-		var base_bounty: int = maxi(roundi(chaser.enemy_data.bounty * mult), 0)
-		var paid_bounty: int = (
-			powers.modify_bounty(killer, chaser, base_bounty) if powers != null else base_bounty
-		)
-		killer.get_wallet().add(maxi(paid_bounty, 0))
-		if chaser.enemy_data.is_boss():
-			WavePath.pay_boss(level.players(), settings, powers)
+	var killer: Player = level.player(killer_peer_id)
+	if killer != null:
+		killer.get_score().kills += 1
+		if chaser != null:
+			var mult: float = killer.get_loadout().path_mods.bounty_multiplier
+			var base_bounty: int = maxi(roundi(chaser.enemy_data.bounty * mult), 0)
+			var paid_bounty: int = (
+				powers.modify_bounty(killer, chaser, base_bounty) if powers != null else base_bounty
+			)
+			killer.get_wallet().add(maxi(paid_bounty, 0))
+	if chaser != null and chaser.enemy_data.is_boss():
+		WavePath.pay_boss(level.players(), settings, powers)
 
 
 static func _pay_clear_and_interest(

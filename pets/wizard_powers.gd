@@ -147,7 +147,7 @@ func _drop_rune(player: Player, data: WizardData, now: int) -> bool:
 	for enemy in _enemies_near(at, data.rune_radius):
 		enemy.status.slow(data.rune_slow, now + _ticks(data.rune_seconds), now)
 		var pull: Vector2 = enemy.global_position.direction_to(at) * 24.0
-		enemy.global_position += pull
+		enemy.displace(pull)
 	PetEffects.broadcast(
 		PetEffects.Kind.RUNE, PackedVector2Array([at]), data.rune_radius, data.rune_seconds
 	)
