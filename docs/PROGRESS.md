@@ -119,6 +119,10 @@ Added foster_profile.tres (4 acts: Welcome, Dinner, Seconds, Empty Nest), Foster
 Added ShieldRules (per-player HP scaling, 60% second shield, 12-add reward cap, max 32 called cap, accelerating swarm cadence), ShieldAbility host runner (Vulnerable 4 s on break, zero stalemate via DamageGate 60 s forced break), and ShieldFx procedural hex glass dome + shatter burst.
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp live match integration, ForceFields, SquadScaling, and MainMenu Boss Rehearsal (`modes`, feat/boss-live-integration)
+Wired BossMatchController into WaveMode (attaching BossDirector, BossStage, DangerOverlay, ScreenFxLayer, BossAudio, StrikeFx, ShieldFx, ActTransitionFx, BossIntroCard, and Foster/Listener/Understudy procedural looks on Wave 10/20/25), wired ForceFields into Player.simulate(), wired 1P-4P SquadScaling into WaveSpawner, updated BossBar with Act/Shield/EXPOSED state, and added 3 Boss Rehearsal modes directly to MainMenu.
+- **Verified:** check.ps1 -Fast -Fix + full GUT test suite
+
 ### 2026-11-28 — Phase 3 AI-Native Game Architecture: God-Hub Decomposition, Auto-Protocol & ContentRegistry (`shared`, phase-3-ai-native-arch)
 Replaced manual Handshake.PROTOCOL bumps with deterministic auto-hashed Handshake.protocol() over wire-format scripts; added ContentRegistry for deterministic .tres discovery (auto-discovering bosses in tests) and lightweight StatModifiers/TagSet; decomposed chaser.gd (626->251 LOC, fan_out 31->14), wave_mode.gd (451->245 LOC, fan_out 27->11), player.gd (389->295 LOC, fan_out 32->14), bot_controller.gd (382->316 LOC), and net_overlay.gd, zeroing tools/arch_lint_baseline.json across the entire codebase.
 - **Verified:** check.ps1 (full GUT + zero-baseline arch_lint + tooling tests + lint + format) + multiplayer smoke scenarios A-E
