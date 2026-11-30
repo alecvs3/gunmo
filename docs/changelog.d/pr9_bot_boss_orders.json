@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr9-bot-orders",
+  "title": "Boss revamp PR 9: generic BotBossOrders for boss danger zones",
+  "area": "bots",
+  "summary": "Added pure BotBossOrders (leave, stay_out, focus, hold_fire, bait, keep_distance) driven solely by BossDirector's published danger zones so bots react to Strike, Pull, Shield, Hold Your Fire, and Live Wire without boss-specific bot code.",
+  "verified": "check.ps1 -Fast -Fix"
+}
