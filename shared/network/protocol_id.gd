@@ -6,7 +6,8 @@ extends RefCounted
 
 const HASHES: Dictionary = {
 	"autoloads/network_manager.gd": "e71aeb1c8adf",
-	"enemies/chaser.tscn": "ed8eb68f7a21",
+	"enemies/boss/boss_events.gd": "c007d4a51e87",
+	"enemies/chaser.tscn": "4f3035bf7a84",
 	"modes/game_mode.gd": "e80d07a39815",
 	"modes/gun_game/gun_game_mode.gd": "99f538ab49e0",
 	"modes/gun_game/gun_game_mode.tscn": "0eb46264785b",
