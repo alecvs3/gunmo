@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "#293",
+  "title": "Tanky enemies have less health, so waves bring more of them",
+  "area": "enemies",
+  "summary": "Lowered max health on the enemies #281 had roughly tripled: Tank 2145 to 1500, Brute 725 to 545, Shielder 495 to 370, Charger 475 to 355, Shooter 230 to 185. Waves are still built to the same difficulty target, so the composer adds more enemies on its own: about 14% more over a run (seed 1, duo), mostly from wave 9 on. Credits by wave 22 stay inside the balance test's range.",
+  "verified": "wave_report before/after, check.ps1 -Changed"
+}

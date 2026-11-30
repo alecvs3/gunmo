@@ -134,7 +134,10 @@ func test_role_shares_pull_toward_their_role() -> void:
 		var enemies: Array[EnemyData] = _plan(4, seed_value)
 		shooters += enemies.count(shooter)
 		grunts += enemies.count(grunt)
-	assert_gt(shooters, grunts, "the ranged role gets most of the wave")
+	# Shares are measured in solo difficulty (WaveDraft._weight), not head count.
+	var ranged: float = shooters * model.solo(shooter)
+	var frontline: float = grunts * model.solo(grunt)
+	assert_gt(ranged, frontline, "the ranged role gets most of the wave")
 
 
 func test_every_default_wave_lands_near_its_target() -> void:
