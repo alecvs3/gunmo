@@ -273,7 +273,10 @@ func _damage(hitbox: HitboxComponent, at: Vector2) -> bool:
 		if shot.damage_resolver.is_valid()
 		else shot.damage
 	)
-	var landed: bool = hitbox.hit(dmg, shot.shooter_id, push, shot.damage_type, shot.direction)
+	var origin: int = HitOrigin.Type.ENEMY if shot.shooter_id < 0 else HitOrigin.Type.GUN
+	var landed: bool = hitbox.hit(
+		dmg, shot.shooter_id, push, shot.damage_type, shot.direction, origin
+	)
 	hit_landed.emit(self, at, hitbox)
 	return landed
 

@@ -202,7 +202,7 @@ func _strike_due(now: int) -> void:
 		for enemy in still_standing(strike[2]):
 			var boss: bool = enemy.enemy_data.is_boss()
 			var damage: int = WizardRules.tempest_damage(wizard[0], enemy.max_health(), boss)
-			_deal(enemy, damage, int(strike[1]), wizard[0])
+			_deal(enemy, damage, int(strike[1]), wizard[0], HitOrigin.Type.PET_PERCENT)
 			var sky: Vector2 = enemy.global_position + Vector2(0, -220)
 			PetEffects.broadcast(
 				PetEffects.Kind.ARC, PackedVector2Array([sky, enemy.global_position]), 0.0, 0.3
@@ -218,9 +218,15 @@ static func still_standing(marked: Array) -> Array[ChaserEnemy]:
 	return standing
 
 
-func _deal(enemy: ChaserEnemy, damage: int, owner_id: int, data: WizardData) -> void:
+func _deal(
+	enemy: ChaserEnemy,
+	damage: int,
+	owner_id: int,
+	data: WizardData,
+	origin: int = HitOrigin.Type.PET
+) -> void:
 	_dealing = true
-	enemy.hitbox().hit(damage, owner_id, Vector2.ZERO, data.damage_type)
+	enemy.hitbox().hit(damage, owner_id, Vector2.ZERO, data.damage_type, Vector2.ZERO, origin)
 	_dealing = false
 
 

@@ -45,12 +45,13 @@ func hit(
 	source_id: int,
 	push: Vector2 = Vector2.ZERO,
 	damage_type: int = DamageType.Type.KINETIC,
-	incoming: Vector2 = Vector2.ZERO
+	incoming: Vector2 = Vector2.ZERO,
+	origin: int = HitOrigin.Type.UNKNOWN
 ) -> bool:
 	if incoming != Vector2.ZERO and guard.is_valid() and guard.call(incoming):
 		return false
 	if health != null:
-		health.take_damage(damage, source_id, damage_type)
+		health.take_damage(damage, source_id, damage_type, origin)
 	if knockback != null and multiplayer.is_server():
 		knockback.apply(push)
 	return true

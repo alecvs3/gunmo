@@ -254,7 +254,14 @@ func _tick_barrage(player: Player, data: BankerData, now: int) -> void:
 	for e in enemies:
 		if e.global_position.distance_to(at) <= data.barrage_radius:
 			var dmg: int = BankerRules.barrage_damage(data, credits, e.enemy_data.is_boss())
-			e.hitbox().hit(dmg, player.peer_id, Vector2.ZERO, data.damage_type)
+			e.hitbox().hit(
+				dmg,
+				player.peer_id,
+				Vector2.ZERO,
+				data.damage_type,
+				Vector2.ZERO,
+				HitOrigin.Type.PET
+			)
 			if e.is_queued_for_deletion():
 				player.get_wallet().add(
 					roundi(e.enemy_data.bounty * (data.barrage_jackpot_mult - 1.0))

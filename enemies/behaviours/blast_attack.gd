@@ -60,7 +60,14 @@ func blast(at: Vector2, own: HitboxComponent, hurts_players: bool, source_id: in
 		if reaches(at, hitbox.center()):
 			var away: Vector2 = at.direction_to(hitbox.center())
 			var damage: int = damage_to(hitbox.team)
-			hitbox.hit(damage, source_id, away * knockback, DamageType.Type.BLAST, away)
+			hitbox.hit(
+				damage,
+				source_id,
+				away * knockback,
+				DamageType.Type.BLAST,
+				away,
+				HitOrigin.Type.ENEMY
+			)
 	EventBus.blast_requested.emit(at, radius)
 
 

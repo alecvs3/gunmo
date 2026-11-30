@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr3-hit-origin",
+  "title": "Boss revamp PR 3: HitOrigin tagging and HealthComponent damage filter",
+  "area": "shared",
+  "summary": "Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and HealthComponent.take_damage(), added HealthComponent.damage_filter (which suppresses damaged signals when returning <= 0 so absorbed boss hits do not fire ON_HIT procs), and tagged all 17 non-test .hit() call sites.",
+  "verified": "check.ps1 -Fast -Fix"
+}

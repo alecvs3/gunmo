@@ -165,5 +165,12 @@ func _apply_blast_nova(player: Player, proc: CombatProcEffect, at: Vector2) -> v
 		if enemy == null or enemy.is_queued_for_deletion():
 			continue
 		if enemy.global_position.distance_to(at) <= proc.radius:
-			enemy.hitbox().hit(dmg, player.peer_id, Vector2.ZERO, DamageType.Type.BLAST)
+			enemy.hitbox().hit(
+				dmg,
+				player.peer_id,
+				Vector2.ZERO,
+				DamageType.Type.BLAST,
+				Vector2.ZERO,
+				HitOrigin.Type.PATH_PROC
+			)
 	EventBus.blast_requested.emit(at, proc.radius)

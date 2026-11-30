@@ -153,7 +153,9 @@ func _cover(player: Player, data: SoldierData, tier: int, branch: int, now: int)
 	_cover_shots[player.peer_id] = shots
 	for _i in bursts:
 		if not target.is_queued_for_deletion():
-			target.hitbox().hit(damage, player.peer_id, Vector2.ZERO, dmg_type)
+			target.hitbox().hit(
+				damage, player.peer_id, Vector2.ZERO, dmg_type, Vector2.ZERO, PET_HIT_ORIGIN
+			)
 	if tier >= SoldierRules.LAST_STAND and shots % 3 == 0:
 		_micro_rocket(player, target.global_position, damage)
 	var muzzle: Vector2 = player.global_position + PET_OFFSET
@@ -167,7 +169,14 @@ func _micro_rocket(player: Player, at: Vector2, damage: int) -> void:
 		var enemy := node as ChaserEnemy
 		if enemy != null and not enemy.is_queued_for_deletion():
 			if enemy.global_position.distance_to(at) <= 85.0:
-				enemy.hitbox().hit(damage, player.peer_id, Vector2.ZERO, DamageType.Type.BLAST)
+				enemy.hitbox().hit(
+					damage,
+					player.peer_id,
+					Vector2.ZERO,
+					DamageType.Type.BLAST,
+					Vector2.ZERO,
+					PET_HIT_ORIGIN
+				)
 
 
 func _call_airstrike(owner: Player, data: SoldierData, now: int) -> void:
@@ -223,7 +232,14 @@ func _strike_due(now: int) -> void:
 				var damage: int = SoldierRules.airstrike_damage(
 					data, wave, enemy.enemy_data.is_boss()
 				)
-				enemy.hitbox().hit(damage, int(strike[1]), Vector2.ZERO, data.damage_type)
+				enemy.hitbox().hit(
+					damage,
+					int(strike[1]),
+					Vector2.ZERO,
+					data.damage_type,
+					Vector2.ZERO,
+					PET_HIT_ORIGIN
+				)
 	_pending = still
 
 

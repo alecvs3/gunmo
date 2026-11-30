@@ -3,6 +3,8 @@ extends RefCounted
 ## Base interface for host-only pet ability modules managed by PetPowers.
 ## Subclasses override only the hooks they need; defaults are no-ops.
 
+const PET_HIT_ORIGIN: int = HitOrigin.Type.PET
+
 
 func on_wave_started(_wave: int, _planned_health: int) -> void:
 	pass
