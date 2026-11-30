@@ -273,6 +273,7 @@ func apply_net_state(state: NetState) -> void:
 ## Owner client: the host's verdict on where we are; prediction reconciles with it.
 func receive_authoritative_state(_tick: int, state: NetState) -> void:
 	_prediction.on_server_state(state)
+	_prediction.show_first_state_if_paused(self)
 
 
 ## Owner client: jump back to the host's state before replaying unconfirmed commands.

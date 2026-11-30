@@ -79,6 +79,13 @@ static func is_local_stall(delta: float, threshold: float) -> bool:
 ## Runs before every other physics node, so the whole tick sees the same number.
 func _ready() -> void:
 	process_physics_priority = -100
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+## The host paused the match: no tick passed, and the silence since isn't the network's.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		forget_arrivals(Time.get_ticks_usec() / 1000000.0)
 
 
 func _physics_process(_delta: float) -> void:
@@ -106,6 +113,12 @@ func reset() -> void:
 	_one_way = 0.0
 	ran_dry_count = 0
 	snapshot_jitter.reset()
+
+
+## Client: measure snapshot arrivals afresh from `now_seconds`.
+func forget_arrivals(now_seconds: float) -> void:
+	snapshot_jitter.reset()
+	_last_arrival = now_seconds
 
 
 func is_synced() -> bool:
