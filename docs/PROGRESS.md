@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 17: Blackout ability and Layer 5 BlackoutFx (`enemies`, feat/boss-pr17-blackout)
+Added BlackoutAbility (12 s darkness, decaying shot-noise tracker hunting the loudest shooter, 40 dmg + Dread bite) and Layer 5 BlackoutFx (200 px / 350 px reduced_darkness sight radius, 320 px muzzle-flash cutouts, strictly below Layer 8 DangerOverlay).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 16: The Click, Hold Your Fire, and RotatingShieldRules (`enemies`, feat/boss-pr16-click-hold-fire)
 Added TheClickAbility (counts cancelled reloads and weapon swaps, 4 s silent fallback to loudest shooter, 3.5 s wall-slam stun with diminishing returns), HoldYourFireAbility (+40% dmg open window, 15-bolt cap per player, ORDER_HOLD_FIRE for bots), and RotatingShieldRules.
 - **Verified:** check.ps1 -Fast -Fix
