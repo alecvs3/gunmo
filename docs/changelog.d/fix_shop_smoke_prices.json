@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-30",
+  "pr": "test/shop-smoke-prices-283",
+  "title": "Smoke D buys the Healer at the catalog's prices",
+  "area": "tools",
+  "summary": "The shop smoke test still bought the Wizard at its old prices (200/400; 300/650 since the radial Path), so the host refused tier 2 and the scenario failed on main. It now adopts the Healer and reads both tier prices from the pet catalog, and gives the test Rally the Soldier's current four values.",
+  "verified": "check.ps1 -Changed -Smoke (smoke D)"
+}
