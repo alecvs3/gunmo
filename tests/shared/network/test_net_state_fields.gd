@@ -23,10 +23,16 @@ const NOT_PUBLIC: Array[String] = [
 	"PlayerNetState.aura_flags",
 	"PlayerNetState.cores",
 	"PlayerNetState.path_steps_used",
+	# One piece per snapshot (test_path_mask.gd checks that the pieces add up).
+	"PlayerNetState.path_owned",
 ]
+## Fields only the public form carries.
+const PUBLIC_ONLY: Array[String] = ["PlayerNetState.path_piece"]
 const KINDS: Array[int] = [NetKinds.PLAYER, NetKinds.ENEMY, NetKinds.MATCH]
 ## Integer fields packed into fewer bits: "Class.field" -> how many values fit.
-const NARROW: Dictionary = {"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32}
+const NARROW: Dictionary = {
+	"EnemyNetState.status": 8, "EnemyNetState.telegraph": 32, "PlayerNetState.path_piece": 4
+}
 
 var _rng := RandomNumberGenerator.new()
 
@@ -51,6 +57,8 @@ func test_every_field_survives_encode_and_decode() -> void:
 		var back: NetState = NetKinds.make_state(kind)
 		back.decode(NetCodec.buffer_from(buffer.data_array))
 		for field in fields:
+			if "%s.%s" % [label, field] in PUBLIC_ONLY:
+				continue
 			assert_eq(back.get(field), state.get(field), "%s.%s round trip" % [label, field])
 
 

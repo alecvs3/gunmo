@@ -1,8 +1,10 @@
 extends "res://tests/net/smoke_script.gd"
 ## Headless stress test and performance budget: a host and a client, plus 6 bots, so 8
 ## players, each with a tier-5 pet, fire at up to 40 enemies at once
-## (tests/net/data/stress_match.tres). Players can't die, so the fight never stops. After a
-## warm-up it samples every frame for MEASURE_SECONDS:
+## (tests/net/data/stress_match.tres). The wave is sized for the players there when it starts,
+## so the lobby waits until all 8 are in and the two humans ready up (a race once let the wave
+## start with 1 player on fast PCs and 8 on CI). Players can't die, so the fight never stops.
+## After a warm-up it samples every frame for MEASURE_SECONDS:
 ##   host    game-logic time per physics tick (every node's _physics_process, measured between
 ##           a probe that runs first and one that runs last), enemies alive, shots fired per
 ##           second, bytes sent per second
@@ -18,13 +20,15 @@ extends "res://tests/net/smoke_script.gd"
 const WATCHDOG_EXTRA_SECONDS: float = 90.0
 const MATCH_PATH: String = "res://tests/net/data/stress_match.tres"
 const BOTS: int = 6
+## The host, the client and the bots: the wave must be built for all of them.
+const PLAYERS: int = BOTS + 2
 const PET_TIERS: int = 5
 const WARM_UP_SECONDS: float = 6.0
 const MEASURE_SECONDS: float = 12.0
 ## Budgets. A 60 Hz tick has 16.7 ms; the host must leave room for rendering, the physics
 ## server and the OS. Measured on Alex's PC (M5 foundations): p95 about 4.6 ms; CI runners are
 ## slower, hence the headroom. Download: 64 KB/s since the Path (#159) put each player's owned
-## nodes in the public snapshot (8 bytes x 8 players x 60 Hz, about 3.9 KB/s more).
+## nodes in the public snapshot (now one 4-byte piece of the mask per tick, #286).
 const HOST_TICK_P95_MS: float = 10.0
 const CLIENT_DOWNLOAD_AVG_BYTES: float = 64000.0
 ## The scene must really be this busy for the numbers to count.
@@ -81,6 +85,7 @@ func _run_host() -> void:
 	_check(net.peers.size() == 2, "client never joined")
 	_add_bots()
 	_give_pets()
+	await _ready_up_with_everyone()
 	await _fight(WARM_UP_SECONDS, false)
 	await _fight(_measure_seconds, true)
 	_report_host()
@@ -93,11 +98,27 @@ func _run_client() -> void:
 	await create_timer(1.0).timeout
 	_check(net.join("127.0.0.1", _port) == OK, "join() failed")
 	await _wait_until(func() -> bool: return _own_player() != null, 15.0)
+	await _ready_up_with_everyone()
 	await _fight(WARM_UP_SECONDS, false)
 	await _fight(_measure_seconds, true)
 	_report_client()
 	_report_soak()
 	await _wait_until(func() -> bool: return not net.is_online(), 15.0)
+
+
+## Waits in the lobby until all PLAYERS are in (our match state shows them), then readies up
+## and waits for the wave, which must be built for all of them.
+func _ready_up_with_everyone() -> void:
+	var mode: Node = root.get_node("Main/ModeContainer").get_child(0)
+	var state := func() -> RefCounted: return mode.get("state")
+	await _wait_until(func() -> bool: return state.call().player_count >= PLAYERS, 15.0)
+	mode.call("set_local_ready", true)
+	await _wait_until(func() -> bool: return state.call().phase == _phase["ACTIVE"], 10.0)
+	_check(state.call().phase == _phase["ACTIVE"], "the wave never started")
+	_check(
+		state.call().player_count == PLAYERS,
+		"the wave started with %d players, not %d" % [state.call().player_count, PLAYERS]
+	)
 
 
 func _add_tick_probes() -> void:
