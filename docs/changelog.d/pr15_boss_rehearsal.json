@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr15-rehearsal",
+  "title": "Boss revamp PR 15: Boss Rehearsal presets, best times, and RehearsalPanel",
+  "area": "modes",
+  "summary": "Added BossRehearsal (wave 10/20/25 credit and Core presets, persistent personal best clear times and best Acts reached, Defeat-screen Rehearse This Boss label) and RehearsalPanel picker UI.",
+  "verified": "check.ps1 -Fast -Fix"
+}
