@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr8-strike",
+  "title": "Boss revamp PR 8: Strike ability, midpoint lightning VFX, and 0.4 s audio silence",
+  "area": "enemies",
+  "summary": "Implemented StrikeRules (flat/% max-HP floor with sqrt(armor), never one-shots from full, 220 px/s + 160 ms escape guarantee), StrikeAbility host runner, deterministic BoltGeometry midpoint-displacement lightning, StrikeFx presenter (8 px visual margin, 3-pass lightning, 9 s scorch, reduced_flash support), and BossAudio 0.4 s Strike silence dip/restore.",
+  "verified": "check.ps1 -Fast -Fix"
+}
