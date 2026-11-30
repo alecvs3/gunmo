@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-pr24-caps-fatigue",
+  "title": "Boss revamp PR 24: boss modifier caps, revive fatigue, and Exhaustion HUD cue",
+  "area": "modes",
+  "summary": "Added BossModifierCaps (HP/speed <= 1.15x, Armored >= 0.85x, Regen off on bosses, wired in EnemyVisuals.apply_modifiers) and BossReviveFatigue (bleed-out 20/16/12/8 s, revive hold capped at 4.5 s, 1.5 s post-revive grace, Foster 50% revive HP, Exhaustion HUD cue).",
+  "verified": "check.ps1 -Fast -Fix"
+}
