@@ -45,9 +45,12 @@ func apply_modifiers(
 	modifier_mask: int,
 	combined: WaveModifier = null,
 	health_scale: float = 1.0,
+	apply_boss_caps: bool = false,
 ) -> Dictionary:
 	if combined == null:
 		combined = ModifierCatalog.load_default().combined(modifier_mask)
+	if apply_boss_caps and data.is_boss():
+		combined = BossModifierCaps.clamp_for_boss(combined)
 	var tinted: Color = data.color
 	if modifier_mask != 0:
 		tinted = data.color.lerp(combined.color, 0.45)
