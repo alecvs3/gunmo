@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 21: Shell Game and Encore abilities (`enemies`, feat/boss-pr21-shell-encore)
+Added ShellGameAbility (deterministic seeded 4-swap shuffle so every peer sees the same shuffle, BLAST anti-cheese guard, 4 s Vulnerable on correct pick) and EncoreAbility (deterministic 4-wedge musical sequence).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 20: Late Self (3.5 s PathRecorder and ghosts) (`enemies`, feat/boss-pr20-late-self)
 Added PathRecorder (3.5 s delayed position history per player) and LateSelfAbility (12 s duration, up to 4 ghosts, 35 dmg + Dizzy touch with 1.5 s hit cooldown, bot leave danger zones).
 - **Verified:** check.ps1 -Fast -Fix
