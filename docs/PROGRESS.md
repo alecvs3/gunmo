@@ -51,6 +51,10 @@ Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer h
 Added default_bus_layout.tres (Master, Music, World -> Guns/Adds, BossCues with sidechain ducking, UI), bus/priority fields on SoundCue with routing in SoundPlayback, persistent ComfortSettings in GameSettings with in-match GameMenu controls, and committed docs/boss_plan/.
 - **Verified:** check.ps1 -Changed
 
+### 2026-11-29 — Boss revamp PR 16: The Click, Hold Your Fire, and RotatingShieldRules (`enemies`, feat/boss-pr16-click-hold-fire)
+Added TheClickAbility (counts cancelled reloads and weapon swaps, 4 s silent fallback to loudest shooter, 3.5 s wall-slam stun with diminishing returns), HoldYourFireAbility (+40% dmg open window, 15-bolt cap per player, ORDER_HOLD_FIRE for bots), and RotatingShieldRules.
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 15: Boss Rehearsal presets, best times, and RehearsalPanel (`modes`, feat/boss-pr15-rehearsal)
 Added BossRehearsal (wave 10/20/25 credit and Core presets, persistent personal best clear times and best Acts reached, Defeat-screen Rehearse This Boss label) and RehearsalPanel picker UI.
 - **Verified:** check.ps1 -Fast -Fix
