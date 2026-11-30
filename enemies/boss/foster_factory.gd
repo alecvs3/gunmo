@@ -24,6 +24,10 @@ static func configure_director(
 	var shield := ShieldAbility.new()
 	shield.configure(SHIELD_DUO_HP, player_count)
 	shield.add_spawner = add_spawner
+	var heart := RunawayHeartAbility.new()
+	heart.player_count = maxi(player_count, 1)
 	director.register_ability(strike)
 	director.register_ability(shield)
+	director.register_ability(SupperAbility.new())
+	director.register_ability(heart)
 	return profile

@@ -14,4 +14,4 @@ base_gap = 2.5
 final_act_gap = 1.75
 act_thresholds = PackedFloat32Array(0.75, 0.5, 0.25)
 act_names = PackedStringArray("Welcome", "Dinner", "Seconds", "Empty Nest")
-act_ability_lists = PackedStringArray("strike", "shield,strike", "strike,shield", "shield,strike")
+act_ability_lists = PackedStringArray("strike", "shield,strike,supper", "supper,strike", "shield,runaway_heart")
