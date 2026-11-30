@@ -47,6 +47,10 @@ Added HitOrigin.Type enum, propagated origin through HitboxComponent.hit() and H
 Ensured WaveEconomy.on_enemy_killed still pays boss Path Cores when the killer has disconnected, added ChaserEnemy.anchored and displace() without increasing chaser.gd fan-out, held anchored enemies still in EnemyMotion.step, and routed Arcanist rune pulls through displace().
 - **Verified:** check.ps1 -Fast -Fix
 
+### 2026-11-29 — Boss revamp PR 24: boss modifier caps, revive fatigue, and Exhaustion HUD cue (`modes`, feat/boss-pr24-caps-fatigue)
+Added BossModifierCaps (HP/speed <= 1.15x, Armored >= 0.85x, Regen off on bosses, wired in EnemyVisuals.apply_modifiers) and BossReviveFatigue (bleed-out 20/16/12/8 s, revive hold capped at 4.5 s, 1.5 s post-revive grace, Foster 50% revive HP, Exhaustion HUD cue).
+- **Verified:** check.ps1 -Fast -Fix
+
 ### 2026-11-29 — Boss revamp PR 23: Live Wire ability (`enemies`, feat/boss-pr23-live-wire)
 Added LiveWireAbility (12 s tether, 160-440 px safe band, solo arena stake variant, taut wire cuts crossing enemies for 30 dmg per 0.25 s, ORDER_KEEP_DISTANCE for bots) and registered it in UnderstudyFactory.
 - **Verified:** check.ps1 -Fast -Fix
