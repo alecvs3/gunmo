@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-11-30 — Smoke D buys the Healer at the catalog's prices (`tools`, test/shop-smoke-prices-283)
+The shop smoke test still bought the Wizard at its old prices (200/400; 300/650 since the radial Path), so the host refused tier 2 and the scenario failed on main. It now adopts the Healer and reads both tier prices from the pet catalog, and gives the test Rally the Soldier's current four values.
+- **Verified:** check.ps1 -Changed -Smoke (smoke D)
+
 ### 2026-11-29 — Bottom-left co-op teammates HUD display (`ui`, ui/teammate-hud)
 Added TeammateHudDock and TeammateCard to the bottom-left of the Waves HUD, showing each co-op teammate's player sprite on the left, name and color-coded health/downed bar in the middle, and live pet portrait (or a muted gray default pet silhouette) stacked over their equipped weapon on the right.
 - **Verified:** check.ps1 -Fast (756/756 GUT + arch + lint + format + changelog)
