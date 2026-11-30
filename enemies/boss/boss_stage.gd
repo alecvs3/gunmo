@@ -12,8 +12,12 @@ signal shield_updated(ev: BossEvents.EventData)
 signal vulnerable_updated(ev: BossEvents.EventData)
 signal fight_ended(ev: BossEvents.EventData)
 
+static var current: BossStage = null
+
 var active: bool = false
 var boss_id: int = 0
+var boss_name: String = ""
+var act_name: String = ""
 var act_index: int = 0
 var active_ability: int = BossEvents.AbilityWire.NONE
 var shield_hp: int = 0
@@ -23,11 +27,14 @@ var last_event: BossEvents.EventData
 
 
 func _ready() -> void:
+	current = self
 	if NetworkManager.channel != null:
 		NetworkManager.channel.event_received.connect(_on_net_event)
 
 
 func _exit_tree() -> void:
+	if current == self:
+		current = null
 	if (
 		NetworkManager.channel != null
 		and NetworkManager.channel.event_received.is_connected(_on_net_event)

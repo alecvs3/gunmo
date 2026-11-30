@@ -6,8 +6,13 @@ extends RefCounted
 
 ## Starting credits and default weapon (new players, and everyone on restart).
 static func give_starting_kit(player: Player, settings: MatchSettings) -> void:
-	player.get_wallet().set_credits(settings.starting_credits)
 	player.get_loadout().reset()
+	if settings.rehearsal_boss_id > 0:
+		var preset: Dictionary = BossRehearsal.preset_for(settings.rehearsal_boss_id)
+		player.get_wallet().set_credits(int(preset["credits"]))
+		player.get_loadout().path.cores = int(preset["cores"])
+		return
+	player.get_wallet().set_credits(settings.starting_credits)
 
 
 ## Wave cleared normally: clear bonus, interest, Path Cores, and each player's break step.

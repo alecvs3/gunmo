@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "pr": "feat/boss-live-integration",
+  "title": "Boss revamp live match integration, ForceFields, SquadScaling, and MainMenu Boss Rehearsal",
+  "area": "modes",
+  "summary": "Wired BossMatchController into WaveMode (attaching BossDirector, BossStage, DangerOverlay, ScreenFxLayer, BossAudio, StrikeFx, ShieldFx, ActTransitionFx, BossIntroCard, and Foster/Listener/Understudy procedural looks on Wave 10/20/25), wired ForceFields into Player.simulate(), wired 1P-4P SquadScaling into WaveSpawner, updated BossBar with Act/Shield/EXPOSED state, and added 3 Boss Rehearsal modes directly to MainMenu.",
+  "verified": "check.ps1 -Fast -Fix + full GUT test suite"
+}

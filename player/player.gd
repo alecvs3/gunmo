@@ -151,7 +151,10 @@ func simulate(command: InputCommand, replaying: bool) -> void:
 	_pivot.rotation = aim
 	var stats: PlayerData = _loadout.effective_player
 	move_velocity = PlayerMotor.step(move_velocity, command.move, delta, stats)
-	velocity = move_velocity + _net_sync.knockback.velocity
+	var pull: Vector2 = ForceFields.current_velocity(
+		global_position, command.client_tick, stats.move_speed
+	)
+	velocity = move_velocity + _net_sync.knockback.velocity + pull
 	move_and_slide()
 	_net_sync.knockback.bounce_off_collisions(self)
 	_net_sync.knockback.step(delta)

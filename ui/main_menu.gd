@@ -9,6 +9,24 @@ const DEFAULT_ADDRESS: String = "127.0.0.1"
 const MODES: Array[Dictionary] = [
 	{"name": "Waves (co-op)", "match": "res://modes/data/default_match.tres", "bots": true},
 	{"name": "Gun Game", "match": "res://modes/data/gun_game_match.tres", "bots": true},
+	{
+		"name": "Rehearsal: The Foster (W10)",
+		"match": "res://modes/data/default_match.tres",
+		"bots": true,
+		"rehearsal_boss": 1,
+	},
+	{
+		"name": "Rehearsal: The Listener (W20)",
+		"match": "res://modes/data/default_match.tres",
+		"bots": true,
+		"rehearsal_boss": 2,
+	},
+	{
+		"name": "Rehearsal: The Understudy (W25)",
+		"match": "res://modes/data/default_match.tres",
+		"bots": true,
+		"rehearsal_boss": 3,
+	},
 ]
 
 @onready var _ip_edit: LineEdit = %IpEdit
@@ -44,6 +62,10 @@ func chosen_match() -> MatchSettings:
 	var settings: MatchSettings = (load(mode["match"]) as MatchSettings).duplicate()
 	if mode["bots"]:
 		settings.bot_fill_to = roundi(_bots_spin.value)
+	var rehearsal_id: int = int(mode.get("rehearsal_boss", 0))
+	if rehearsal_id > 0:
+		settings.rehearsal_boss_id = rehearsal_id
+		settings.path_steps_per_break = 0
 	return settings
 
 
