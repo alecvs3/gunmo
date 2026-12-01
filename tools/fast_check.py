@@ -27,6 +27,7 @@ TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(TOOLS_DIR)
 sys.path.insert(0, TOOLS_DIR)
 
+import native_stamp  # noqa: E402
 import protocol_id  # noqa: E402
 import select_tests  # noqa: E402
 
@@ -91,6 +92,14 @@ def step_protocol() -> dict:
     t0 = time.perf_counter()
     ok = protocol_id.is_current()
     lines = [] if ok else [f"{protocol_id.TARGET} is out of date: run check.ps1 -Fast -Fix and commit it"]
+    detail = "current" if ok else "out of date"
+    return {"ok": ok, "detail": detail, "lines": lines, "s": time.perf_counter() - t0}
+
+
+def step_native() -> dict:
+    t0 = time.perf_counter()
+    ok = native_stamp.is_current()
+    lines = [] if ok else [f"{native_stamp.STAMP} is stale: run tools/build_native.ps1 and commit native/bin"]
     detail = "current" if ok else "out of date"
     return {"ok": ok, "detail": detail, "lines": lines, "s": time.perf_counter() - t0}
 
@@ -224,6 +233,7 @@ def main() -> int:
         f_arch = ex.submit(step_arch)
         f_chlog = ex.submit(step_changelog)
         f_proto = ex.submit(step_protocol)
+        f_native = ex.submit(step_native)
         f_lint = ex.submit(step_lint, plan["changed_gd"])
         f_fmt = ex.submit(step_format, plan["changed_gd"], args.fix)
         f_tests = ex.submit(step_tests, args.godot, args.log_dir, plan)
@@ -232,11 +242,12 @@ def main() -> int:
         results["arch"] = f_arch.result()
         results["changelog"] = f_chlog.result()
         results["protocol"] = f_proto.result()
+        results["native"] = f_native.result()
         results["lint"] = f_lint.result()
         results["format"] = f_fmt.result()
 
     all_ok = True
-    for name in ("import", "tests", "arch", "changelog", "protocol", "lint", "format"):
+    for name in ("import", "tests", "arch", "changelog", "protocol", "native", "lint", "format"):
         r = results[name]
         mark = "SKIP" if r.get("skipped") else ("PASS" if r["ok"] else "FAIL")
         print(f"{mark:<6} {name:<9} {r['detail']} ({r['s']:.2f}s)")

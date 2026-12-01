@@ -37,6 +37,22 @@ jobs:
       - name: Install gdtoolkit
         run: python -m pip install "gdtoolkit==4.*"
 
+      # The C++ extension (native/CLAUDE.md): when a pull request changes it, check that the
+      # source still compiles with MSVC. The tests then use the committed .dll again (MSVC builds
+      # differ byte for byte, so native/bin/STAMP.txt only matches the committed ones).
+      - name: Build C++ extension (when native/ changed)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          $changed = git diff --name-only "$env:BASE...HEAD" -- native tools/build_native.ps1
+          if (-not $changed) { Write-Host "native/ unchanged: skipped"; exit 0 }
+          git submodule update --init native/cpp/godot-cpp
+          python -m pip install scons
+          .\tools\build_native.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git checkout -- native/bin
+
       - name: Download Godot ${{ env.GODOT_VERSION }}
         run: |
           # In the runner's temp folder: a file left in the repository counts as changed for

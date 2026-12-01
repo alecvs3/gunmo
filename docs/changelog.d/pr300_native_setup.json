@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#300",
+  "title": "C++ extension set up (GDExtension), ready for hot loops",
+  "area": "tools",
+  "summary": "Added native/: godot-cpp (submodule, godot-4.5-stable), an SCons build and one test class (GunmoNative). The compiled .dll files are committed through Git LFS so the game runs without a compiler; tools/build_native.ps1 rebuilds them and writes native/bin/STAMP.txt, which every check verifies against the source. CI checks the C++ compiles when a pull request changes native/, and the exported game ships the release .dll next to gunmo.exe. No game logic moved yet; see native/CLAUDE.md.",
+  "verified": "check.ps1 -Changed, tests/native, release export run with and without the .dll"
+}

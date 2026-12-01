@@ -27,7 +27,7 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arch_lint_baseline.json")
-EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules"}
+EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules", "godot-cpp"}
 
 MAX_FILE_LOC = 350
 MAX_FUNC_LOC = 40
