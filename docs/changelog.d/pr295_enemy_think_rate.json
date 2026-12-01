@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#295",
+  "title": "Enemies think 15 times a second instead of 60",
+  "area": "enemies",
+  "summary": "On the host, each enemy now picks the nearest player and reads its crowd push every 4th physics tick (EnemyThink, enemies/enemy_think.gd), each on its own slot from its net id so a crowd spreads the work; a target that dies, goes down or leaves is replaced at once. A Shooter blocked by a wall checks line of sight again after 1/15 s instead of every tick. Moving, walls, knockback, contact damage and attacks still run every tick.",
+  "verified": "check.ps1 -Changed, smoke F before/after (2 runs each)"
+}

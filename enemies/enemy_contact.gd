@@ -9,6 +9,36 @@ const CROWD: EnemyCrowd = preload("res://enemies/behaviours/data/crowd.tres")
 ## Fair contact: player hitbox -> the tick of that player's own timeline its last touch
 ## was judged on (only remote humans are judged that way).
 var _judged_ticks: Dictionary = {}
+## When it picks its target and reads its crowd again (EnemyThink), and what it decided.
+var _think := EnemyThink.new()
+var _target: Node2D = null
+var _crowd: Vector2 = Vector2.ZERO
+
+
+## Host: its net id (set when it entered the tree) spreads enemies over the thinking ticks,
+## the same way in every run.
+func configure_thinking(enemy: ChaserEnemy) -> void:
+	var entity: NetEntity = enemy.get_node(^"NetEntity")
+	_think.configure(entity.net_id)
+
+
+## On its thinking ticks it picks the nearest living player and reads its crowd again; in
+## between it keeps both, but a target that died, went down or left is replaced at once.
+## Returns the target (null = no living player). `rooted`: it stands still, so no crowd push.
+func think(enemy: ChaserEnemy, crowd_area: Area2D, rooted: bool, tick: int) -> Node2D:
+	var thinking: bool = _think.is_turn(tick)
+	if thinking or not is_instance_valid(_target) or not EnemyThink.still_chasing(_target):
+		_target = nearest_living_player(enemy)
+	if rooted:
+		_crowd = Vector2.ZERO
+	elif thinking:
+		_crowd = crowd_push(enemy, crowd_area)
+	return _target
+
+
+## The crowd push it decided on its last thinking tick (px/s).
+func crowd() -> Vector2:
+	return _crowd
 
 
 ## The tick of the victim's own timeline its last touch on `hitbox` was judged on, or -1
