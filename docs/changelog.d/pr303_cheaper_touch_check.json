@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#303",
+  "title": "Cheaper enemy touch check on the host",
+  "area": "enemies",
+  "summary": "EnemyContact.touching_hitboxes, which every ready melee enemy runs every tick, now finds the remote humans once per physics frame for all enemies, reads the contact area's size once per enemy, and skips a remote human whose whole recent history box can't be reached (EnemyContact.reach_box, PositionHistory.bounds) before sampling their timeline into a reused Place. Same touches judged; about half the cost at ~80 enemies.",
+  "verified": "check.ps1 -Changed (smoke C/F/H/I incl. fairness), profiled smoke F before/after"
+}
