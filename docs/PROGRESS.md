@@ -35,6 +35,10 @@ On the host, each enemy now picks the nearest player and reads its crowd push ev
 The first utility item: a frag grenade (weapons/data/frag_grenade.tres), bought one at a time in the shop's Utility section (150 credits, carry up to 3). Swap to slot 3 and left-click to throw: it glides to a stop (WeaponData.bullet_drag_time, sent with the shot) and explodes on its 1.2 s fuse or on contact (Blast, never hurting you or teammates). Grenades never reload, take no gun upgrades, and throwing the last one empties the slot and brings your previous gun back. Not in Gun Game; bots don't buy them. Shot format change (new protocol id).
 - **Verified:** check.ps1 -Fast, -Changed, -Smoke
 
+### 2026-12-01 — Frag grenade hits harder (`weapons`, #309)
+The frag grenade's explosion now deals 200 damage (was 80) in a 140 px radius (was 110), so one grenade clears small enemies and badly hurts mid-sized ones after the enemy health buff.
+- **Verified:** check.ps1 -Fast
+
 ### 2026-11-30 — Smoke I's volley check no longer fails from one or two misses (`tools`, test/volley-check-289)
 Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.
 - **Verified:** check.ps1 -Changed -Smoke
