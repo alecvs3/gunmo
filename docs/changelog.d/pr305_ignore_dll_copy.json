@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#305",
+  "title": "Git ignores Godot's temporary dll copy",
+  "area": "tooling",
+  "summary": "While the game or editor runs, Godot copies the loaded C++ library to native/bin/~gunmo...dll. .gitignore now skips native/bin/~* so that copy never shows up as a new file or gets committed.",
+  "verified": "git check-ignore on the copy, check.ps1 -Fast"
+}

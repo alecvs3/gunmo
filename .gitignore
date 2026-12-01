@@ -18,3 +18,5 @@ native/cpp/src/*.obj
 native/cpp/.sconsign*.dblite
 native/bin/*.lib
 native/bin/*.exp
+# Godot's copy of a loaded library, made while the game or editor runs.
+native/bin/~*
