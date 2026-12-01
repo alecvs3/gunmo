@@ -7,6 +7,14 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-01 — C++ extension set up (GDExtension), ready for hot loops (`tools`, #300)
+Added native/: godot-cpp (submodule, godot-4.5-stable), an SCons build and one test class (GunmoNative). The compiled .dll files are committed through Git LFS so the game runs without a compiler; tools/build_native.ps1 rebuilds them and writes native/bin/STAMP.txt, which every check verifies against the source. CI checks the C++ compiles when a pull request changes native/, and the exported game ships the release .dll next to gunmo.exe. No game logic moved yet; see native/CLAUDE.md.
+- **Verified:** check.ps1 -Changed, tests/native, release export run with and without the .dll
+
+### 2026-12-01 — A match holds at most 4 players; the stress test measures 4 (`shared`, #298)
+max_players is 4 (was 8), so a 5th player gets 'Lobby is full (4/4 players).', and the main menu fills with bots up to 4. Smoke F now measures a 4-player match (host, client, 2 bots) against the same budgets, so they describe the matches we play and leave room for more enemies alive at once.
+- **Verified:** check.ps1 -Changed, smoke F (2 runs)
+
 ### 2026-12-01 — Frag grenade in the utility slot (`weapons`, #223)
 The first utility item: a frag grenade (weapons/data/frag_grenade.tres), bought one at a time in the shop's Utility section (150 credits, carry up to 3). Swap to slot 3 and left-click to throw: it glides to a stop (WeaponData.bullet_drag_time, sent with the shot) and explodes on its 1.2 s fuse or on contact (Blast, never hurting you or teammates). Grenades never reload, take no gun upgrades, and throwing the last one empties the slot and brings your previous gun back. Not in Gun Game; bots don't buy them. Shot format change (new protocol id).
 - **Verified:** check.ps1 -Fast, -Changed, -Smoke
@@ -14,6 +22,10 @@ The first utility item: a frag grenade (weapons/data/frag_grenade.tres), bought 
 ### 2026-11-30 — Smoke I's volley check no longer fails from one or two misses (`tools`, test/volley-check-289)
 Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.
 - **Verified:** check.ps1 -Changed -Smoke
+
+### 2026-11-30 — Tanky enemies have less health, so waves bring more of them (`enemies`, #293)
+Lowered max health on the enemies #281 had roughly tripled: Tank 2145 to 1500, Brute 725 to 545, Shielder 495 to 370, Charger 475 to 355, Shooter 230 to 185. Waves are still built to the same difficulty target, so the composer adds more enemies on its own: about 14% more over a run (seed 1, duo), mostly from wave 9 on. Credits by wave 22 stay inside the balance test's range.
+- **Verified:** wave_report before/after, check.ps1 -Changed
 
 ### 2026-11-30 — Shop and HUD for weapon slots, owned guns (`ui`, #222)
 The shop lists guns in Primary, Secondary and Utility sections (empty sections hidden) and its upgrades apply to both guns. A gun bought in a Waves run stays owned (PlayerArsenal.owned, a u32 in the owner's snapshot: 135 / 35 bytes); a replaced gun shows 'Owned: Equip' and goes back in its slot for free, which the host checks (ShopRules.check_weapon owned). A new run forgets owned guns. A HUD strip under the health panel shows each slot's key, gun and ammo with the slot in hand lit. Bots shop primaries only, against the gun in their primary slot.
