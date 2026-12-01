@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-01 — Cheaper enemy touch check on the host (`enemies`, #303)
+EnemyContact.touching_hitboxes, which every ready melee enemy runs every tick, now finds the remote humans once per physics frame for all enemies, reads the contact area's size once per enemy, and skips a remote human whose whole recent history box can't be reached (EnemyContact.reach_box, PositionHistory.bounds) before sampling their timeline into a reused Place. Same touches judged; about half the cost at ~80 enemies.
+- **Verified:** check.ps1 -Changed (smoke C/F/H/I incl. fairness), profiled smoke F before/after
+
 ### 2026-12-01 — C++ extension set up (GDExtension), ready for hot loops (`tools`, #300)
 Added native/: godot-cpp (submodule, godot-4.5-stable), an SCons build and one test class (GunmoNative). The compiled .dll files are committed through Git LFS so the game runs without a compiler; tools/build_native.ps1 rebuilds them and writes native/bin/STAMP.txt, which every check verifies against the source. CI checks the C++ compiles when a pull request changes native/, and the exported game ships the release .dll next to gunmo.exe. No game logic moved yet; see native/CLAUDE.md.
 - **Verified:** check.ps1 -Changed, tests/native, release export run with and without the .dll
