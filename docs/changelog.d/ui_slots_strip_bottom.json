@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#307",
+  "title": "Weapon slot strip moved to the bottom and made smaller",
+  "area": "ui",
+  "summary": "The Waves weapon slot strip (keys 1/2/3, gun name, ammo) now sits at the bottom centre of the screen instead of under the health panel, and each slot is one short line instead of a two-line box.",
+  "verified": "check.ps1 -Fast"
+}
