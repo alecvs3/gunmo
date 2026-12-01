@@ -3,6 +3,7 @@ excluded_directories: !!set
   .git: null
   .godot: null
   addons: null
+  godot-cpp: null
 line_length: 100
 safety_checks: null
 use_spaces: null

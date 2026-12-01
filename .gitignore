@@ -12,3 +12,9 @@
 # Python bytecode (tools/*.py)
 __pycache__/
 *.py[cod]
+
+# C++ build leftovers (native/CLAUDE.md); the .dll files in native/bin are committed.
+native/cpp/src/*.obj
+native/cpp/.sconsign*.dblite
+native/bin/*.lib
+native/bin/*.exp

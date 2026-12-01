@@ -1,0 +1,15 @@
+#!/usr/bin/env python
+# Builds the gunmo GDExtension (native/bin/gunmo.<platform>.<target>.<arch>.dll).
+# Run through tools/build_native.ps1, which builds both targets and writes the source stamp.
+# Plain use: python -m SCons -C native/cpp target=template_debug  (or template_release)
+# This folder has a .gdignore, so Godot never scans the C++ source or godot-cpp.
+env = SConscript("godot-cpp/SConstruct")
+
+env.Append(CPPPATH=["src/"])
+sources = Glob("src/*.cpp")
+
+library = env.SharedLibrary(
+    "../bin/gunmo{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=sources,
+)
+Default(library)

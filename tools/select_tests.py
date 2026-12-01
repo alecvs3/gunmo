@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules"}
+EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules", "godot-cpp"}
 
 
 def get_changed_files(root: str, base: str = "origin/main") -> list[str]:

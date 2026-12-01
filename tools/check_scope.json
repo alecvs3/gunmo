@@ -17,6 +17,7 @@
 		"levels/": ["C", "E"],
 		"main.tscn": "all",
 		"modes/": "all",
+		"native/": "all",
 		"modes/data/": ["C", "D", "E", "I"],
 		"modes/gun_game": ["E"],
 		"modes/wave_mode": ["C", "D", "I"],

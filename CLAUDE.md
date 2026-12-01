@@ -26,5 +26,5 @@
 - **Full system map, tick order, rules, ownership, glossary:** `docs/ARCHITECTURE.md`
 - **Multi-file feature workflow:** `.claude/skills/spec-workflow/SKILL.md`
 - **Netcode & wire protocol:** `docs/NETCODE.md` · **Latency plan:** `docs/LATENCY_PLAN.md` · **Roadmap:** `docs/ROADMAP.md`
-- **Subsystem guides:** `modes/CLAUDE.md`, `weapons/CLAUDE.md`, `player/CLAUDE.md`, `shared/network/CLAUDE.md`, `ui/CLAUDE.md`, `pets/CLAUDE.md`, `bots/CLAUDE.md`, `path/CLAUDE.md`
+- **Subsystem guides:** `modes/CLAUDE.md`, `weapons/CLAUDE.md`, `player/CLAUDE.md`, `shared/network/CLAUDE.md`, `ui/CLAUDE.md`, `pets/CLAUDE.md`, `bots/CLAUDE.md`, `path/CLAUDE.md`, `native/CLAUDE.md` (C++ extension: committed `.dll`, rebuild with `tools/build_native.ps1`)
 - **Step-by-step recipes:** `.claude/skills/` (add weapon, enemy, upgrade, modifier, damage type, Path node, menu, client request, networked field, game mode, tune wave difficulty)

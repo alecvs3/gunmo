@@ -1,0 +1,4 @@
+[submodule "native/cpp/godot-cpp"]
+	path = native/cpp/godot-cpp
+	url = https://github.com/godotengine/godot-cpp.git
+	ignore = dirty

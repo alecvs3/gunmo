@@ -148,6 +148,9 @@ function Step-Arch {
     }
     $protoOut = @(& python (Join-Path $PSScriptRoot "protocol_id.py") --check 2>&1 | ForEach-Object { "$_" })
     $protoOk = $LASTEXITCODE -eq 0
+    # The committed C++ .dll must match its source (native/CLAUDE.md).
+    $nativeOut = @(& python (Join-Path $PSScriptRoot "native_stamp.py") --check 2>&1 | ForEach-Object { "$_" })
+    $nativeOk = $LASTEXITCODE -eq 0
     $toolTestScript = Join-Path $root "tests\tools\test_tooling.py"
     $toolOk = $true
     $toolOut = @()
@@ -155,8 +158,10 @@ function Step-Arch {
         $toolOut = @(& python -m unittest $toolTestScript 2>&1 | ForEach-Object { "$_" })
         $toolOk = $LASTEXITCODE -eq 0
     }
-    if ($archOk -and $chlogOk -and $protoOk -and $toolOk) { return @{ Ok = $true; Detail = "clean" } }
-    $lines = @($out) + @($chlogOut) + @($protoOut) + @($toolOut)
+    if ($archOk -and $chlogOk -and $protoOk -and $nativeOk -and $toolOk) {
+        return @{ Ok = $true; Detail = "clean" }
+    }
+    $lines = @($out) + @($chlogOut) + @($protoOut) + @($nativeOut) + @($toolOut)
     return @{ Ok = $false; Detail = "architecture/tooling violation(s)"; Lines = $lines }
 }
 

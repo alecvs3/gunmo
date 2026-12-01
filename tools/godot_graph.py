@@ -24,7 +24,7 @@ import sys
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(TOOLS_DIR)
-EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules"}
+EXCLUDE_DIRS = {".git", ".godot", ".claude", "addons", "assets", "node_modules", "godot-cpp"}
 
 if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
