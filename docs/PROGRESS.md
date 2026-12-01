@@ -15,6 +15,10 @@ Added native/: godot-cpp (submodule, godot-4.5-stable), an SCons build and one t
 max_players is 4 (was 8), so a 5th player gets 'Lobby is full (4/4 players).', and the main menu fills with bots up to 4. Smoke F now measures a 4-player match (host, client, 2 bots) against the same budgets, so they describe the matches we play and leave room for more enemies alive at once.
 - **Verified:** check.ps1 -Changed, smoke F (2 runs)
 
+### 2026-12-01 — Enemies think 15 times a second instead of 60 (`enemies`, #295)
+On the host, each enemy now picks the nearest player and reads its crowd push every 4th physics tick (EnemyThink, enemies/enemy_think.gd), each on its own slot from its net id so a crowd spreads the work; a target that dies, goes down or leaves is replaced at once. A Shooter blocked by a wall checks line of sight again after 1/15 s instead of every tick. Moving, walls, knockback, contact damage and attacks still run every tick.
+- **Verified:** check.ps1 -Changed, smoke F before/after (2 runs each)
+
 ### 2026-12-01 — Frag grenade in the utility slot (`weapons`, #223)
 The first utility item: a frag grenade (weapons/data/frag_grenade.tres), bought one at a time in the shop's Utility section (150 credits, carry up to 3). Swap to slot 3 and left-click to throw: it glides to a stop (WeaponData.bullet_drag_time, sent with the shot) and explodes on its 1.2 s fuse or on contact (Blast, never hurting you or teammates). Grenades never reload, take no gun upgrades, and throwing the last one empties the slot and brings your previous gun back. Not in Gun Game; bots don't buy them. Shot format change (new protocol id).
 - **Verified:** check.ps1 -Fast, -Changed, -Smoke
