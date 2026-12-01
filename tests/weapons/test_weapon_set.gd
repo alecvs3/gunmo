@@ -22,7 +22,7 @@ func test_everyone_starts_with_a_free_pistol() -> void:
 func test_damage_types() -> void:
 	for weapon in catalog.weapons:
 		var expected: int = DamageType.Type.KINETIC
-		if weapon.display_name == "Rocket Launcher":
+		if weapon.display_name in ["Rocket Launcher", "Frag Grenade"]:
 			expected = DamageType.Type.BLAST
 		assert_eq(weapon.damage_type, expected, weapon.display_name)
 

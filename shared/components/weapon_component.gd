@@ -74,8 +74,9 @@ func step(delta: float, wants_fire: bool, wants_reload: bool) -> bool:
 	return true
 
 
+## A consumable (grenades) never reloads: more are bought.
 func start_reload() -> void:
-	if is_reloading() or ammo == weapon_data.magazine_size:
+	if weapon_data.consumable or is_reloading() or ammo == weapon_data.magazine_size:
 		return
 	reload_left = weapon_data.reload_time
 

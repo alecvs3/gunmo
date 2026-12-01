@@ -89,8 +89,8 @@ static func reach_ticks(fired_shot: Shot, point: Vector2) -> float:
 	var closest: Vector2 = Geometry2D.get_closest_point_to_segment(
 		point, fired_shot.origin, path_end
 	)
-	var per_tick: float = maxf(fired_shot.speed * NetClock.tick_delta(), 0.001)
-	return fired_shot.origin.distance_to(closest) / per_tick
+	var reach: float = fired_shot.ticks_to_travel(fired_shot.origin.distance_to(closest))
+	return minf(reach, fired_shot.lifetime_ticks())
 
 
 ## REMOTE: how many ticks of its (render-timeline) flight a bullet should take to catch up, so it

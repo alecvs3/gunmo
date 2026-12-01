@@ -54,3 +54,15 @@ func test_dots_width() -> void:
 func test_slots_strip_shows_holstered_ammo() -> void:
 	assert_eq(WeaponSlotsHud.holstered_ammo(WeaponSlots.FULL), "full", "never fired")
 	assert_eq(WeaponSlotsHud.holstered_ammo(7), "7")
+
+
+func test_grenade_card_shows_the_count_and_pops_on_each_buy() -> void:
+	var before := ShopSeen.new()
+	var after := ShopSeen.new()
+	after.utility_count = 1
+	assert_true(before.supply_bought(after), "one more grenade")
+	assert_false(after.supply_bought(after), "nothing new")
+	var grenade := WeaponData.new()
+	grenade.magazine_size = 3
+	grenade.price = 150
+	assert_eq(ShopWeaponCard.supply_text(grenade, 2), "2/3 · 150")

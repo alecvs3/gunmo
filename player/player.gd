@@ -165,6 +165,8 @@ func simulate(command: InputCommand, replaying: bool) -> void:
 		PlayerShooter.fire(
 			self, _loadout.weapon, _loadout.look, _hitbox.team, command, multiplayer.is_server()
 		)
+	if fired:
+		_loadout.arsenal.after_shot(_loadout.weapon)
 
 
 ## Keys 1-3 ask for a slot, the mouse wheel for the next or previous filled one.

@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#223",
+  "title": "Frag grenade in the utility slot",
+  "area": "weapons",
+  "summary": "The first utility item: a frag grenade (weapons/data/frag_grenade.tres), bought one at a time in the shop's Utility section (150 credits, carry up to 3). Swap to slot 3 and left-click to throw: it glides to a stop (WeaponData.bullet_drag_time, sent with the shot) and explodes on its 1.2 s fuse or on contact (Blast, never hurting you or teammates). Grenades never reload, take no gun upgrades, and throwing the last one empties the slot and brings your previous gun back. Not in Gun Game; bots don't buy them. Shot format change (new protocol id).",
+  "verified": "check.ps1 -Fast, -Changed, -Smoke"
+}

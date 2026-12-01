@@ -63,6 +63,27 @@ static func weapon_cost(
 	return 0 if owned else weapon_price(catalog, index, discount)
 
 
+## "" if one more of consumable `index` (a grenade) may be bought, otherwise why not. `count` is
+## how many the player carries (PlayerArsenal.count_of); at most its magazine_size.
+static func check_consumable(
+	shop_open: bool,
+	catalog: ShopCatalog,
+	index: int,
+	count: int,
+	credits: int,
+	discount: float = 1.0
+) -> String:
+	if not shop_open:
+		return "The shop is only open between waves."
+	if not catalog.is_weapon_index(index) or not catalog.weapons[index].consumable:
+		return "No such item."
+	if count >= catalog.weapons[index].magazine_size:
+		return "Carrying the most."
+	if credits < weapon_price(catalog, index, discount):
+		return "Not enough credits."
+	return ""
+
+
 static func weapon_price(catalog: ShopCatalog, index: int, discount: float = 1.0) -> int:
 	var base: int = catalog.weapons[index].price
 	return maxi(roundi(base * discount), 1) if base > 0 else 0

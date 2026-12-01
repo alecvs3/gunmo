@@ -100,6 +100,24 @@ func _build_section(slot: int) -> void:
 		_cards[i] = card
 
 
+## Shows card `i`'s state; returns whether a purchase of it was just confirmed.
+func _refresh_card(i: int, loadout: PlayerLoadout, credits: int, now: ShopSeen) -> bool:
+	var arsenal: PlayerArsenal = loadout.arsenal
+	var weapon: WeaponData = _catalog.weapons[i]
+	var bought: bool = _seen != null and _seen.weapon_bought(now) == i
+	if weapon.consumable:
+		var count: int = arsenal.count_of(i, loadout.weapon)
+		var refusal: String = ShopRules.check_consumable(true, _catalog, i, count, credits)
+		_cards[i].show_supply(weapon, count, refusal.is_empty())
+		return bought or (_seen != null and _seen.supply_bought(now))
+	var owned: bool = arsenal.owns(i)
+	var problem: String = ShopRules.check_weapon(
+		true, _catalog, i, arsenal.held_in_slot_of(i), credits, 1.0, owned
+	)
+	_cards[i].show_state(weapon, arsenal.slots.holds(i), problem.is_empty(), owned)
+	return bought
+
+
 func _request(kind: int, index: int) -> void:
 	_sound.play(_sounds.click)
 	EventBus.shop_purchase_requested.emit(kind, index)
@@ -112,14 +130,8 @@ func _refresh(player: Player) -> void:
 	var now := ShopSeen.from_loadout(loadout, _rows.size())
 	_credits_label.text = "%d credits" % credits
 	_upgrades_title.text = "Upgrades (both guns)"
-	var arsenal: PlayerArsenal = loadout.arsenal
 	for i in _cards.size():
-		var owned: bool = arsenal.owns(i)
-		var problem: String = ShopRules.check_weapon(
-			true, _catalog, i, arsenal.held_in_slot_of(i), credits, 1.0, owned
-		)
-		_cards[i].show_state(_catalog.weapons[i], arsenal.slots.holds(i), problem.is_empty(), owned)
-		if _seen != null and _seen.weapon_bought(now) == i:
+		if _refresh_card(i, loadout, credits, now):
 			_cards[i].pop()
 			_sound.play(_sounds.bought)
 	var discount: float = loadout.shop_price_multiplier()

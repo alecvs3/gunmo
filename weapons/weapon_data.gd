@@ -5,7 +5,7 @@ extends Resource
 enum Pose { GUN, MACHINE, SILENCER }
 ## What flies out of it, so every peer draws the same thing (the value travels with each shot).
 ## Append new kinds at the end: the number is sent with every shot.
-enum Projectile { BULLET, ROCKET, PELLET, RIFLE_ROUND, ENEMY_BOLT }
+enum Projectile { BULLET, ROCKET, PELLET, RIFLE_ROUND, ENEMY_BOLT, GRENADE }
 ## Which of a player's slots it goes in (keys 1, 2 and 3; WeaponSlots). The number is a slot
 ## index in the snapshot, so keep the order.
 enum Slot { PRIMARY, SECONDARY, UTILITY }
@@ -29,11 +29,18 @@ enum Slot { PRIMARY, SECONDARY, UTILITY }
 @export_range(0.1, 60.0) var fire_rate: float = 1.0
 ## Pixels per second.
 @export_range(1.0, 5000.0) var bullet_speed: float = 100.0
-## Seconds a bullet flies before it disappears.
+## Seconds a bullet flies before it disappears (a grenade's fuse: it explodes then).
 @export_range(0.05, 10.0) var bullet_lifetime: float = 1.0
+## Seconds over which the shot slows down (it covers bullet_speed × this in all, Shot.point_at).
+## 0 = constant speed (every gun); a thrown grenade glides to a stop.
+@export_range(0.0, 5.0) var bullet_drag_time: float = 0.0
 ## Total cone width in degrees.
 @export_range(0.0, 90.0) var spread: float = 0.0
+## Rounds per magazine; for a consumable, the most you can carry.
 @export_range(1, 500) var magazine_size: int = 1
+## Used up, not reloaded (grenades): each purchase adds one, up to magazine_size, gun upgrades
+## don't change it, and throwing the last one empties its slot (PlayerArsenal).
+@export var consumable: bool = false
 ## Seconds.
 @export_range(0.0, 10.0) var reload_time: float = 1.0
 ## Bullet size for hit tests (px).

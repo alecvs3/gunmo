@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/bullet.gd" id="1_bullet"]
+
+[node name="Grenade" type="Node2D"]
+script = ExtResource("1_bullet")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.3, 0.38, 0.22, 1)
+polygon = PackedVector2Array(-5, -3, -3, -5, 3, -5, 5, -3, 5, 3, 3, 5, -3, 5, -5, 3)
+
+[node name="Bands" type="Polygon2D" parent="Visual"]
+color = Color(0.2, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-1, -5, 1, -5, 1, 5, -1, 5)
+
+[node name="Lever" type="Polygon2D" parent="Visual"]
+color = Color(0.7, 0.7, 0.72, 1)
+polygon = PackedVector2Array(-3, -7, 4, -7, 4, -5, -3, -5)
