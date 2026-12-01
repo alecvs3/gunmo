@@ -37,6 +37,10 @@ func test_weapon_allowed_and_refusals() -> void:
 	assert_string_contains(ShopRules.check_weapon(false, catalog, 1, 0, 999), "between waves")
 	assert_string_contains(ShopRules.check_weapon(true, catalog, -1, 0, 999), "No such")
 	assert_eq(ShopRules.check_weapon(true, catalog, 0, 1, 0), "", "switching back to a free gun")
+	assert_eq(ShopRules.check_weapon(true, catalog, 1, 0, 0, 1.0, true), "", "owned: free")
+	assert_string_contains(
+		ShopRules.check_weapon(false, catalog, 1, 0, 0, 1.0, true), "between waves"
+	)
 
 
 func test_card_and_row_text() -> void:

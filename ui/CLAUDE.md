@@ -19,7 +19,8 @@ gameplay.
 | `hud.gd`, `gun_game_hud_text.gd` | In-match HUD. Text is built in static functions so it can be tested |
 | `scoreboard.gd` | Tab board and the results board, ranked by `Scoreboard.Row.ranks_above` |
 | `hud_menu.gd` | `HudMenu`, the base of every pop-up menu (Shop, Pets, Path): the bottom-right hint, the dim, the window style, open/close keys and sounds, one menu open at a time |
-| `shop_panel.gd` | The see-through shop window (B opens it). Emits EventBus `shop_purchase_requested`; the mode turns it into a request the host checks |
+| `shop_panel.gd` | The see-through shop window (B opens it): guns in a section per slot (Primary, Secondary, Utility), upgrades for both guns. Emits EventBus `shop_purchase_requested`; the mode turns it into a request the host checks |
+| `weapon_slots_hud.gd` | Waves HUD strip under the health panel: each slot's key, gun and ammo, the slot in hand lit |
 | `shop_weapon_card.*`, `shop_gun_picture.gd`, `shop_upgrade_row.*`, `shop_pips.gd`, `shop_seen.gd` | The shop's gun cards (each gun's own `held_model`), upgrade rows with level dots, and which confirmed purchase pops |
 | `pet_panel.gd`, `pet_card.gd`, `pet_tier_row.gd`, `pet_portrait.gd` | The Pets window (P): pick a pet, see its five-tier ladder, adopt or buy the next tier (`ShopRules.KIND_PET`) |
 | `path_panel.gd` | The Path window (O): Search bar, Build Stats toggle, Fit button, Quick-Step bookmark bar, the radial board, detail panel, legend and wave pips. Emits EventBus `path_step_requested` |

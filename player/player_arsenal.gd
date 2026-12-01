@@ -5,8 +5,14 @@ extends RefCounted
 ## the PlayerLoadout, which recomputes the stats (`_restat`) whenever the gun in hand changes.
 ## The same calls run on the host and the predicting owner, so both switch alike.
 
+## Owned guns fit a u32 in the owner's snapshot; guns past this are never free to re-equip.
+const MAX_OWNED: int = 32
+
 var slots := WeaponSlots.new()
 var catalog: ShopCatalog
+## Waves: every gun bought this run, one bit per catalog index. Equipping an owned gun again is
+## free; a new run (PlayerLoadout.reset) forgets them.
+var owned: int = 0
 
 ## Called with `true` when another gun is in hand (PlayerLoadout._apply: new stats, full
 ## magazine, pose).
@@ -28,9 +34,21 @@ func current_weapon() -> WeaponData:
 	return catalog.weapon(weapon_index())
 
 
-## Weapon 0 alone, in its own slot and in hand (no restat: the caller does it).
+## The gun in the primary slot (WeaponSlots.EMPTY if none): what bots shop against.
+func primary() -> int:
+	return slots.weapon(WeaponData.Slot.PRIMARY)
+
+
+## Weapon 0 alone, in its own slot and in hand, and owning nothing else (no restat: the
+## caller does it).
 func hold_starting_gun() -> void:
 	slots.hold_only(catalog.weapon(0).slot, 0)
+	owned = _bit(0)
+
+
+## Whether weapon `index` was bought this run (so equipping it again is free).
+func owns(index: int) -> bool:
+	return catalog.is_weapon_index(index) and owned & _bit(index) != 0
 
 
 ## Host: a gun into its slot and in hand with a full magazine; the gun put away keeps
@@ -40,6 +58,7 @@ func equip(index: int, ammo_now: int) -> void:
 		slots.ammo[slots.active] = ammo_now
 		slots.put(catalog.weapon(index).slot, index)
 		slots.active = catalog.weapon(index).slot
+		owned |= _bit(index)
 		_restat.call(true)
 
 
@@ -47,6 +66,7 @@ func equip(index: int, ammo_now: int) -> void:
 func equip_only(index: int) -> void:
 	if catalog.is_weapon_index(index):
 		slots.hold_only(catalog.weapon(index).slot, index)
+		owned = _bit(index)
 		_restat.call(true)
 
 
@@ -78,13 +98,22 @@ func show_held(held: int) -> bool:
 	return true
 
 
-## Owner: every slot from the host's snapshot (ignored if the gun in hand isn't a real weapon).
-## Returns whether the gun in hand changed (no restat: the caller does it).
+## Owner: every slot and the owned guns from the host's snapshot (slots ignored if the gun in
+## hand isn't a real weapon). Returns whether the gun in hand changed (no restat: the caller
+## does it).
 func load_slots(
-	state_weapons: PackedByteArray, state_active: int, state_ammo: PackedInt32Array
+	state_weapons: PackedByteArray,
+	state_active: int,
+	state_ammo: PackedInt32Array,
+	state_owned: int = 0
 ) -> bool:
 	var before: int = weapon_index()
 	var loaded := WeaponSlots.from_state(state_weapons, state_active, state_ammo)
 	if catalog.is_weapon_index(loaded.active_weapon()):
 		slots = loaded
+	owned = state_owned
 	return weapon_index() != before
+
+
+static func _bit(index: int) -> int:
+	return 1 << index if index >= 0 and index < MAX_OWNED else 0

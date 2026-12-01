@@ -51,9 +51,7 @@ func capture() -> PlayerNetState:
 	state.teleport_count = player.teleport_count
 	state.last_command = player.last_command
 	state.weapon_index = loadout.weapon_index
-	state.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
-	state.active_slot = loadout.arsenal.slots.active
-	state.slot_ammo = loadout.arsenal.slots.ammo.duplicate()
+	_capture_slots(state)
 	state.upgrade_levels = loadout.levels.duplicate()
 	state.credits = wallet.credits
 	state.path_owned = loadout.path.owned_mask.duplicate()
@@ -61,6 +59,14 @@ func capture() -> PlayerNetState:
 	state.cores = loadout.path.cores
 	state.path_steps_used = loadout.path.steps_used
 	return state
+
+
+## The owner's slots, holstered magazines and owned guns (PlayerArsenal).
+func _capture_slots(state: PlayerNetState) -> void:
+	state.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
+	state.active_slot = loadout.arsenal.slots.active
+	state.slot_ammo = loadout.arsenal.slots.ammo.duplicate()
+	state.owned_weapons = loadout.arsenal.owned
 
 
 ## Other clients: show this (interpolated) state.

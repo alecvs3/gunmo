@@ -26,7 +26,7 @@ const HASHES: Dictionary = {
 	"shared/network/snapshot_codec.gd": "b8d08dbd2ee8",
 	"shared/network/states/enemy_net_state.gd": "cc5dc067f08f",
 	"shared/network/states/match_net_state.gd": "54b510b8f65c",
-	"shared/network/states/player_net_state.gd": "45db7c4c5ae5",
+	"shared/network/states/player_net_state.gd": "53f6191e17dd",
 	"weapons/projectile_system.gd": "d4d66462824b",
 	"weapons/shot.gd": "5aa4d9861032",
 }

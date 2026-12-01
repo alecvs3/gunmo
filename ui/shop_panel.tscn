@@ -63,12 +63,11 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Weapons" type="HFlowContainer" parent="Window/Box/Body/WeaponsColumn/WeaponsScroll"]
+[node name="Weapons" type="VBoxContainer" parent="Window/Box/Body/WeaponsColumn/WeaponsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/separation = 6
 
 [node name="UpgradesColumn" type="VBoxContainer" parent="Window/Box/Body"]
 layout_mode = 2
@@ -96,5 +95,5 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.58, 0.62, 1)
 theme_override_font_sizes/font_size = 12
-text = "Upgrades stay when you change guns · B or Esc to close"
+text = "Upgrades count for both guns · guns you bought stay yours this run · B or Esc to close"
 autowrap_mode = 3
