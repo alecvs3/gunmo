@@ -11,6 +11,10 @@ _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. D
 Smoke I's volley_visible_share needed 95%, but a run has only 12-35 volley hits, so one or two misses on a busy CI runner failed it (91-94% on PR #287 with 100% locally). It now needs 85%, like the other drawn-on-us checks in the fairness tests.
 - **Verified:** check.ps1 -Changed -Smoke
 
+### 2026-11-30 — Shop and HUD for weapon slots, owned guns (`ui`, #222)
+The shop lists guns in Primary, Secondary and Utility sections (empty sections hidden) and its upgrades apply to both guns. A gun bought in a Waves run stays owned (PlayerArsenal.owned, a u32 in the owner's snapshot: 135 / 35 bytes); a replaced gun shows 'Owned: Equip' and goes back in its slot for free, which the host checks (ShopRules.check_weapon owned). A new run forgets owned guns. A HUD strip under the health panel shows each slot's key, gun and ammo with the slot in hand lit. Bots shop primaries only, against the gun in their primary slot.
+- **Verified:** check.ps1 -Fast, -Changed, -Smoke
+
 ### 2026-11-30 — Map picker in the main menu (`ui`, ui/map-picker)
 The host picks the map (Test Arena, Outpost or The Pit) next to the mode. The menu lists every MapData in levels/data/ that supports the mode and starts on the mode's own map; clients get the host's map.
 - **Verified:** check.ps1 (864 tests); hosted all three maps in Waves, Gun Game and a rehearsal; no second player, no smoke
