@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-01 — Weapon slot strip moved to the bottom and made smaller (`ui`, #307)
+The Waves weapon slot strip (keys 1/2/3, gun name, ammo) now sits at the bottom centre of the screen instead of under the health panel, and each slot is one short line instead of a two-line box.
+- **Verified:** check.ps1 -Fast
+
 ### 2026-12-01 — Git ignores Godot's temporary dll copy (`tooling`, #305)
 While the game or editor runs, Godot copies the loaded C++ library to native/bin/~gunmo...dll. .gitignore now skips native/bin/~* so that copy never shows up as a new file or gets committed.
 - **Verified:** git check-ignore on the copy, check.ps1 -Fast
