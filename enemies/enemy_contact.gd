@@ -6,6 +6,16 @@ extends RefCounted
 ## How enemies push each other apart (they don't block each other).
 const CROWD: EnemyCrowd = preload("res://enemies/behaviours/data/crowd.tres")
 
+## Remote humans, found once per physics frame and shared by every enemy (the answer is the same
+## for all of them): the frame they were found on, and the list.
+static var _remote_frame: int = -1
+static var _remote: Array[Player] = []
+## The contact area's half size, read on the first touch check (its shape is scaled once at
+## spawn, EnemyVisuals.setup).
+var _half: Vector2 = Vector2.ZERO
+## Reused for the remote human's place, so a touch check allocates nothing.
+var _them := PositionHistory.Place.new(Vector2.ZERO, false)
+
 ## Fair contact: player hitbox -> the tick of that player's own timeline its last touch
 ## was judged on (only remote humans are judged that way).
 var _judged_ticks: Dictionary = {}
@@ -93,9 +103,9 @@ func touching_hitboxes(
 	var remote: Array[Player] = _remote_humans(enemy)
 	if remote.is_empty():
 		return overlapping
-	var half: Vector2 = (
-		contact_half if contact_half != Vector2.ZERO else _contact_half(contact_area)
-	)
+	if contact_half == Vector2.ZERO and _half == Vector2.ZERO:
+		_half = _contact_half(contact_area)
+	var half: Vector2 = contact_half if contact_half != Vector2.ZERO else _half
 	var touching: Array[HitboxComponent] = []
 	for hitbox in overlapping:
 		if remote.all(func(player: Player) -> bool: return player.get_hitbox() != hitbox):
@@ -146,14 +156,30 @@ func crowd_push(enemy: ChaserEnemy, crowd_area: Area2D) -> Vector2:
 	)
 
 
-## Living players whose inputs carry their own timeline (remote humans).
+## Living players whose inputs carry their own timeline (remote humans). Found once per physics
+## frame for all enemies; one that went down or left since is skipped. Every enemy runs on the
+## host's physics frame, so a player revived mid-frame counts from the next one.
 func _remote_humans(enemy: Node2D) -> Array[Player]:
-	var found: Array[Player] = []
-	for node in enemy.get_tree().get_nodes_in_group(Groups.LIVING_PLAYERS):
-		var player := node as Player
-		if player != null and player.timeline != null:
-			found.append(player)
-	return found
+	var frame: int = Engine.get_physics_frames()
+	if frame != _remote_frame:
+		_remote_frame = frame
+		_remote.clear()
+		for node in enemy.get_tree().get_nodes_in_group(Groups.LIVING_PLAYERS):
+			var player := node as Player
+			if player != null and player.timeline != null:
+				_remote.append(player)
+	var still: Array[Player] = []
+	for player in _remote:
+		if is_instance_valid(player) and player.is_in_group(Groups.LIVING_PLAYERS):
+			still.append(player)
+	return still
+
+
+## Pure: a box around every place a remote human with this `history` may be judged at, grown by
+## how far a touch reaches. PositionHistory.sample() never leaves `history.bounds`, so an enemy
+## whose own history can't reach this box can't touch them at any stamp.
+static func reach_box(history: PositionHistory, radius: float, contact_half: Vector2) -> Rect2:
+	return history.bounds.grow(radius + contact_half.length())
 
 
 ## Fair contact for one remote human: at their newest input, where they saw this enemy.
@@ -161,17 +187,20 @@ func _touches_as_seen(player: Player, hitbox_node: HitboxComponent, contact_half
 	var stamp: int = player.timeline.newest_tick()
 	if stamp < 0:
 		return false
-	var them: PositionHistory.Place = player.timeline.history.sample(stamp)
-	if not them.hittable:
-		return false
 	var lag: LagCompensator = NetworkManager.lag_compensator
 	var radius: float = player.get_hitbox().circle_radius()
-	# Cheap first: nowhere in this enemy's history is close enough to touch them.
-	var near: Rect2 = Rect2(them.position, Vector2.ZERO).grow(radius + contact_half.length())
+	var history: PositionHistory = player.timeline.history
+	# Cheapest first: nowhere this enemy was can reach anywhere this player was.
+	if not lag.may_reach(hitbox_node, reach_box(history, radius, contact_half)):
+		return false
+	if not history.sample_into(stamp, _them) or not _them.hittable:
+		return false
+	# Then: nowhere in this enemy's history is close enough to touch where they are.
+	var near: Rect2 = Rect2(_them.position, Vector2.ZERO).grow(radius + contact_half.length())
 	if not lag.may_reach(hitbox_node, near):
 		return false
 	var me: PositionHistory.Place = lag.position_at(hitbox_node, player.timeline.view_at(stamp))
-	if not ContactJudge.touches(me.position, contact_half, them.position, radius):
+	if not ContactJudge.touches(me.position, contact_half, _them.position, radius):
 		return false
 	_judged_ticks[player.get_hitbox()] = stamp
 	return true
