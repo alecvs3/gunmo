@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#309",
+  "title": "Frag grenade hits harder",
+  "area": "weapons",
+  "summary": "The frag grenade's explosion now deals 200 damage (was 80) in a 140 px radius (was 110), so one grenade clears small enemies and badly hurts mid-sized ones after the enemy health buff.",
+  "verified": "check.ps1 -Fast"
+}
