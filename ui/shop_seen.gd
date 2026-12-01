@@ -6,11 +6,15 @@ extends RefCounted
 
 var slot_weapons := PackedByteArray()
 var levels: Array[int] = []
+## How many of the consumable in the utility slot (grenades) the player carried.
+var utility_count: int = 0
 
 
 static func from_loadout(loadout: PlayerLoadout, upgrade_count: int) -> ShopSeen:
 	var seen := ShopSeen.new()
 	seen.slot_weapons = loadout.arsenal.slots.weapons.duplicate()
+	var utility: int = loadout.arsenal.slots.weapon(WeaponData.Slot.UTILITY)
+	seen.utility_count = loadout.arsenal.count_of(utility, loadout.weapon)
 	for i in upgrade_count:
 		seen.levels.append(loadout.level(i))
 	return seen
@@ -23,6 +27,11 @@ func weapon_bought(now: ShopSeen) -> int:
 		if index != slot_weapons[slot] and index != WeaponSlots.EMPTY:
 			return index
 	return -1
+
+
+## Whether one more consumable (grenade) was bought since this was seen.
+func supply_bought(now: ShopSeen) -> bool:
+	return now.utility_count > utility_count
 
 
 ## Whether upgrade `index` gained a level since this was seen.

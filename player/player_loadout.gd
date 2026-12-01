@@ -58,9 +58,13 @@ func configure(base_player: PlayerData) -> void:
 	_apply(true)
 
 
-## Host: a gun into its slot and in hand, full magazine (PlayerArsenal.equip).
+## Host: a gun into its slot and in hand, full magazine (PlayerArsenal.equip); a consumable
+## (grenade) adds one more instead and leaves the gun in hand alone.
 func equip_weapon(index: int) -> void:
-	arsenal.equip(index, weapon.ammo)
+	if catalog.is_weapon_index(index) and catalog.weapon(index).consumable:
+		arsenal.add_one(index, weapon)
+	else:
+		arsenal.equip(index, weapon.ammo)
 
 
 ## Host: one more level of an upgrade. Returns false at the cap. More max health heals by the

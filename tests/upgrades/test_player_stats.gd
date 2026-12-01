@@ -112,6 +112,8 @@ func test_levels_carry_over_and_give_the_new_guns_amounts() -> void:
 
 func test_every_shop_gun_gains_on_every_gun_upgrade() -> void:
 	for weapon in ShopCatalog.load_default().weapons:
+		if weapon.consumable:
+			continue  # Grenades take no gun upgrades (test_consumables_ignore_upgrades).
 		var label: String = weapon.display_name
 		assert_gt(weapon.damage_per_level, 0, label + " damage")
 		assert_gt(weapon.fire_rate_per_level, 0.0, label + " fire rate")
@@ -180,3 +182,15 @@ func test_loadout_levels_cap_and_heal() -> void:
 	loadout.reset()
 	assert_eq(loadout.level(4), 0)
 	assert_eq(health.max_health, 100)
+
+
+func test_consumables_ignore_upgrades() -> void:
+	levels.fill(3)
+	var grenade: WeaponData = _weapon()
+	grenade.consumable = true
+	grenade.damage_per_level = 5
+	grenade.magazine_size = 3
+	grenade.magazine_per_level = 1
+	var stats: WeaponData = PlayerStats.effective_weapon(grenade, catalog, levels)
+	assert_eq(stats.damage, grenade.damage, "no damage levels")
+	assert_eq(stats.magazine_size, 3, "the carry cap stays")

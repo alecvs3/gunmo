@@ -70,6 +70,50 @@ func equip_only(index: int) -> void:
 		_restat.call(true)
 
 
+## Host: one more of consumable `index` (a grenade) in its slot, up to its magazine_size. The gun
+## in hand stays; `weapon` is it, holding the count when the consumable is in hand.
+func add_one(index: int, weapon: WeaponComponent) -> void:
+	if not catalog.is_weapon_index(index):
+		return
+	var data: WeaponData = catalog.weapon(index)
+	var slot: int = data.slot
+	if slots.weapon(slot) != index:
+		slots.put(slot, index)
+		slots.ammo[slot] = 0
+	if slot == slots.active:
+		weapon.ammo = mini(weapon.ammo + 1, data.magazine_size)
+	else:
+		slots.ammo[slot] = mini(slots.ammo[slot] + 1, data.magazine_size)
+
+
+## How many of consumable `index` the player carries (0 when it isn't in its slot).
+func count_of(index: int, weapon: WeaponComponent) -> int:
+	if not catalog.is_weapon_index(index):
+		return 0
+	var slot: int = catalog.weapon(index).slot
+	if slots.weapon(slot) != index:
+		return 0
+	return weapon.ammo if slot == slots.active else slots.ammo[slot]
+
+
+## Host and predicting owner (Player.simulate), after a shot: throwing the last of a consumable
+## empties its slot and puts the next filled slot in hand (no swap delay; the throw's own
+## cooldown carries over).
+func after_shot(weapon: WeaponComponent) -> void:
+	if not weapon.weapon_data.consumable or weapon.ammo > 0:
+		return
+	var emptied: int = slots.active
+	slots.weapons[emptied] = WeaponSlots.EMPTY
+	var back: int = slots.cycled(1)
+	if back == emptied:
+		return
+	var cooldown: float = weapon.cooldown_left
+	slots.active = back
+	_restat.call(true)
+	weapon.ammo = slots.ammo_in(back, weapon.weapon_data.magazine_size)
+	weapon.cooldown_left = cooldown
+
+
 ## Host and predicting owner (Player.simulate): take the gun in `slot` in hand. It comes out
 ## with the ammo it was put away with and can't fire for `swap_time` seconds; a reload in
 ## progress is cancelled. Returns false when there's nothing to switch to.

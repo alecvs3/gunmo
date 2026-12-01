@@ -44,6 +44,11 @@ reloading are `shared/components/weapon_component.gd`.
   the host runs `explosion.gd` (everyone else in the radius takes the blast and is pushed
   away; never the shooter or teammates) and tells every peer (`EVENT_BLAST`), who draws
   `explosion_flash.tscn`.
+- **Grenades** (`frag_grenade.tres`) are `consumable` weapons in the utility slot: bought one at
+  a time up to `magazine_size` (`ShopRules.check_consumable`, `PlayerArsenal.add_one`), never
+  reloaded, untouched by upgrades (`PlayerStats.effective_weapon`), and throwing the last one
+  empties the slot (`PlayerArsenal.after_shot`). `bullet_drag_time` makes a shot glide to a stop
+  (`Shot.travelled`; sent with the shot); its lifetime is the fuse.
 
 ## Damage types
 `WeaponData.damage_type` (Kinetic, Pierce, Blast or Arcane; `shared/components/damage_type.gd`)

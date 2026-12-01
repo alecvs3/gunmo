@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/grenade_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/grenade_throw.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Frag Grenade"
+slot = 2
+pose = 0
+price = 150
+pellets = 1
+pierce = 0
+damage = 20
+fire_rate = 1.5
+bullet_speed = 700.0
+bullet_lifetime = 1.2
+bullet_drag_time = 0.3
+spread = 0.0
+magazine_size = 3
+consumable = true
+reload_time = 0.0
+bullet_radius = 6.0
+knockback = 350.0
+damage_type = 2
+held_model = ExtResource("2_model")
+projectile = 5
+blast_radius = 110.0
+blast_damage = 80
+fire_sound = ExtResource("90_sound")

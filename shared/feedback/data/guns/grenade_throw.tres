@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://shared/feedback/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/pixabay_sounds/grenade_throw_1.wav" id="2_throw"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_throw"]
+random_pitch = 1.06
+streams_count = 1
+stream_0/stream = ExtResource("2_throw")
+stream_0/weight = 1.0
+
+[resource]
+script = ExtResource("1_cue")
+stream = SubResource("AudioStreamRandomizer_throw")
+volume_db = -8.0
+max_at_once = 2

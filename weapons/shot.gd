@@ -21,6 +21,8 @@ var origin: Vector2 = Vector2.ZERO
 var hit_origin: Vector2 = Vector2.ZERO
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 0.0
+## Seconds over which it slows down (WeaponData.bullet_drag_time; 0 = constant speed).
+var drag_time: float = 0.0
 var lifetime: float = 0.0
 var radius: float = 0.0
 var damage: int = 0
@@ -49,6 +51,7 @@ static func from_weapon(data: WeaponData, origin_point: Vector2, aim_direction: 
 	shot.hit_origin = origin_point
 	shot.direction = aim_direction.normalized()
 	shot.speed = data.bullet_speed
+	shot.drag_time = data.bullet_drag_time
 	shot.lifetime = data.bullet_lifetime
 	shot.radius = data.bullet_radius
 	shot.damage = data.damage
@@ -80,7 +83,27 @@ func key() -> String:
 
 ## Where the bullet is `age_ticks` after being fired, if nothing stops it.
 func point_at(age_ticks: float) -> Vector2:
-	return origin + direction * speed * age_ticks * NetClock.tick_delta()
+	return origin + direction * travelled(age_ticks * NetClock.tick_delta())
+
+
+## Distance flown after `seconds`: speed × time, or with drag_time, a glide that slows to a stop
+## at speed × drag_time (speed falls off as e^(-t / drag_time)).
+func travelled(seconds: float) -> float:
+	if drag_time <= 0.0:
+		return speed * seconds
+	return speed * drag_time * (1.0 - exp(-seconds / drag_time))
+
+
+## Ticks of flight to cover `distance` (INF if it stops short of it).
+func ticks_to_travel(distance: float) -> float:
+	if speed <= 0.0:
+		return INF
+	if drag_time <= 0.0:
+		return distance / speed * NetClock.tick_rate()
+	var share: float = distance / (speed * drag_time)
+	if share >= 1.0:
+		return INF
+	return -drag_time * log(1.0 - share) * NetClock.tick_rate()
 
 
 func lifetime_ticks() -> float:
@@ -94,6 +117,7 @@ func encode(buffer: StreamPeerBuffer) -> void:
 	NetCodec.put_vector2(buffer, origin)
 	NetCodec.put_vector2(buffer, direction)
 	buffer.put_float(speed)
+	buffer.put_float(drag_time)
 	buffer.put_float(lifetime)
 	buffer.put_float(radius)
 	buffer.put_u16(clampi(damage, 0, 65535))
@@ -112,6 +136,7 @@ static func decode(buffer: StreamPeerBuffer) -> Shot:
 	shot.origin = NetCodec.get_vector2(buffer)
 	shot.direction = NetCodec.get_vector2(buffer)
 	shot.speed = buffer.get_float()
+	shot.drag_time = clampf(buffer.get_float(), 0.0, 5.0)
 	shot.lifetime = buffer.get_float()
 	shot.radius = buffer.get_float()
 	shot.damage = buffer.get_u16()

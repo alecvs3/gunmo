@@ -32,6 +32,8 @@ func test_pistol_is_the_only_secondary() -> void:
 	for index in catalog.weapons.size():
 		var data: WeaponData = catalog.weapon(index)
 		var expected: int = SECONDARY if data.display_name == "Pistol" else PRIMARY
+		if data.consumable:
+			expected = UTILITY
 		assert_eq(int(data.slot), expected, data.display_name)
 
 

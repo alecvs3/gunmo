@@ -139,15 +139,7 @@ func _purchase_problem(
 			loadout.shop_price_multiplier()
 		)
 	if kind == ShopRules.KIND_WEAPON:
-		return ShopRules.check_weapon(
-			shop_open,
-			catalog,
-			index,
-			loadout.arsenal.held_in_slot_of(index),
-			wallet.credits,
-			_weapon_discount(loadout),
-			loadout.arsenal.owns(index)
-		)
+		return _weapon_problem(loadout, wallet.credits, index, shop_open)
 	if kind == ShopRules.KIND_PET:
 		return ShopRules.check_pet(
 			shop_open,
@@ -161,3 +153,25 @@ func _purchase_problem(
 	if kind == ShopRules.KIND_PET_BRANCH:
 		return ShopRules.check_pet_branch(shop_open, loadout.pet_index, loadout.pet_tier, index)
 	return "Unknown purchase."
+
+
+## A gun: refused if already in its slot, free if owned; a consumable: one more, up to its cap.
+static func _weapon_problem(
+	loadout: PlayerLoadout, credits: int, index: int, shop_open: bool
+) -> String:
+	var catalog: ShopCatalog = loadout.catalog
+	var arsenal: PlayerArsenal = loadout.arsenal
+	if catalog.is_weapon_index(index) and catalog.weapon(index).consumable:
+		var count: int = arsenal.count_of(index, loadout.weapon)
+		return ShopRules.check_consumable(
+			shop_open, catalog, index, count, credits, _weapon_discount(loadout)
+		)
+	return ShopRules.check_weapon(
+		shop_open,
+		catalog,
+		index,
+		arsenal.held_in_slot_of(index),
+		credits,
+		_weapon_discount(loadout),
+		arsenal.owns(index)
+	)

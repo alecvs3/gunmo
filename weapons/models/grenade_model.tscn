@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[node name="GrenadeModel" type="Node2D"]
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.3, 0.38, 0.22, 1)
+polygon = PackedVector2Array(-11, -3, -9, -5, -3, -5, -1, -3, -1, 3, -3, 5, -9, 5, -11, 3)
+
+[node name="Bands" type="Polygon2D" parent="."]
+color = Color(0.2, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-7, -5, -5, -5, -5, 5, -7, 5)
+
+[node name="Lever" type="Polygon2D" parent="."]
+color = Color(0.7, 0.7, 0.72, 1)
+polygon = PackedVector2Array(-9, -7, -2, -7, -2, -5, -9, -5)

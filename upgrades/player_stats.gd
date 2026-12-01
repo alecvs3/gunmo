@@ -50,6 +50,8 @@ static func effective_weapon(
 	pet_mods: PetModifiers = null
 ) -> WeaponData:
 	var weapon: WeaponData = base.duplicate()
+	if base.consumable:
+		return weapon  # Grenades: gun upgrades, Path and pet bonuses never change them.
 	var stat := UpgradeData.Stat
 	var damage: int = levels_on(catalog, levels, stat.DAMAGE)
 	weapon.damage = base.damage + base.damage_per_level * damage
