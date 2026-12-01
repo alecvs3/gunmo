@@ -1,9 +1,10 @@
 extends "res://tests/net/smoke_script.gd"
-## Headless stress test and performance budget: a host and a client, plus 6 bots, so 8
-## players, each with a tier-5 pet, fire at up to 40 enemies at once
-## (tests/net/data/stress_match.tres). The wave is sized for the players there when it starts,
-## so the lobby waits until all 8 are in and the two humans ready up (a race once let the wave
-## start with 1 player on fast PCs and 8 on CI). Players can't die, so the fight never stops.
+## Headless stress test and performance budget: a host and a client, plus 2 bots, so 4
+## players (the most a match allows, #298), each with a tier-5 pet, fire at up to 40 enemies
+## at once (tests/net/data/stress_match.tres). The wave is sized for the players there when it
+## starts, so the lobby waits until all 4 are in and the two humans ready up (a race once let
+## the wave start with 1 player on fast PCs and all of them on CI). Players can't die, so the
+## fight never stops.
 ## After a warm-up it samples every frame for MEASURE_SECONDS:
 ##   host    game-logic time per physics tick (every node's _physics_process, measured between
 ##           a probe that runs first and one that runs last), enemies alive, shots fired per
@@ -19,7 +20,7 @@ extends "res://tests/net/smoke_script.gd"
 ## On top of the measure time: joining, warm-up and shutting down.
 const WATCHDOG_EXTRA_SECONDS: float = 90.0
 const MATCH_PATH: String = "res://tests/net/data/stress_match.tres"
-const BOTS: int = 6
+const BOTS: int = 2
 ## The host, the client and the bots: the wave must be built for all of them.
 const PLAYERS: int = BOTS + 2
 const PET_TIERS: int = 5
@@ -35,7 +36,8 @@ const HOST_TICK_P95_MS: float = 13.0
 const CLIENT_DOWNLOAD_AVG_BYTES: float = 64000.0
 ## The scene must really be this busy for the numbers to count.
 const MIN_AVG_ENEMIES: float = 25.0
-const MIN_SHOTS_PER_SECOND: float = 15.0
+## 4 players fire about 14 shots a second (8 fired about 25 with a minimum of 15, #298).
+const MIN_SHOTS_PER_SECOND: float = 8.0
 ## Soak: measured this long or longer, the last quarter's average may be at most this much
 ## above the first quarter's (enemies and bullets come and go, so counts wobble a little).
 const SOAK_MIN_SECONDS: float = 60.0
