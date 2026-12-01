@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-01 — Git ignores Godot's temporary dll copy (`tooling`, #305)
+While the game or editor runs, Godot copies the loaded C++ library to native/bin/~gunmo...dll. .gitignore now skips native/bin/~* so that copy never shows up as a new file or gets committed.
+- **Verified:** git check-ignore on the copy, check.ps1 -Fast
+
 ### 2026-12-01 — Cheaper enemy touch check on the host (`enemies`, #303)
 EnemyContact.touching_hitboxes, which every ready melee enemy runs every tick, now finds the remote humans once per physics frame for all enemies, reads the contact area's size once per enemy, and skips a remote human whose whole recent history box can't be reached (EnemyContact.reach_box, PositionHistory.bounds) before sampling their timeline into a reused Place. Same touches judged; about half the cost at ~80 enemies.
 - **Verified:** check.ps1 -Changed (smoke C/F/H/I incl. fairness), profiled smoke F before/after
