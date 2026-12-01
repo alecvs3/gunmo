@@ -5,7 +5,7 @@ extends Resource
 
 @export_range(1, 65535) var default_port: int = 7777
 ## Total players including the host.
-@export_range(2, 32) var max_players: int = 8
+@export_range(2, 32) var max_players: int = 4
 ## Reject joiners whose scripts/scenes differ from the host's (editor runs only).
 @export var require_matching_build: bool = true
 

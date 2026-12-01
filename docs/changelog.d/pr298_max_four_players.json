@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01",
+  "pr": "#298",
+  "title": "A match holds at most 4 players; the stress test measures 4",
+  "area": "shared",
+  "summary": "max_players is 4 (was 8), so a 5th player gets 'Lobby is full (4/4 players).', and the main menu fills with bots up to 4. Smoke F now measures a 4-player match (host, client, 2 bots) against the same budgets, so they describe the matches we play and leave room for more enemies alive at once.",
+  "verified": "check.ps1 -Changed, smoke F (2 runs)"
+}

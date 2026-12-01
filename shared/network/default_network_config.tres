@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_netcfg")
 default_port = 7777
-max_players = 8
+max_players = 4
 require_matching_build = true
 join_timeout = 8.0
 auth_timeout = 3.0

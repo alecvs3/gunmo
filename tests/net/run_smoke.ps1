@@ -4,7 +4,7 @@
 #   C  the wave loop: quick 2-wave match, ready-up, victory, restart, defeat (host + client)
 #   D  shop: purchases checked by the host, shotgun pellets, credits, wave modifiers
 #   E  Gun Game: host + client + 2 bots; names, bot kills, a winner both sides agree on, restart
-#   F  stress: 8 players (6 bots) vs 40 enemies; host tick time and bandwidth within budget
+#   F  stress: 4 players (2 bots) vs 40 enemies; host tick time and bandwidth within budget
 #   G  latency: own-input response, smoothing delay and hitches clean and under simulated lag,
 #      host input buffer; checked against shared/network/latency_budget.tres
 #   H  fairness: a client with 160 ms round trip vs 2 bots; bot hits must be where the
@@ -64,7 +64,7 @@ $scenarios = @(
     @{ Id = "E"; Title = "Gun Game with bots (names, ladder, winner, restart)"; Alone = $false
        Script = "res://tests/net/gun_smoke.gd"; Metrics = ""
        Roles = @((Role "gunhost"), (Role "gunclient"), (Role "botduel")) },
-    @{ Id = "F"; Title = "stress (8 players vs 40 enemies, performance budget)"; Alone = $true
+    @{ Id = "F"; Title = "stress (4 players vs 40 enemies, performance budget)"; Alone = $true
        Script = "res://tests/net/stress.gd"; Metrics = "STRESS"
        Roles = @((Role "stresshost"), (Role "stressclient")) },
     @{ Id = "G"; Title = "latency budget (clean and with 80 ms simulated lag)"; Alone = $true
