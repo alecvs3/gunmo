@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-05",
+  "pr": "#314",
+  "title": "New map: Ring (a wide loop round a raised centre)",
+  "area": "levels",
+  "summary": "Ring is a 4000x2600 map (about 2.9x Outpost): a 600 px corridor loops round four raised centre blocks, with a narrow cross-shaped cut-through and a pillar at its middle. Enemies spawn on the outer loop and players start at the crossing, so you can kite enemies round the loop and catch them bunched up in the bends with explosives. It has its own look (terracotta floor, flat slate walls) and works in Waves and Gun Game.",
+  "verified": "check.ps1 -Changed (942 tests incl. map check and big-boss fit; smoke I flaked once on timing and passed on re-run); smoke C and E run on Ring locally (C with longer test time limits); played by Yusuf"
+}
