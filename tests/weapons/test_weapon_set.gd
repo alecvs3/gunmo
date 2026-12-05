@@ -26,7 +26,7 @@ func test_damage_types() -> void:
 		var expected: int = DamageType.Type.KINETIC
 		if weapon.display_name in ["Rocket Launcher", "Frag Grenade"]:
 			expected = DamageType.Type.BLAST
-		elif weapon.display_name == "Marksman DMR":
+		elif weapon.display_name in ["Marksman DMR", "Revolver"]:
 			expected = DamageType.Type.PIERCE
 		assert_eq(weapon.damage_type, expected, weapon.display_name)
 
@@ -59,6 +59,26 @@ func test_shotgun_wins_up_close() -> void:
 	var slide: float = push * push / (2.0 * grunt.knockback_friction)
 	var shotgun_range: float = shotgun.bullet_speed * shotgun.bullet_lifetime
 	assert_lt(slide, shotgun_range * 0.25, "a blast keeps the grunt in range")
+
+
+## The pistol's sidegrade: about the same damage per second, in half as many heavier shots
+## that go through one enemy, a smaller magazine and a longer reload.
+func test_revolver_is_a_slow_heavy_pistol() -> void:
+	var revolver: WeaponData = _named("Revolver")
+	var pistol: WeaponData = _named("Pistol")
+	assert_not_null(revolver)
+	assert_eq(revolver.slot, pistol.slot, "swaps with the pistol")
+	assert_gte(revolver.damage, pistol.damage * 2, "about twice the damage per shot")
+	assert_lte(revolver.fire_rate, pistol.fire_rate * 0.5, "about half the fire rate")
+	var dps_ratio: float = (
+		(revolver.damage * revolver.fire_rate) / (pistol.damage * pistol.fire_rate)
+	)
+	assert_almost_eq(dps_ratio, 1.0, 0.15, "a sidegrade, not an upgrade")
+	assert_eq(revolver.magazine_size, 6)
+	assert_gt(revolver.reload_time, pistol.reload_time, "slower reload")
+	assert_eq(revolver.pierce, 1, "goes through one enemy")
+	assert_gt(revolver.price, 0, "costs credits")
+	assert_lt(revolver.price, _named("SMG").price, "cheaper than the primaries")
 
 
 ## The DMR sits between the pistol and the rifle: more steady damage than the pistol, less than
@@ -139,9 +159,11 @@ func test_rocket_launcher_is_a_slow_exploding_rocket() -> void:
 	assert_gt(rocket.price, 0)
 
 
-func test_rocket_launcher_is_on_the_gun_game_ladder() -> void:
+func test_rocket_launcher_and_revolver_are_on_the_gun_game_ladder() -> void:
 	var settings: MatchSettings = GUN_GAME_MATCH
 	assert_has(settings.ladder, _named("Rocket Launcher"))
+	var revolver_step: int = settings.ladder.find(_named("Revolver"))
+	assert_eq(revolver_step, settings.ladder.size() - 2, "revolver: the step before the pistol")
 	assert_eq(settings.ladder.back().display_name, "Pistol", "the ladder still ends on the pistol")
 
 
@@ -160,6 +182,7 @@ func test_guns_draw_their_own_model_and_bullet() -> void:
 		"Shotgun": WeaponData.Projectile.PELLET,
 		"Rifle": WeaponData.Projectile.RIFLE_ROUND,
 		"Marksman DMR": WeaponData.Projectile.RIFLE_ROUND,
+		"Revolver": WeaponData.Projectile.BULLET,
 	}
 	for display_name: String in expected:
 		var weapon: WeaponData = _named(display_name)

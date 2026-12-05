@@ -28,10 +28,11 @@ func before_each() -> void:
 		add_child_autofree(node)
 
 
-func test_pistol_is_the_only_secondary() -> void:
+func test_only_sidearms_are_secondary() -> void:
 	for index in catalog.weapons.size():
 		var data: WeaponData = catalog.weapon(index)
-		var expected: int = SECONDARY if data.display_name == "Pistol" else PRIMARY
+		var sidearm: bool = data.display_name in ["Pistol", "Revolver"]
+		var expected: int = SECONDARY if sidearm else PRIMARY
 		if data.consumable:
 			expected = UTILITY
 		assert_eq(int(data.slot), expected, data.display_name)

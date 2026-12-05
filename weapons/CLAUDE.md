@@ -56,7 +56,7 @@ is copied into the host's `Shot` by `Shot.from_weapon` and passed to `HitboxComp
 `bullet.gd` and `explosion.gd`; enemy traits take more or less of it (`modes/CLAUDE.md`,
 "Counters"). It is never encoded: only the host's bullets deal damage, and the host builds its
 shots from its own `WeaponData`. The rocket launcher is Blast (hit and explosion), the Marksman
-DMR is Pierce, and the other guns are Kinetic. Recipe: `add-damage-type`.
+DMR and the Revolver are Pierce, and the other guns are Kinetic. Recipe: `add-damage-type`.
 
 ## Rules that aren't obvious
 - **Only AUTHORITATIVE bullets deal damage.**
