@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-05 — New gun: Revolver (pistol sidegrade, Pierce) (`weapons`, claude/revolver-b26d38)
+Adds the Revolver, a 200-credit secondary that swaps with the pistol: 42 Pierce damage, 2 shots/s, 6 rounds, 1.5 s reload, goes through one enemy. It is also on the Gun Game ladder, the step before the final pistol. Data only: a WeaponData file, a held model, a lower-pitched pistol sound, and catalog/ladder entries.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-05 — New map: Open Yard (`levels`, #312)
 A big open map (3600x2400, about 2.4x Outpost) with long sightlines and scattered crates and low walls, so long-range guns win. Corner sheds and two edge depots give short-range guns pockets to fight from. Works in Waves (enemies come from 8 edge spawns) and Gun Game (12 respawn points).
 - **Verified:** check.ps1 -Changed (942 tests, lint, format, arch, export) and smoke A-J (E and I flaky once each, passed on re-run); F stress and E Gun Game also run once on Open Yard (host tick avg 5.1 ms vs 5.0 on Test Arena); not played by a person yet
@@ -14,6 +18,10 @@ A big open map (3600x2400, about 2.4x Outpost) with long sightlines and scattere
 ### 2026-12-05 — New gun: Marksman DMR (Pierce rifle sidegrade) (`weapons`, #311)
 The Marksman DMR sits between the pistol and the rifle: 28 Pierce damage, 3 shots/s, pierce 1, 10 rounds, accurate and long range, 350 credits. Pierce makes it the counter to Armored waves. Data only (reuses the rifle's model, round and sound); it is in the Waves shop and on the Gun Game ladder right after the Rifle.
 - **Verified:** check.ps1 -Changed
+
+### 2026-12-05 — New map: Warehouse; Test Arena hidden from the map picker (`levels`, #319)
+Warehouse (3600x2400, 2.4x Outpost) is a close-range map of small rooms, doorways, an S-shaped service corridor and shelf lanes, with a warm brown floor, steel walls and yellow dock stripes; it works in Waves and Gun Game. MapData has a new in_menu flag: Test Arena sets it off, so the menu no longer offers it (tests and smoke runs still use it) and starts on the first shown map instead.
+- **Verified:** check.ps1 -Changed (943 tests, smoke A-J); bot smoke C and E run once locally with their matches pointed at Warehouse
 
 ### 2026-12-01 — Weapon slot strip moved to the bottom and made smaller (`ui`, #307)
 The Waves weapon slot strip (keys 1/2/3, gun name, ammo) now sits at the bottom centre of the screen instead of under the health panel, and each slot is one short line instead of a two-line box.
