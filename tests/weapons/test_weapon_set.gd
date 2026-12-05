@@ -1,5 +1,7 @@
 extends GutTest
 
+const GUN_GAME_MATCH: MatchSettings = preload("res://modes/data/gun_game_match.tres")
+
 var catalog: ShopCatalog
 
 
@@ -24,7 +26,7 @@ func test_damage_types() -> void:
 		var expected: int = DamageType.Type.KINETIC
 		if weapon.display_name in ["Rocket Launcher", "Frag Grenade"]:
 			expected = DamageType.Type.BLAST
-		elif weapon.display_name == "Revolver":
+		elif weapon.display_name in ["Marksman DMR", "Revolver"]:
 			expected = DamageType.Type.PIERCE
 		assert_eq(weapon.damage_type, expected, weapon.display_name)
 
@@ -79,6 +81,42 @@ func test_revolver_is_a_slow_heavy_pistol() -> void:
 	assert_lt(revolver.price, _named("SMG").price, "cheaper than the primaries")
 
 
+## The DMR sits between the pistol and the rifle: more steady damage than the pistol, less than
+## the rifle, but faster and with a bigger magazine than the rifle, and it counters Armored.
+func test_marksman_dmr_sits_between_pistol_and_rifle() -> void:
+	var dmr: WeaponData = _named("Marksman DMR")
+	var pistol: WeaponData = _named("Pistol")
+	var rifle: WeaponData = _named("Rifle")
+	assert_not_null(dmr)
+	var model := ProgressionModel.new()
+	var dmr_dps: float = PlayerPower.gun_dps(dmr, model)
+	assert_gt(dmr_dps, PlayerPower.gun_dps(pistol, model), "out-damages the pistol")
+	assert_lt(dmr_dps, PlayerPower.gun_dps(rifle, model), "the rifle still hits harder")
+	assert_between(dmr.damage, pistol.damage + 1, rifle.damage - 1, "damage per shot")
+	assert_gt(dmr.fire_rate, rifle.fire_rate, "fires faster than the rifle")
+	assert_gt(dmr.magazine_size, rifle.magazine_size, "bigger magazine than the rifle")
+	assert_lt(dmr.spread, pistol.spread, "more accurate than the pistol")
+	assert_gt(dmr.pierce, 0, "pierces")
+	assert_gt(
+		dmr.bullet_speed * dmr.bullet_lifetime,
+		pistol.bullet_speed * pistol.bullet_lifetime,
+		"longer range than the pistol"
+	)
+	assert_between(dmr.price, pistol.price + 1, rifle.price - 1, "priced below the rifle")
+	var armored: EnemyTrait = load("res://enemies/data/traits/armored.tres")
+	assert_gt(
+		armored.multiplier(DamageType.Type.PIERCE),
+		armored.multiplier(DamageType.Type.KINETIC),
+		"Pierce counters Armored"
+	)
+
+
+func test_marksman_dmr_is_on_the_gun_game_ladder_after_the_rifle() -> void:
+	var settings: MatchSettings = GUN_GAME_MATCH
+	var rifle_at: int = settings.ladder.find(_named("Rifle"))
+	assert_eq(settings.ladder.find(_named("Marksman DMR")), rifle_at + 1)
+
+
 func test_index_is_clamped() -> void:
 	assert_eq(catalog.weapon(-5), catalog.weapons[0])
 	assert_eq(catalog.weapon(999), catalog.weapons.back())
@@ -122,7 +160,7 @@ func test_rocket_launcher_is_a_slow_exploding_rocket() -> void:
 
 
 func test_rocket_launcher_and_revolver_are_on_the_gun_game_ladder() -> void:
-	var settings: MatchSettings = load("res://modes/data/gun_game_match.tres")
+	var settings: MatchSettings = GUN_GAME_MATCH
 	assert_has(settings.ladder, _named("Rocket Launcher"))
 	var revolver_step: int = settings.ladder.find(_named("Revolver"))
 	assert_eq(revolver_step, settings.ladder.size() - 2, "revolver: the step before the pistol")
@@ -143,6 +181,7 @@ func test_guns_draw_their_own_model_and_bullet() -> void:
 		"SMG": WeaponData.Projectile.BULLET,
 		"Shotgun": WeaponData.Projectile.PELLET,
 		"Rifle": WeaponData.Projectile.RIFLE_ROUND,
+		"Marksman DMR": WeaponData.Projectile.RIFLE_ROUND,
 		"Revolver": WeaponData.Projectile.BULLET,
 	}
 	for display_name: String in expected:

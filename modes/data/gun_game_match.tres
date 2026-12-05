@@ -8,7 +8,8 @@
 [ext_resource type="Resource" path="res://weapons/data/shotgun.tres" id="5_shotgun"]
 [ext_resource type="Resource" path="res://weapons/data/pistol.tres" id="6_pistol"]
 [ext_resource type="Resource" path="res://weapons/data/rocket_launcher.tres" id="12_rocket"]
-[ext_resource type="Resource" path="res://weapons/data/revolver.tres" id="13_revolver"]
+[ext_resource type="Resource" path="res://weapons/data/marksman_dmr.tres" id="13_dmr"]
+[ext_resource type="Resource" path="res://weapons/data/revolver.tres" id="14_revolver"]
 [ext_resource type="Script" path="res://weapons/weapon_data.gd" id="7_wdata"]
 [ext_resource type="Script" path="res://bots/bot_profile.gd" id="8_profile"]
 [ext_resource type="Resource" path="res://bots/profiles/easy.tres" id="9_easy"]
@@ -20,7 +21,7 @@ script = ExtResource("1_match")
 map = ExtResource("90_map")
 mode_scene = ExtResource("2_mode")
 bot_fill_to = 4
-ladder = Array[ExtResource("7_wdata")]([ExtResource("3_smg"), ExtResource("4_rifle"), ExtResource("5_shotgun"), ExtResource("12_rocket"), ExtResource("13_revolver"), ExtResource("6_pistol")])
+ladder = Array[ExtResource("7_wdata")]([ExtResource("3_smg"), ExtResource("4_rifle"), ExtResource("13_dmr"), ExtResource("5_shotgun"), ExtResource("12_rocket"), ExtResource("14_revolver"), ExtResource("6_pistol")])
 kills_per_tier = 3
 final_tier_kills = 2
 respawn_seconds = 2.0
