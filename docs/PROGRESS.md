@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-05 — New gun: Marksman DMR (Pierce rifle sidegrade) (`weapons`, #311)
+The Marksman DMR sits between the pistol and the rifle: 28 Pierce damage, 3 shots/s, pierce 1, 10 rounds, accurate and long range, 350 credits. Pierce makes it the counter to Armored waves. Data only (reuses the rifle's model, round and sound); it is in the Waves shop and on the Gun Game ladder right after the Rifle.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-01 — Weapon slot strip moved to the bottom and made smaller (`ui`, #307)
 The Waves weapon slot strip (keys 1/2/3, gun name, ammo) now sits at the bottom centre of the screen instead of under the health panel, and each slot is one short line instead of a two-line box.
 - **Verified:** check.ps1 -Fast
