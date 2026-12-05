@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/rifle_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/rifle_shot.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Marksman DMR"
+tags = Array[StringName]([&"rifle"])
+pose = 1
+price = 350
+pellets = 1
+pierce = 1
+damage = 28
+fire_rate = 3.0
+bullet_speed = 1400.0
+bullet_lifetime = 0.9
+spread = 1.5
+magazine_size = 10
+reload_time = 1.6
+bullet_radius = 3.5
+knockback = 140.0
+damage_per_level = 4
+fire_rate_per_level = 0.3
+magazine_per_level = 2
+reload_per_level = 0.16
+knockback_per_level = 30.0
+damage_type = 1
+held_model = ExtResource("2_model")
+projectile = 3
+fire_sound = ExtResource("90_sound")

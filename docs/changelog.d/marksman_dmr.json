@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-05",
+  "pr": "#311",
+  "title": "New gun: Marksman DMR (Pierce rifle sidegrade)",
+  "area": "weapons",
+  "summary": "The Marksman DMR sits between the pistol and the rifle: 28 Pierce damage, 3 shots/s, pierce 1, 10 rounds, accurate and long range, 350 credits. Pierce makes it the counter to Armored waves. Data only (reuses the rifle's model, round and sound); it is in the Waves shop and on the Gun Game ladder right after the Rifle.",
+  "verified": "check.ps1 -Changed"
+}
