@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-05",
+  "pr": "#319",
+  "title": "New map: Warehouse; Test Arena hidden from the map picker",
+  "area": "levels",
+  "summary": "Warehouse (3600x2400, 2.4x Outpost) is a close-range map of small rooms, doorways, an S-shaped service corridor and shelf lanes, with a warm brown floor, steel walls and yellow dock stripes; it works in Waves and Gun Game. MapData has a new in_menu flag: Test Arena sets it off, so the menu no longer offers it (tests and smoke runs still use it) and starts on the first shown map instead.",
+  "verified": "check.ps1 -Changed (943 tests, smoke A-J); bot smoke C and E run once locally with their matches pointed at Warehouse"
+}

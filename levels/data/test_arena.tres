@@ -9,3 +9,4 @@ display_name = "Test Arena"
 scene = ExtResource("2_scene")
 supports_waves = true
 supports_gun_game = true
+in_menu = false

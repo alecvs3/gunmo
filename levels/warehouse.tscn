@@ -1,0 +1,838 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://weapons/projectile_system.gd" id="2_proj"]
+[ext_resource type="Script" path="res://shared/feedback/feedback_system.gd" id="5_feedback"]
+[ext_resource type="Texture2D" path="res://assets/kenney_top_down_shooter/tiles/floor_concrete.png" id="3_floor"]
+[ext_resource type="Texture2D" path="res://assets/kenney_top_down_shooter/tiles/wall_planks.png" id="4_wall"]
+
+[sub_resource type="RectangleShape2D" id="Shape_3680x40"]
+size = Vector2(3680, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x2400"]
+size = Vector2(40, 2400)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x300"]
+size = Vector2(40, 300)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x660"]
+size = Vector2(40, 660)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x620"]
+size = Vector2(40, 620)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x340"]
+size = Vector2(40, 340)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x500"]
+size = Vector2(40, 500)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x460"]
+size = Vector2(40, 460)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x440"]
+size = Vector2(40, 440)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x520"]
+size = Vector2(40, 520)
+
+[sub_resource type="RectangleShape2D" id="Shape_600x40"]
+size = Vector2(600, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_240x40"]
+size = Vector2(240, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_180x40"]
+size = Vector2(180, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_660x40"]
+size = Vector2(660, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_40x120"]
+size = Vector2(40, 120)
+
+[sub_resource type="RectangleShape2D" id="Shape_160x40"]
+size = Vector2(160, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_200x40"]
+size = Vector2(200, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_880x40"]
+size = Vector2(880, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_500x40"]
+size = Vector2(500, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_280x40"]
+size = Vector2(280, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_1380x40"]
+size = Vector2(1380, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_560x40"]
+size = Vector2(560, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_740x40"]
+size = Vector2(740, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_100x40"]
+size = Vector2(100, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_140x40"]
+size = Vector2(140, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_500x60"]
+size = Vector2(500, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_120x120"]
+size = Vector2(120, 120)
+
+[sub_resource type="RectangleShape2D" id="Shape_60x500"]
+size = Vector2(60, 500)
+
+[sub_resource type="RectangleShape2D" id="Shape_60x520"]
+size = Vector2(60, 520)
+
+[sub_resource type="RectangleShape2D" id="Shape_720x40"]
+size = Vector2(720, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_100x100"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_100x80"]
+size = Vector2(100, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_120x100"]
+size = Vector2(120, 100)
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_map"]
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 3600, 0, 3600, 2400, 0, 2400)])
+parsed_geometry_type = 1
+parsed_collision_mask = 1
+source_geometry_mode = 1
+source_geometry_group_name = &"navigation_obstacles"
+agent_radius = 20.0
+
+[node name="Warehouse" type="Node2D" node_paths=PackedStringArray("players_root", "enemies_root", "player_spawn_points", "enemy_spawn_points", "navigation_region", "respawn_points", "points_of_interest")]
+script = ExtResource("1_level")
+players_root = NodePath("Players")
+enemies_root = NodePath("Enemies")
+player_spawn_points = NodePath("PlayerSpawnPoints")
+enemy_spawn_points = NodePath("EnemySpawnPoints")
+navigation_region = NodePath("NavigationRegion")
+respawn_points = NodePath("RespawnPoints")
+points_of_interest = NodePath("PointsOfInterest")
+
+[node name="Floor" type="Polygon2D" parent="."]
+texture_repeat = 2
+color = Color(0.62, 0.55, 0.46, 1)
+texture = ExtResource("3_floor")
+polygon = PackedVector2Array(0, 0, 3600, 0, 3600, 2400, 0, 2400)
+
+[node name="DockMarkings" type="Node2D" parent="."]
+
+[node name="Stripe1" type="Polygon2D" parent="DockMarkings"]
+color = Color(0.95, 0.75, 0.15, 0.85)
+polygon = PackedVector2Array(0, 940, 40, 940, 40, 1460, 0, 1460)
+
+[node name="Stripe2" type="Polygon2D" parent="DockMarkings"]
+color = Color(0.95, 0.75, 0.15, 0.85)
+polygon = PackedVector2Array(3560, 940, 3600, 940, 3600, 1460, 3560, 1460)
+
+[node name="Stripe3" type="Polygon2D" parent="DockMarkings"]
+color = Color(0.95, 0.75, 0.15, 0.85)
+polygon = PackedVector2Array(1500, 0, 2100, 0, 2100, 30, 1500, 30)
+
+[node name="Stripe4" type="Polygon2D" parent="DockMarkings"]
+color = Color(0.95, 0.75, 0.15, 0.85)
+polygon = PackedVector2Array(1020, 2370, 1400, 2370, 1400, 2400, 1020, 2400)
+
+[node name="NavigationRegion" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_map")
+
+[node name="Walls" type="StaticBody2D" parent="." groups=["navigation_obstacles"]]
+texture_repeat = 2
+collision_mask = 0
+
+[node name="Outer1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1800, -20)
+shape = SubResource("Shape_3680x40")
+
+[node name="Outer2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1800, 2420)
+shape = SubResource("Shape_3680x40")
+
+[node name="Outer3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-20, 1200)
+shape = SubResource("Shape_40x2400")
+
+[node name="Outer4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3620, 1200)
+shape = SubResource("Shape_40x2400")
+
+[node name="Wall1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1000, 150)
+shape = SubResource("Shape_40x300")
+
+[node name="Wall2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1000, 790)
+shape = SubResource("Shape_40x660")
+
+[node name="Wall3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1000, 1590)
+shape = SubResource("Shape_40x620")
+
+[node name="Wall4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1000, 2230)
+shape = SubResource("Shape_40x340")
+
+[node name="Wall5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2600, 250)
+shape = SubResource("Shape_40x500")
+
+[node name="Wall6" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2600, 890)
+shape = SubResource("Shape_40x460")
+
+[node name="Wall7" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2600, 1500)
+shape = SubResource("Shape_40x440")
+
+[node name="Wall8" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2600, 2140)
+shape = SubResource("Shape_40x520")
+
+[node name="Wall9" type="CollisionShape2D" parent="Walls"]
+position = Vector2(300, 800)
+shape = SubResource("Shape_600x40")
+
+[node name="Wall10" type="CollisionShape2D" parent="Walls"]
+position = Vector2(880, 800)
+shape = SubResource("Shape_240x40")
+
+[node name="Wall11" type="CollisionShape2D" parent="Walls"]
+position = Vector2(90, 1600)
+shape = SubResource("Shape_180x40")
+
+[node name="Wall12" type="CollisionShape2D" parent="Walls"]
+position = Vector2(670, 1600)
+shape = SubResource("Shape_660x40")
+
+[node name="Wall13" type="CollisionShape2D" parent="Walls"]
+position = Vector2(500, 260)
+shape = SubResource("Shape_40x520")
+
+[node name="Wall14" type="CollisionShape2D" parent="Walls"]
+position = Vector2(500, 740)
+shape = SubResource("Shape_40x120")
+
+[node name="Wall15" type="CollisionShape2D" parent="Walls"]
+position = Vector2(80, 400)
+shape = SubResource("Shape_160x40")
+
+[node name="Wall16" type="CollisionShape2D" parent="Walls"]
+position = Vector2(410, 400)
+shape = SubResource("Shape_180x40")
+
+[node name="Wall17" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1100, 700)
+shape = SubResource("Shape_200x40")
+
+[node name="Wall18" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1800, 700)
+shape = SubResource("Shape_880x40")
+
+[node name="Wall19" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2500, 700)
+shape = SubResource("Shape_200x40")
+
+[node name="Wall20" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1250, 1700)
+shape = SubResource("Shape_500x40")
+
+[node name="Wall21" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1800, 1700)
+shape = SubResource("Shape_280x40")
+
+[node name="Wall22" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2350, 1700)
+shape = SubResource("Shape_500x40")
+
+[node name="Wall23" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1690, 1920)
+shape = SubResource("Shape_1380x40")
+
+[node name="Wall24" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1910, 2180)
+shape = SubResource("Shape_1380x40")
+
+[node name="Wall25" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2740, 800)
+shape = SubResource("Shape_280x40")
+
+[node name="Wall26" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3320, 800)
+shape = SubResource("Shape_560x40")
+
+[node name="Wall27" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2970, 1600)
+shape = SubResource("Shape_740x40")
+
+[node name="Wall28" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3550, 1600)
+shape = SubResource("Shape_100x40")
+
+[node name="Wall29" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3100, 1750)
+shape = SubResource("Shape_40x300")
+
+[node name="Wall30" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3100, 2230)
+shape = SubResource("Shape_40x340")
+
+[node name="Wall31" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3200, 2000)
+shape = SubResource("Shape_200x40")
+
+[node name="Wall32" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3530, 2000)
+shape = SubResource("Shape_140x40")
+
+[node name="Shelf1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1390, 890)
+shape = SubResource("Shape_500x60")
+
+[node name="Shelf2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2210, 890)
+shape = SubResource("Shape_500x60")
+
+[node name="Shelf3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1390, 1510)
+shape = SubResource("Shape_500x60")
+
+[node name="Shelf4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2210, 1510)
+shape = SubResource("Shape_500x60")
+
+[node name="Shelf5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1320, 1200)
+shape = SubResource("Shape_120x120")
+
+[node name="Shelf6" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2280, 1200)
+shape = SubResource("Shape_120x120")
+
+[node name="Shelf7" type="CollisionShape2D" parent="Walls"]
+position = Vector2(250, 2010)
+shape = SubResource("Shape_60x500")
+
+[node name="Shelf8" type="CollisionShape2D" parent="Walls"]
+position = Vector2(500, 2010)
+shape = SubResource("Shape_60x500")
+
+[node name="Shelf9" type="CollisionShape2D" parent="Walls"]
+position = Vector2(750, 2010)
+shape = SubResource("Shape_60x500")
+
+[node name="Shelf10" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2850, 380)
+shape = SubResource("Shape_60x520")
+
+[node name="Shelf11" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3100, 380)
+shape = SubResource("Shape_60x520")
+
+[node name="Shelf12" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3350, 380)
+shape = SubResource("Shape_60x520")
+
+[node name="Shelf13" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1800, 350)
+shape = SubResource("Shape_720x40")
+
+[node name="Shelf14" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1200, 170)
+shape = SubResource("Shape_100x100")
+
+[node name="Shelf15" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2400, 530)
+shape = SubResource("Shape_120x120")
+
+[node name="Shelf16" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1750, 560)
+shape = SubResource("Shape_100x80")
+
+[node name="Shelf17" type="CollisionShape2D" parent="Walls"]
+position = Vector2(360, 1020)
+shape = SubResource("Shape_120x120")
+
+[node name="Shelf18" type="CollisionShape2D" parent="Walls"]
+position = Vector2(690, 1050)
+shape = SubResource("Shape_100x100")
+
+[node name="Shelf19" type="CollisionShape2D" parent="Walls"]
+position = Vector2(480, 1390)
+shape = SubResource("Shape_120x100")
+
+[node name="Shelf20" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3260, 1040)
+shape = SubResource("Shape_120x120")
+
+[node name="Shelf21" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2910, 1350)
+shape = SubResource("Shape_100x100")
+
+[node name="Shelf22" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3140, 1470)
+shape = SubResource("Shape_120x100")
+
+[node name="Shelf23" type="CollisionShape2D" parent="Walls"]
+position = Vector2(170, 160)
+shape = SubResource("Shape_100x80")
+
+[node name="Shelf24" type="CollisionShape2D" parent="Walls"]
+position = Vector2(350, 600)
+shape = SubResource("Shape_100x80")
+
+[node name="Shelf25" type="CollisionShape2D" parent="Walls"]
+position = Vector2(750, 160)
+shape = SubResource("Shape_100x80")
+
+[node name="Shelf26" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2850, 2150)
+shape = SubResource("Shape_100x100")
+
+[node name="Shelf27" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3350, 1760)
+shape = SubResource("Shape_100x80")
+
+[node name="Shelf28" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3450, 2250)
+shape = SubResource("Shape_100x100")
+
+[node name="Outer1Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(-40, -40, 3640, -40, 3640, 0, -40, 0)
+
+[node name="Outer2Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(-40, 2400, 3640, 2400, 3640, 2440, -40, 2440)
+
+[node name="Outer3Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(-40, 0, 0, 0, 0, 2400, -40, 2400)
+
+[node name="Outer4Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3600, 0, 3640, 0, 3640, 2400, 3600, 2400)
+
+[node name="Wall1Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(980, 0, 1020, 0, 1020, 300, 980, 300)
+
+[node name="Wall2Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(980, 460, 1020, 460, 1020, 1120, 980, 1120)
+
+[node name="Wall3Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(980, 1280, 1020, 1280, 1020, 1900, 980, 1900)
+
+[node name="Wall4Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(980, 2060, 1020, 2060, 1020, 2400, 980, 2400)
+
+[node name="Wall5Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2580, 0, 2620, 0, 2620, 500, 2580, 500)
+
+[node name="Wall6Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2580, 660, 2620, 660, 2620, 1120, 2580, 1120)
+
+[node name="Wall7Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2580, 1280, 2620, 1280, 2620, 1720, 2580, 1720)
+
+[node name="Wall8Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2580, 1880, 2620, 1880, 2620, 2400, 2580, 2400)
+
+[node name="Wall9Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(0, 780, 600, 780, 600, 820, 0, 820)
+
+[node name="Wall10Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(760, 780, 1000, 780, 1000, 820, 760, 820)
+
+[node name="Wall11Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(0, 1580, 180, 1580, 180, 1620, 0, 1620)
+
+[node name="Wall12Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(340, 1580, 1000, 1580, 1000, 1620, 340, 1620)
+
+[node name="Wall13Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(480, 0, 520, 0, 520, 520, 480, 520)
+
+[node name="Wall14Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(480, 680, 520, 680, 520, 800, 480, 800)
+
+[node name="Wall15Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(0, 380, 160, 380, 160, 420, 0, 420)
+
+[node name="Wall16Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(320, 380, 500, 380, 500, 420, 320, 420)
+
+[node name="Wall17Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1000, 680, 1200, 680, 1200, 720, 1000, 720)
+
+[node name="Wall18Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1360, 680, 2240, 680, 2240, 720, 1360, 720)
+
+[node name="Wall19Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2400, 680, 2600, 680, 2600, 720, 2400, 720)
+
+[node name="Wall20Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1000, 1680, 1500, 1680, 1500, 1720, 1000, 1720)
+
+[node name="Wall21Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1660, 1680, 1940, 1680, 1940, 1720, 1660, 1720)
+
+[node name="Wall22Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2100, 1680, 2600, 1680, 2600, 1720, 2100, 1720)
+
+[node name="Wall23Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1000, 1900, 2380, 1900, 2380, 1940, 1000, 1940)
+
+[node name="Wall24Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(1220, 2160, 2600, 2160, 2600, 2200, 1220, 2200)
+
+[node name="Wall25Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2600, 780, 2880, 780, 2880, 820, 2600, 820)
+
+[node name="Wall26Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3040, 780, 3600, 780, 3600, 820, 3040, 820)
+
+[node name="Wall27Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(2600, 1580, 3340, 1580, 3340, 1620, 2600, 1620)
+
+[node name="Wall28Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3500, 1580, 3600, 1580, 3600, 1620, 3500, 1620)
+
+[node name="Wall29Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3080, 1600, 3120, 1600, 3120, 1900, 3080, 1900)
+
+[node name="Wall30Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3080, 2060, 3120, 2060, 3120, 2400, 3080, 2400)
+
+[node name="Wall31Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3100, 1980, 3300, 1980, 3300, 2020, 3100, 2020)
+
+[node name="Wall32Visual" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(3460, 1980, 3600, 1980, 3600, 2020, 3460, 2020)
+
+[node name="Shelf1Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1140, 860, 1640, 860, 1640, 920, 1140, 920)
+
+[node name="Shelf2Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1960, 860, 2460, 860, 2460, 920, 1960, 920)
+
+[node name="Shelf3Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1140, 1480, 1640, 1480, 1640, 1540, 1140, 1540)
+
+[node name="Shelf4Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1960, 1480, 2460, 1480, 2460, 1540, 1960, 1540)
+
+[node name="Shelf5Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1260, 1140, 1380, 1140, 1380, 1260, 1260, 1260)
+
+[node name="Shelf6Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(2220, 1140, 2340, 1140, 2340, 1260, 2220, 1260)
+
+[node name="Shelf7Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(220, 1760, 280, 1760, 280, 2260, 220, 2260)
+
+[node name="Shelf8Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(470, 1760, 530, 1760, 530, 2260, 470, 2260)
+
+[node name="Shelf9Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(720, 1760, 780, 1760, 780, 2260, 720, 2260)
+
+[node name="Shelf10Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(2820, 120, 2880, 120, 2880, 640, 2820, 640)
+
+[node name="Shelf11Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3070, 120, 3130, 120, 3130, 640, 3070, 640)
+
+[node name="Shelf12Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3320, 120, 3380, 120, 3380, 640, 3320, 640)
+
+[node name="Shelf13Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1440, 330, 2160, 330, 2160, 370, 1440, 370)
+
+[node name="Shelf14Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1150, 120, 1250, 120, 1250, 220, 1150, 220)
+
+[node name="Shelf15Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(2340, 470, 2460, 470, 2460, 590, 2340, 590)
+
+[node name="Shelf16Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(1700, 520, 1800, 520, 1800, 600, 1700, 600)
+
+[node name="Shelf17Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(300, 960, 420, 960, 420, 1080, 300, 1080)
+
+[node name="Shelf18Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(640, 1000, 740, 1000, 740, 1100, 640, 1100)
+
+[node name="Shelf19Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(420, 1340, 540, 1340, 540, 1440, 420, 1440)
+
+[node name="Shelf20Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3200, 980, 3320, 980, 3320, 1100, 3200, 1100)
+
+[node name="Shelf21Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(2860, 1300, 2960, 1300, 2960, 1400, 2860, 1400)
+
+[node name="Shelf22Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3080, 1420, 3200, 1420, 3200, 1520, 3080, 1520)
+
+[node name="Shelf23Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(120, 120, 220, 120, 220, 200, 120, 200)
+
+[node name="Shelf24Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(300, 560, 400, 560, 400, 640, 300, 640)
+
+[node name="Shelf25Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(700, 120, 800, 120, 800, 200, 700, 200)
+
+[node name="Shelf26Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(2800, 2100, 2900, 2100, 2900, 2200, 2800, 2200)
+
+[node name="Shelf27Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3300, 1720, 3400, 1720, 3400, 1800, 3300, 1800)
+
+[node name="Shelf28Visual" type="Polygon2D" parent="Walls"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("4_wall")
+polygon = PackedVector2Array(3400, 2200, 3500, 2200, 3500, 2300, 3400, 2300)
+
+[node name="PlayerSpawnPoints" type="Node2D" parent="."]
+
+[node name="A" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(1740, 1140)
+
+[node name="B" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(1860, 1140)
+
+[node name="C" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(1740, 1260)
+
+[node name="D" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(1860, 1260)
+
+[node name="RespawnPoints" type="Node2D" parent="."]
+
+[node name="OfficeNorth" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(250, 250)
+
+[node name="OfficeSouth" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(250, 650)
+
+[node name="OfficeHall" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(750, 600)
+
+[node name="WestBay" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(200, 1200)
+
+[node name="ColdStore" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(600, 2300)
+
+[node name="Packing" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1300, 500)
+
+[node name="PackingEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2300, 200)
+
+[node name="FloorWest" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1150, 1000)
+
+[node name="FloorEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2450, 1400)
+
+[node name="ServiceWest" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1150, 2060)
+
+[node name="ServiceEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2450, 2300)
+
+[node name="HighRacks" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3480, 400)
+
+[node name="EastBay" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3450, 1200)
+
+[node name="BackOffice" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3350, 2300)
+
+[node name="BackHall" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2850, 1800)
+
+[node name="EnemySpawnPoints" type="Node2D" parent="."]
+
+[node name="WestDockNorth" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(80, 1000)
+
+[node name="WestDockSouth" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(80, 1400)
+
+[node name="EastDockNorth" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(3520, 1000)
+
+[node name="EastDockSouth" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(3520, 1400)
+
+[node name="NorthGate" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(1800, 80)
+
+[node name="SouthGate" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(1100, 2320)
+
+[node name="PointsOfInterest" type="Node2D" parent="."]
+
+[node name="WestDoor" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1060, 1200)
+
+[node name="EastDoor" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2540, 1200)
+
+[node name="BehindNorthShelfWest" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1390, 980)
+
+[node name="BehindNorthShelfEast" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2210, 980)
+
+[node name="BehindSouthShelfWest" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1390, 1420)
+
+[node name="BehindSouthShelfEast" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2210, 1420)
+
+[node name="PackingDoor" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1280, 760)
+
+[node name="ServiceDoor" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1580, 1760)
+
+[node name="ColdStoreLane" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(360, 2000)
+
+[node name="HighRacksLane" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2960, 380)
+
+[node name="WestBayCrate" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(360, 1150)
+
+[node name="EastBayCrate" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(3260, 1180)
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Players" type="Node2D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://player/player.tscn")
+spawn_path = NodePath("../Players")
+
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://enemies/chaser.tscn")
+spawn_path = NodePath("../Enemies")
+
+[node name="ProjectileSystem" type="Node" parent="." node_paths=PackedStringArray("projectiles_root")]
+script = ExtResource("2_proj")
+projectiles_root = NodePath("../Projectiles")
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="FeedbackSystem" type="Node" parent="." node_paths=PackedStringArray("effects_root")]
+script = ExtResource("5_feedback")
+effects_root = NodePath("../Effects")
