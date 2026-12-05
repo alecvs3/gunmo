@@ -23,6 +23,10 @@ The Marksman DMR sits between the pistol and the rifle: 28 Pierce damage, 3 shot
 Warehouse (3600x2400, 2.4x Outpost) is a close-range map of small rooms, doorways, an S-shaped service corridor and shelf lanes, with a warm brown floor, steel walls and yellow dock stripes; it works in Waves and Gun Game. MapData has a new in_menu flag: Test Arena sets it off, so the menu no longer offers it (tests and smoke runs still use it) and starts on the first shown map instead.
 - **Verified:** check.ps1 -Changed (943 tests, smoke A-J); bot smoke C and E run once locally with their matches pointed at Warehouse
 
+### 2026-12-05 — New map: Ring (a wide loop round a raised centre) (`levels`, #314)
+Ring is a 4000x2600 map (about 2.9x Outpost): a 600 px corridor loops round four raised centre blocks, with a narrow cross-shaped cut-through and a pillar at its middle. Enemies spawn on the outer loop and players start at the crossing, so you can kite enemies round the loop and catch them bunched up in the bends with explosives. It has its own look (terracotta floor, flat slate walls) and works in Waves and Gun Game.
+- **Verified:** check.ps1 -Changed (942 tests incl. map check and big-boss fit; smoke I flaked once on timing and passed on re-run); smoke C and E run on Ring locally (C with longer test time limits); played by Yusuf
+
 ### 2026-12-01 — Weapon slot strip moved to the bottom and made smaller (`ui`, #307)
 The Waves weapon slot strip (keys 1/2/3, gun name, ammo) now sits at the bottom centre of the screen instead of under the health panel, and each slot is one short line instead of a two-line box.
 - **Verified:** check.ps1 -Fast
