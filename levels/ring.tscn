@@ -1,0 +1,499 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://weapons/projectile_system.gd" id="2_proj"]
+[ext_resource type="Script" path="res://shared/feedback/feedback_system.gd" id="5_feedback"]
+[ext_resource type="Texture2D" path="res://assets/kenney_top_down_shooter/tiles/floor_concrete.png" id="3_floor"]
+
+[sub_resource type="RectangleShape2D" id="Shape_North"]
+size = Vector2(4080, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_South"]
+size = Vector2(4080, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_West"]
+size = Vector2(40, 2600)
+
+[sub_resource type="RectangleShape2D" id="Shape_East"]
+size = Vector2(40, 2600)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockNW"]
+size = Vector2(1280, 580)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockNE"]
+size = Vector2(1280, 580)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockSW"]
+size = Vector2(1280, 580)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockSE"]
+size = Vector2(1280, 580)
+
+[sub_resource type="RectangleShape2D" id="Shape_HubPillar"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendNW1"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendNW2"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendNE1"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendNE2"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendSW1"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendSW2"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendSE1"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_BendSE2"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_NorthCrateW"]
+size = Vector2(120, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_NorthCrateE"]
+size = Vector2(120, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_SouthCrateW"]
+size = Vector2(120, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_SouthCrateE"]
+size = Vector2(120, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_WestCrate"]
+size = Vector2(80, 120)
+
+[sub_resource type="RectangleShape2D" id="Shape_EastCrate"]
+size = Vector2(80, 120)
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_map"]
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 4000, 0, 4000, 2600, 0, 2600)])
+parsed_geometry_type = 1
+parsed_collision_mask = 1
+source_geometry_mode = 1
+source_geometry_group_name = &"navigation_obstacles"
+agent_radius = 20.0
+
+[node name="Ring" type="Node2D" node_paths=PackedStringArray("players_root", "enemies_root", "player_spawn_points", "enemy_spawn_points", "navigation_region", "respawn_points", "points_of_interest")]
+script = ExtResource("1_level")
+players_root = NodePath("Players")
+enemies_root = NodePath("Enemies")
+player_spawn_points = NodePath("PlayerSpawnPoints")
+enemy_spawn_points = NodePath("EnemySpawnPoints")
+navigation_region = NodePath("NavigationRegion")
+respawn_points = NodePath("RespawnPoints")
+points_of_interest = NodePath("PointsOfInterest")
+
+[node name="Floor" type="Polygon2D" parent="."]
+texture_repeat = 2
+color = Color(0.96, 0.74, 0.58, 1)
+texture = ExtResource("3_floor")
+polygon = PackedVector2Array(0, 0, 4000, 0, 4000, 2600, 0, 2600)
+
+[node name="NavigationRegion" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_map")
+
+[node name="Walls" type="StaticBody2D" parent="." groups=["navigation_obstacles"]]
+collision_mask = 0
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2000, -20)
+shape = SubResource("Shape_North")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2000, 2620)
+shape = SubResource("Shape_South")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-20, 1300)
+shape = SubResource("Shape_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(4020, 1300)
+shape = SubResource("Shape_East")
+
+[node name="BlockNW" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1240, 890)
+shape = SubResource("Shape_BlockNW")
+
+[node name="BlockNE" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2760, 890)
+shape = SubResource("Shape_BlockNE")
+
+[node name="BlockSW" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1240, 1710)
+shape = SubResource("Shape_BlockSW")
+
+[node name="BlockSE" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2760, 1710)
+shape = SubResource("Shape_BlockSE")
+
+[node name="HubPillar" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2000, 1300)
+shape = SubResource("Shape_HubPillar")
+
+[node name="BendNW1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(440, 300)
+shape = SubResource("Shape_BendNW1")
+
+[node name="BendNW2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(300, 440)
+shape = SubResource("Shape_BendNW2")
+
+[node name="BendNE1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3560, 300)
+shape = SubResource("Shape_BendNE1")
+
+[node name="BendNE2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3700, 440)
+shape = SubResource("Shape_BendNE2")
+
+[node name="BendSW1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(300, 2160)
+shape = SubResource("Shape_BendSW1")
+
+[node name="BendSW2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(440, 2300)
+shape = SubResource("Shape_BendSW2")
+
+[node name="BendSE1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3700, 2160)
+shape = SubResource("Shape_BendSE1")
+
+[node name="BendSE2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3560, 2300)
+shape = SubResource("Shape_BendSE2")
+
+[node name="NorthCrateW" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1200, 140)
+shape = SubResource("Shape_NorthCrateW")
+
+[node name="NorthCrateE" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2800, 460)
+shape = SubResource("Shape_NorthCrateE")
+
+[node name="SouthCrateW" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1200, 2140)
+shape = SubResource("Shape_SouthCrateW")
+
+[node name="SouthCrateE" type="CollisionShape2D" parent="Walls"]
+position = Vector2(2800, 2460)
+shape = SubResource("Shape_SouthCrateE")
+
+[node name="WestCrate" type="CollisionShape2D" parent="Walls"]
+position = Vector2(460, 1000)
+shape = SubResource("Shape_WestCrate")
+
+[node name="EastCrate" type="CollisionShape2D" parent="Walls"]
+position = Vector2(3540, 1600)
+shape = SubResource("Shape_EastCrate")
+
+[node name="NorthRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(-40, -40, 4040, -40, 4040, 0, -40, 0)
+
+[node name="SouthRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(-40, 2600, 4040, 2600, 4040, 2640, -40, 2640)
+
+[node name="WestRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(-40, 0, 0, 0, 0, 2600, -40, 2600)
+
+[node name="EastRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(4000, 0, 4040, 0, 4040, 2600, 4000, 2600)
+
+[node name="BlockNWRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(600, 600, 1880, 600, 1880, 1180, 600, 1180)
+
+[node name="BlockNWTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(614, 614, 1866, 614, 1866, 1166, 614, 1166)
+
+[node name="BlockNERim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(2120, 600, 3400, 600, 3400, 1180, 2120, 1180)
+
+[node name="BlockNETop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(2134, 614, 3386, 614, 3386, 1166, 2134, 1166)
+
+[node name="BlockSWRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(600, 1420, 1880, 1420, 1880, 2000, 600, 2000)
+
+[node name="BlockSWTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(614, 1434, 1866, 1434, 1866, 1986, 614, 1986)
+
+[node name="BlockSERim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(2120, 1420, 3400, 1420, 3400, 2000, 2120, 2000)
+
+[node name="BlockSETop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(2134, 1434, 3386, 1434, 3386, 1986, 2134, 1986)
+
+[node name="HubPillarRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(1960, 1260, 2040, 1260, 2040, 1340, 1960, 1340)
+
+[node name="HubPillarTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(1974, 1274, 2026, 1274, 2026, 1326, 1974, 1326)
+
+[node name="BendNW1Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(400, 260, 480, 260, 480, 340, 400, 340)
+
+[node name="BendNW1Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(414, 274, 466, 274, 466, 326, 414, 326)
+
+[node name="BendNW2Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(260, 400, 340, 400, 340, 480, 260, 480)
+
+[node name="BendNW2Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(274, 414, 326, 414, 326, 466, 274, 466)
+
+[node name="BendNE1Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(3520, 260, 3600, 260, 3600, 340, 3520, 340)
+
+[node name="BendNE1Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(3534, 274, 3586, 274, 3586, 326, 3534, 326)
+
+[node name="BendNE2Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(3660, 400, 3740, 400, 3740, 480, 3660, 480)
+
+[node name="BendNE2Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(3674, 414, 3726, 414, 3726, 466, 3674, 466)
+
+[node name="BendSW1Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(260, 2120, 340, 2120, 340, 2200, 260, 2200)
+
+[node name="BendSW1Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(274, 2134, 326, 2134, 326, 2186, 274, 2186)
+
+[node name="BendSW2Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(400, 2260, 480, 2260, 480, 2340, 400, 2340)
+
+[node name="BendSW2Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(414, 2274, 466, 2274, 466, 2326, 414, 2326)
+
+[node name="BendSE1Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(3660, 2120, 3740, 2120, 3740, 2200, 3660, 2200)
+
+[node name="BendSE1Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(3674, 2134, 3726, 2134, 3726, 2186, 3674, 2186)
+
+[node name="BendSE2Rim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(3520, 2260, 3600, 2260, 3600, 2340, 3520, 2340)
+
+[node name="BendSE2Top" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(3534, 2274, 3586, 2274, 3586, 2326, 3534, 2326)
+
+[node name="NorthCrateWRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(1140, 100, 1260, 100, 1260, 180, 1140, 180)
+
+[node name="NorthCrateWTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(1154, 114, 1246, 114, 1246, 166, 1154, 166)
+
+[node name="NorthCrateERim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(2740, 420, 2860, 420, 2860, 500, 2740, 500)
+
+[node name="NorthCrateETop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(2754, 434, 2846, 434, 2846, 486, 2754, 486)
+
+[node name="SouthCrateWRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(1140, 2100, 1260, 2100, 1260, 2180, 1140, 2180)
+
+[node name="SouthCrateWTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(1154, 2114, 1246, 2114, 1246, 2166, 1154, 2166)
+
+[node name="SouthCrateERim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(2740, 2420, 2860, 2420, 2860, 2500, 2740, 2500)
+
+[node name="SouthCrateETop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(2754, 2434, 2846, 2434, 2846, 2486, 2754, 2486)
+
+[node name="WestCrateRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(420, 940, 500, 940, 500, 1060, 420, 1060)
+
+[node name="WestCrateTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(434, 954, 486, 954, 486, 1046, 434, 1046)
+
+[node name="EastCrateRim" type="Polygon2D" parent="Walls"]
+color = Color(0.16, 0.26, 0.29, 1)
+polygon = PackedVector2Array(3500, 1540, 3580, 1540, 3580, 1660, 3500, 1660)
+
+[node name="EastCrateTop" type="Polygon2D" parent="Walls"]
+color = Color(0.3, 0.45, 0.48, 1)
+polygon = PackedVector2Array(3514, 1554, 3566, 1554, 3566, 1646, 3514, 1646)
+
+[node name="PlayerSpawnPoints" type="Node2D" parent="."]
+
+[node name="A" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(1780, 1300)
+
+[node name="B" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(2220, 1300)
+
+[node name="C" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(2000, 1100)
+
+[node name="D" type="Marker2D" parent="PlayerSpawnPoints"]
+position = Vector2(2000, 1500)
+
+[node name="RespawnPoints" type="Node2D" parent="."]
+
+[node name="NorthWest" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1000, 300)
+
+[node name="NorthEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3000, 300)
+
+[node name="SouthWest" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1000, 2300)
+
+[node name="SouthEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3000, 2300)
+
+[node name="West" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(300, 1300)
+
+[node name="East" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(3700, 1300)
+
+[node name="CutNorth" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2000, 850)
+
+[node name="CutSouth" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2000, 1750)
+
+[node name="CutWest" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(1240, 1300)
+
+[node name="CutEast" type="Marker2D" parent="RespawnPoints"]
+position = Vector2(2760, 1300)
+
+[node name="EnemySpawnPoints" type="Node2D" parent="."]
+
+[node name="NorthWest" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(150, 150)
+
+[node name="NorthEast" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(3850, 150)
+
+[node name="SouthWest" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(150, 2450)
+
+[node name="SouthEast" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(3850, 2450)
+
+[node name="West" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(150, 1300)
+
+[node name="East" type="Marker2D" parent="EnemySpawnPoints"]
+position = Vector2(3850, 1300)
+
+[node name="PointsOfInterest" type="Node2D" parent="."]
+
+[node name="BehindNorthCrateW" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1200, 260)
+
+[node name="BehindNorthCrateE" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2800, 340)
+
+[node name="BehindSouthCrateW" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(1200, 2260)
+
+[node name="BehindSouthCrateE" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2800, 2340)
+
+[node name="BehindWestCrate" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(340, 1000)
+
+[node name="BehindEastCrate" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(3660, 1600)
+
+[node name="BendNW" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(330, 330)
+
+[node name="BendNE" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(3670, 330)
+
+[node name="BendSW" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(330, 2270)
+
+[node name="BendSE" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(3670, 2270)
+
+[node name="CutNorthMouth" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2000, 680)
+
+[node name="CutSouthMouth" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(2000, 1920)
+
+[node name="CutWestMouth" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(680, 1300)
+
+[node name="CutEastMouth" type="Marker2D" parent="PointsOfInterest"]
+position = Vector2(3320, 1300)
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Players" type="Node2D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://player/player.tscn")
+spawn_path = NodePath("../Players")
+
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://enemies/chaser.tscn")
+spawn_path = NodePath("../Enemies")
+
+[node name="ProjectileSystem" type="Node" parent="." node_paths=PackedStringArray("projectiles_root")]
+script = ExtResource("2_proj")
+projectiles_root = NodePath("../Projectiles")
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="FeedbackSystem" type="Node" parent="." node_paths=PackedStringArray("effects_root")]
+script = ExtResource("5_feedback")
+effects_root = NodePath("../Effects")
