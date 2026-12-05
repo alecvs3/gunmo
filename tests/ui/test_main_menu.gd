@@ -37,12 +37,14 @@ func test_every_mode_offers_every_map_that_suits_it() -> void:
 		assert_eq(maps.item_count, offered.size())
 
 
-func test_starts_on_the_mode_s_own_map() -> void:
+func test_starts_on_the_mode_s_own_map_or_the_first_shown() -> void:
 	for index in MainMenu.MODES.size():
 		var menu: MainMenu = _menu()
 		_pick_mode(menu, index)
 		var own: MatchSettings = load(MainMenu.MODES[index]["match"])
-		assert_eq(menu.chosen_match().map, own.map)
+		var offered: Array[MapData] = MainMenu.maps_for(MainMenu.MODES[index]["maps"])
+		var expected: MapData = own.map if offered.has(own.map) else offered[0]
+		assert_eq(menu.chosen_match().map, expected, "own map, or the first when it's hidden")
 
 
 func test_the_picked_map_is_hosted_and_survives_a_mode_change() -> void:
@@ -69,3 +71,13 @@ func test_every_offered_map_can_spawn_on_clients() -> void:
 	for map in MainMenu.maps_for("supports_waves") + MainMenu.maps_for("supports_gun_game"):
 		assert_has(spawnable, map.scene.resource_path)
 	main.free()
+
+
+func test_hidden_maps_are_not_offered() -> void:
+	var arena: MapData = load("res://levels/data/test_arena.tres")
+	assert_false(arena.in_menu, "Test Arena is hidden")
+	for flag in ["supports_waves", "supports_gun_game"]:
+		var offered: Array[MapData] = MainMenu.maps_for(flag)
+		assert_false(offered.has(arena), flag + " hides Test Arena")
+		for map in offered:
+			assert_true(map.in_menu, map.display_name + " is shown")
