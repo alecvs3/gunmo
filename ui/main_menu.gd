@@ -72,12 +72,13 @@ func _ready() -> void:
 	_set_joining(false)
 
 
-## Every map (sorted by file) whose `flag` (supports_waves or supports_gun_game) is on.
+## Every map (sorted by file) whose `flag` (supports_waves or supports_gun_game) is on and that
+## is shown in the menu (MapData.in_menu).
 static func maps_for(flag: String) -> Array[MapData]:
 	var found: Array[MapData] = []
 	for resource in ContentRegistry.load_all(MAPS_FOLDER):
 		var map := resource as MapData
-		if map != null and map.get(flag):
+		if map != null and map.in_menu and map.get(flag):
 			found.append(map)
 	return found
 
@@ -149,7 +150,8 @@ func _on_mode_selected(index: int) -> void:
 		_bots_spin.value = (load(mode["match"]) as MatchSettings).bot_fill_to
 
 
-## Offers the mode's maps. Keeps the picked map if this mode has it too, else the mode's own.
+## Offers the mode's maps. Keeps the picked map if this mode has it too, else the mode's own
+## (or the first offered one when the mode's own map is hidden from the menu).
 func _fill_maps(mode: Dictionary) -> void:
 	var wanted: MapData = (load(mode["match"]) as MatchSettings).map
 	var maps: Array[MapData] = maps_for(mode["maps"])
@@ -157,6 +159,8 @@ func _fill_maps(mode: Dictionary) -> void:
 		var picked := _map_select.get_selected_metadata() as MapData
 		if maps.has(picked):
 			wanted = picked
+	if not maps.has(wanted) and not maps.is_empty():
+		wanted = maps[0]
 	_map_select.clear()
 	for map in maps:
 		_map_select.add_item("Map: " + map.display_name)

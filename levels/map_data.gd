@@ -9,3 +9,5 @@ extends Resource
 @export var scene: PackedScene
 @export var supports_waves: bool = true
 @export var supports_gun_game: bool = true
+## Off = hidden from the main menu's map picker (Test Arena: tests and smoke runs still use it).
+@export var in_menu: bool = true
