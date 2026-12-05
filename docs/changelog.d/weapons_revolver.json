@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-05",
+  "pr": "claude/revolver-b26d38",
+  "title": "New gun: Revolver (pistol sidegrade, Pierce)",
+  "area": "weapons",
+  "summary": "Adds the Revolver, a 200-credit secondary that swaps with the pistol: 42 Pierce damage, 2 shots/s, 6 rounds, 1.5 s reload, goes through one enemy. It is also on the Gun Game ladder, the step before the final pistol. Data only: a WeaponData file, a held model, a lower-pitched pistol sound, and catalog/ladder entries.",
+  "verified": "check.ps1 -Changed"
+}

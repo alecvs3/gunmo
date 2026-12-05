@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/revolver_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/revolver_shot.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Revolver"
+slot = 1
+tags = Array[StringName]([&"sidearm"])
+price = 200
+pellets = 1
+pierce = 1
+damage = 42
+fire_rate = 2.0
+bullet_speed = 1000.0
+bullet_lifetime = 0.85
+spread = 2.0
+magazine_size = 6
+reload_time = 1.5
+bullet_radius = 4.0
+knockback = 180.0
+damage_type = 1
+damage_per_level = 6
+fire_rate_per_level = 0.2
+magazine_per_level = 1
+reload_per_level = 0.15
+knockback_per_level = 30.0
+held_model = ExtResource("2_model")
+fire_sound = ExtResource("90_sound")
