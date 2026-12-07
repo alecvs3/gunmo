@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1_edata"]
+[ext_resource type="Script" path="res://enemies/behaviours/keep_distance_movement.gd" id="2_keep"]
+[ext_resource type="Script" path="res://enemies/behaviours/volley_attack.gd" id="3_volley"]
+[ext_resource type="Resource" path="res://enemies/behaviours/data/gunner_pellet.tres" id="4_pellet"]
+
+[sub_resource type="Resource" id="Resource_keep"]
+script = ExtResource("2_keep")
+min_distance = 220.0
+max_distance = 380.0
+retreat_margin = 60.0
+
+[sub_resource type="Resource" id="Resource_fan"]
+script = ExtResource("3_volley")
+interval = 2.4
+windup = 0.6
+weapon = ExtResource("4_pellet")
+shots = 5
+spread_degrees = 50.0
+attack_range = 430.0
+muzzle_distance = 22.0
+
+[resource]
+script = ExtResource("1_edata")
+display_name = "Gunner"
+role = 1
+color = Color(1, 0.78, 0.3, 1)
+max_health = 220
+move_speed = 105.0
+repath_interval = 0.25
+movement = SubResource("Resource_keep")
+attack = SubResource("Resource_fan")
+knockback_friction = 2000.0
+knockback_bounce = 0.3
+knockback_taken = 1.0
+first_wave = 7
+spawn_weight = 0.8
+bounty = 16

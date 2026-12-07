@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Gunner pellet"
+damage = 9
+fire_rate = 1.0
+bullet_speed = 380.0
+bullet_lifetime = 1.5
+magazine_size = 1
+bullet_radius = 5.0
+knockback = 90.0
+projectile = 4
