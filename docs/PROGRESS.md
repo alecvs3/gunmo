@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-07 — New enemy: the Gunner, a mid-range fan shooter (`enemies`, #324)
+From wave 7 the Gunner keeps 220-380 px away, warns for 0.6 s, then fires a 50-degree fan of 5 small bullets (9 damage each). Backing straight off doesn't dodge it; stepping sideways through the gaps does. Data only: a VolleyAttack fan with its own Gunner pellet bullet.
+- **Verified:** check.ps1 -Changed, smoke F and H, wave_report before/after
+
 ### 2026-12-05 — New gun: Revolver (pistol sidegrade, Pierce) (`weapons`, claude/revolver-b26d38)
 Adds the Revolver, a 200-credit secondary that swaps with the pistol: 42 Pierce damage, 2 shots/s, 6 rounds, 1.5 s reload, goes through one enemy. It is also on the Gun Game ladder, the step before the final pistol. Data only: a WeaponData file, a held model, a lower-pitched pistol sound, and catalog/ladder entries.
 - **Verified:** check.ps1 -Changed
