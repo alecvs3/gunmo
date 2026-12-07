@@ -13,6 +13,7 @@ const TYPES: Array[String] = [
 	"bomber",
 	"shielder",
 	"gunner",
+	"flanker",
 ]
 ## Types the waves never buy directly (they come from others).
 const SPAWNED_ONLY: Array[String] = ["splitling"]
@@ -168,3 +169,21 @@ func test_gunner_fan_is_dodged_sideways() -> void:
 	assert_almost_eq(
 		directions[floori(fan.shots / 2.0)].angle(), 0.0, 0.001, "the middle bullet is aimed"
 	)
+
+
+func test_flanker_circles_round_and_hits_in_melee() -> void:
+	var flanker: EnemyData = _load("flanker")
+	var grunt: EnemyData = _load("grunt")
+	var runner: EnemyData = _load("runner")
+	var flank := flanker.movement as FlankMovement
+	assert_not_null(flank, "it flanks")
+	assert_true(flanker.attack is MeleeAttack, "it hits in melee")
+	assert_eq(flanker.role, EnemyData.Role.FRONTLINE)
+	assert_gt(flanker.move_speed, grunt.move_speed, "fast enough to get round")
+	assert_lt(flanker.move_speed, runner.move_speed)
+	assert_lt(flanker.max_health, grunt.max_health, "fragile once caught")
+	assert_gt(flanker.first_wave, runner.first_wave)
+	assert_true(flanker.traits.is_empty(), "no damage type counters it")
+	if flank != null:
+		assert_gt(flank.ring_radius, flank.strike_distance, "it circles outside its strike range")
+		assert_lt(flank.behind_degrees, 90.0, "behind means behind, not beside")

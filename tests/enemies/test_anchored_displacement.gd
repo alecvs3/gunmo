@@ -27,7 +27,7 @@ func test_motion_step_holds_anchored_enemy_despite_knockback_and_crowd() -> void
 	enemy.anchored = true
 
 	var motion := EnemyMotion.new()
-	motion.configure(GruntData)
+	motion.configure(GruntData, 0)
 	var kb := KnockbackComponent.new()
 	kb.velocity = Vector2(400, -250)
 	var agent: NavigationAgent2D = enemy.get_node("NavigationAgent2D")

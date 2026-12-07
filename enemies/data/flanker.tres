@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1_edata"]
+[ext_resource type="Script" path="res://enemies/behaviours/melee_attack.gd" id="2_melee"]
+[ext_resource type="Script" path="res://enemies/behaviours/flank_movement.gd" id="3_flank"]
+
+[sub_resource type="Resource" id="Resource_flank"]
+script = ExtResource("3_flank")
+ring_radius = 220.0
+behind_degrees = 50.0
+strike_distance = 110.0
+swing_degrees = 60.0
+front_degrees = 20.0
+
+[sub_resource type="Resource" id="Resource_melee"]
+script = ExtResource("2_melee")
+interval = 0.6
+damage = 12
+knockback = 300.0
+
+[resource]
+script = ExtResource("1_edata")
+display_name = "Flanker"
+color = Color(1, 0.5, 0.85, 1)
+max_health = 45
+move_speed = 200.0
+repath_interval = 0.25
+movement = SubResource("Resource_flank")
+attack = SubResource("Resource_melee")
+knockback_friction = 2200.0
+knockback_bounce = 0.3
+knockback_taken = 1.1
+first_wave = 5
+spawn_weight = 1.2
+bounty = 8

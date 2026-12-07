@@ -103,8 +103,7 @@ func _ready() -> void:
 	add_to_group(Groups.ENEMIES)
 	if navigation_map.is_valid():
 		_agent.set_navigation_map(navigation_map)
-	_motion.configure(enemy_data)
-	_contact.configure_thinking(self)
+	_motion.configure(enemy_data, _contact.configure_thinking(self))
 	if enemy_data.shield != null:
 		hitbox().guard = _shield_blocks
 	_knockback.pushed.connect(_motion.facing.flinch_from)
