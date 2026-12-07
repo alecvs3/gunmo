@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1_edata"]
+[ext_resource type="Script" path="res://enemies/behaviours/keep_distance_movement.gd" id="2_keep"]
+[ext_resource type="Script" path="res://enemies/behaviours/summon_attack.gd" id="3_summon"]
+[ext_resource type="Resource" path="res://enemies/data/drone.tres" id="4_drone"]
+
+[sub_resource type="Resource" id="Resource_keep"]
+script = ExtResource("2_keep")
+min_distance = 300.0
+max_distance = 520.0
+retreat_margin = 60.0
+
+[sub_resource type="Resource" id="Resource_summon"]
+script = ExtResource("3_summon")
+interval = 5.0
+windup = 1.0
+into = ExtResource("4_drone")
+count = 3
+max_alive = 150
+
+[resource]
+script = ExtResource("1_edata")
+display_name = "Hive"
+role = 3
+color = Color(0.85, 0.6, 0.2, 1)
+visual_scale = 1.6
+max_health = 800
+move_speed = 55.0
+repath_interval = 0.4
+movement = SubResource("Resource_keep")
+attack = SubResource("Resource_summon")
+knockback_friction = 2500.0
+knockback_bounce = 0.2
+knockback_taken = 0.1
+first_wave = 11
+spawn_weight = 0.3
+bounty = 25

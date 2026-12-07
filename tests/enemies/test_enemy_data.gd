@@ -14,9 +14,11 @@ const TYPES: Array[String] = [
 	"shielder",
 	"gunner",
 	"flanker",
+	"hive",
 ]
+const DEFAULT_SCHEDULE: String = "res://modes/waves/data/default_waves.tres"
 ## Types the waves never buy directly (they come from others).
-const SPAWNED_ONLY: Array[String] = ["splitling"]
+const SPAWNED_ONLY: Array[String] = ["splitling", "drone"]
 
 
 func _load(type_name: String) -> EnemyData:
@@ -68,7 +70,7 @@ func test_roles() -> void:
 
 
 func test_every_type_is_in_the_default_schedule() -> void:
-	var schedule: WaveSchedule = load("res://modes/waves/data/default_waves.tres")
+	var schedule: WaveSchedule = load(DEFAULT_SCHEDULE)
 	for type_name in TYPES:
 		assert_has(schedule.enemy_types, _load(type_name), type_name)
 
@@ -123,6 +125,44 @@ func test_shielder_blocks_from_the_front_and_turns_slowly() -> void:
 	assert_eq(shielder.flinch_degrees, 0.0, "a flinch would swing the shield aside")
 	for type: int in DamageType.Type.values():
 		assert_almost_eq(shielder.taken(type), 1.0, 0.001, "no damage type counters it")
+
+
+func test_hive_hangs_back_and_calls_drones() -> void:
+	var hive: EnemyData = _load("hive")
+	var drone: EnemyData = _load("drone")
+	var summon := hive.attack as SummonAttack
+	assert_not_null(summon, "hive summons")
+	if summon != null:
+		assert_eq(summon.into, drone, "it calls drones")
+		assert_gt(summon.windup, 0.3, "every peer sees it charge up first")
+		assert_true(summon.has_room(100), "bigger waves don't stop it")
+		assert_false(summon.has_room(summon.max_alive), "a safety cap stops a flood")
+	assert_true(hive.movement is KeepDistanceMovement, "players have to push in")
+	assert_lt(hive.move_speed, _load("grunt").move_speed, "slow")
+	assert_gt(hive.max_health, _load("brute").max_health, "tough")
+	assert_gt(hive.first_wave, 10, "after the Brood Mother shows how summoning works")
+	assert_gt(drone.taken(DamageType.Type.BLAST), 1.0, "blast beats drones")
+	assert_lt(drone.bounty, _load("swarmer").bounty, "leaving a hive alive is no credit farm")
+	assert_null(drone.attack as SummonAttack, "drones don't summon")
+
+
+func test_waves_cap_hives_and_never_plan_drones() -> void:
+	var schedule: WaveSchedule = load(DEFAULT_SCHEDULE)
+	var model: DifficultyModel = DifficultyModel.load_default()
+	var hive: EnemyData = _load("hive")
+	var hives_seen: int = 0
+	for wave in range(1, schedule.total_waves + 1):
+		for seed_value: int in [1, 7]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var plan: Array[EnemyData] = WaveComposer.plan(
+				schedule, model, wave, rng, WaveModifier.new()
+			)
+			assert_false(plan.has(_load("drone")), "drones only come from hives (wave %d)" % wave)
+			var most: int = 2 if wave >= hive.first_wave else 0
+			assert_lte(plan.count(hive), most, "wave %d" % wave)
+			hives_seen += plan.count(hive)
+	assert_gt(hives_seen, 0, "the waves do buy hives")
 
 
 func test_received_heal_scales_and_rounds() -> void:

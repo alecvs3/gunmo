@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-07",
+  "pr": "#325",
+  "title": "New enemy: the Hive, which keeps calling in Drones until it dies",
+  "area": "enemies",
+  "summary": "The Hive (800 HP, slow, keeps 300-520 px away) uses the bosses' SummonAttack to call 3 Drones every 6 s after a 1 s warning, so players must push in and kill it. Drones (18 HP, Swarm trait, 1 credit) only come from Hives; waves buy Hives from wave 11, at most 2 per wave (EnemyLimit).",
+  "verified": "check.ps1 -Changed, smoke F, wave_report before/after"
+}
