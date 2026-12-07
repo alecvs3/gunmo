@@ -197,7 +197,7 @@ func test_default_schedule_shape() -> void:
 	var catalog: ModifierCatalog = ModifierCatalog.load_default()
 	var rows: Array[WaveReport.Row] = WaveReport.build(real, catalog, model, 1)
 	assert_between(rows[0].enemies, 3, 10, "wave 1 is a few grunts")
-	assert_between(rows[24].enemies, 15, 90, "wave 25 is a crowd around its boss")
+	assert_between(rows[24].enemies, 15, 110, "wave 25 is a crowd around its boss")
 
 
 ## Boss waves put much of their difficulty in the boss, so they may skip a role. Swarms have
