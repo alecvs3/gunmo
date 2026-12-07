@@ -15,6 +15,10 @@ Waves mode now has 30 waves instead of 25. The curve, spawn speed and role mix w
 From wave 7 the Gunner keeps 220-380 px away, warns for 0.6 s, then fires a 50-degree fan of 5 small bullets (9 damage each). Backing straight off doesn't dodge it; stepping sideways through the gaps does. Data only: a VolleyAttack fan with its own Gunner pellet bullet.
 - **Verified:** check.ps1 -Changed, smoke F and H, wave_report before/after
 
+### 2026-12-07 — New enemy: Flanker (circles round to hit from behind) (`enemies`, #323)
+Adds the Flanker from wave 5: a fast, fragile melee enemy (45 health, speed 200, 12 damage every 0.6 s) that doesn't run straight in. A new FlankMovement walks it round a 220 px ring, the shorter way, towards the back of the player it chases (opposite to where that player aims), and runs in once it is behind them or within 110 px. Straight in front, its net id picks the side, so a group splits; no randomness.
+- **Verified:** check.ps1 -Changed, smoke F, wave_report before/after
+
 ### 2026-12-07 — Buffalo Titan: the wave 30 final boss (`enemies`, #322)
 A new final boss at wave 30; killing it wins the match. Stampede: huge charges with a warning line (running head-on into a wall stuns it for 2.5 s and it takes 75% more damage). Call the Herd (below 60%): it walks at you and calls 3 Chargers every 6 s. Enraged (below 30%): faster, with shorter warnings and more charges. A big brown body with large horns; pure data, no new code.
 - **Verified:** check.ps1 -Changed, wave_report (seed 1, 2 players)
