@@ -54,6 +54,9 @@ func test_empty_snapshot_still_sent_for_clock_sync() -> void:
 func test_unknown_kind_and_bad_size_are_skipped() -> void:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u32(7)
+	buffer.put_u8(0)
+	buffer.put_u8(0)
+	buffer.put_u8(1)
 	buffer.put_u16(3)
 	buffer.put_u16(1)
 	buffer.put_u8(99)
@@ -113,3 +116,94 @@ func test_each_peer_gets_its_own_player_in_full_and_others_short() -> void:
 	assert_false(for_owner[0].public)
 	assert_true(for_other[0].public)
 	assert_eq(for_other[1], enemy, "no public form: everyone gets the full state")
+
+
+func test_parts_are_numbered_and_carry_the_baseline() -> void:
+	var entries: Array[SnapshotCodec.Entry] = []
+	for id in range(1, 101):
+		entries.append(_enemy(id, id))
+	var packets: Array[PackedByteArray] = SnapshotCodec.encode(90, entries, 400, 5)
+	assert_gt(packets.size(), 1)
+	for i in packets.size():
+		var snapshot: Dictionary = SnapshotCodec.decode(packets[i])
+		assert_eq(snapshot["part"], i)
+		assert_eq(snapshot["parts"], packets.size())
+		assert_eq(snapshot["baseline"], 85)
+	var whole: Dictionary = SnapshotCodec.decode(SnapshotCodec.encode(90, entries, 400)[0])
+	assert_eq(whole["baseline"], -1, "offset 0 = no baseline")
+
+
+func test_bad_part_numbers_are_refused() -> void:
+	var packet: PackedByteArray = (
+		SnapshotCodec.encode(3, [_enemy(1, 1.0)] as Array[SnapshotCodec.Entry], 1100)[0]
+	)
+	packet[5] = 2  # part 2 of 1
+	assert_eq(SnapshotCodec.decode(packet), {})
+	packet[5] = 0
+	packet[6] = 0  # 0 parts
+	assert_eq(SnapshotCodec.decode(packet), {})
+
+
+func test_delta_round_trip_is_byte_exact() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 331
+	for attempt in 500:
+		var size: int = rng.randi_range(1, 140)
+		var base := PackedByteArray()
+		var current := PackedByteArray()
+		for i in size:
+			base.append(rng.randi_range(0, 255))
+			current.append(base[i] if rng.randf() < 0.8 else rng.randi_range(0, 255))
+		var changes: PackedByteArray = SnapshotCodec.delta(base, current)
+		if changes.is_empty():
+			assert_true(
+				size <= 1 or (size + 7) / 8 + _changed(base, current) >= size,
+				"a delta is only skipped when it wouldn't be shorter"
+			)
+			continue
+		assert_lt(changes.size(), size)
+		assert_eq(SnapshotCodec.undelta(base, changes), current)
+
+
+func test_unchanged_state_is_just_the_mask() -> void:
+	var bytes := PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8])
+	assert_eq(SnapshotCodec.delta(bytes, bytes), PackedByteArray([0]))
+	assert_eq(SnapshotCodec.undelta(bytes, PackedByteArray([0])), bytes)
+
+
+func test_undelta_refuses_changes_that_do_not_fit() -> void:
+	var base := PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+	assert_eq(SnapshotCodec.undelta(base, PackedByteArray([1])), PackedByteArray(), "short mask")
+	assert_eq(
+		SnapshotCodec.undelta(base, PackedByteArray([1, 0])), PackedByteArray(), "byte missing"
+	)
+	assert_eq(
+		SnapshotCodec.undelta(base, PackedByteArray([0, 0, 9])), PackedByteArray(), "extra byte"
+	)
+	assert_eq(
+		SnapshotCodec.undelta(base, PackedByteArray([0, 4, 9])),
+		PackedByteArray(),
+		"bit past the end"
+	)
+	assert_eq(SnapshotCodec.undelta(PackedByteArray(), PackedByteArray([0])), PackedByteArray())
+	assert_eq(
+		SnapshotCodec.undelta(base, PackedByteArray([3, 0, 9, 8])),
+		PackedByteArray([9, 8, 3, 4, 5, 6, 7, 8, 9, 10])
+	)
+
+
+func test_delta_entry_without_a_baseline_is_skipped() -> void:
+	var entry: SnapshotCodec.Entry = _enemy(1, 1.0)
+	entry.delta = true
+	entry.payload = PackedByteArray([0])
+	var packet: PackedByteArray = (
+		SnapshotCodec.encode(3, [entry] as Array[SnapshotCodec.Entry], 1100)[0]
+	)
+	assert_eq((SnapshotCodec.decode(packet)["entries"] as Array).size(), 0)
+
+
+static func _changed(a: PackedByteArray, b: PackedByteArray) -> int:
+	var count: int = 0
+	for i in a.size():
+		count += 1 if a[i] != b[i] else 0
+	return count

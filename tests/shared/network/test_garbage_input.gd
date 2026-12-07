@@ -87,8 +87,37 @@ func test_garbage_snapshots_decode_to_nothing_or_to_whole_entries() -> void:
 		if result.is_empty():
 			continue
 		for entry: SnapshotCodec.Entry in result["entries"]:
-			assert_not_null(entry.state)
+			assert_true(entry.state != null or entry.delta, "whole entries have a state")
 	pass_test("no crash")
+
+
+func test_garbage_deltas_resolve_to_nothing_or_to_the_right_size() -> void:
+	var base := PackedByteArray()
+	base.resize(EnemyNetState.SIZE)
+	for i in ROUNDS:
+		var entry := SnapshotCodec.Entry.new(1, NetKinds.ENEMY, null)
+		entry.delta = true
+		entry.payload = _random_bytes(_rng.randi_range(0, 12))
+		var whole: SnapshotCodec.Entry = SnapshotCodec.resolve(entry, base)
+		if whole != null:
+			assert_eq(whole.payload.size(), EnemyNetState.SIZE)
+			assert_not_null(whole.state)
+	pass_test("no crash")
+
+
+func test_garbage_acks_never_pick_a_baseline_the_host_lacks() -> void:
+	var sender := DeltaSnapshots.Sender.new()
+	for tick in range(100, 140):
+		sender.history.store(tick, 1, PackedByteArray([1, 2]))
+		sender.history.forget_old(tick)
+	for i in ROUNDS:
+		sender.acks[7] = (
+			_rng.randi_range(-2147483648, 2147483647) if i % 2 == 0 else _rng.randi_range(90, 150)
+		)
+		var offset: int = sender.baseline_offset(7, 140)
+		if offset > 0:
+			assert_true(sender.history.has_tick(140 - offset), "baseline is one the host kept")
+			assert_lte(offset, SnapshotCodec.MAX_BASELINE_OFFSET)
 
 
 func test_garbage_shop_requests_are_refused_by_the_rules() -> void:

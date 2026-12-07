@@ -1,7 +1,9 @@
 class_name NetChannel
 extends Node
 ## Our gameplay traffic, separate from Godot's spawn messages:
-##   commands  client -> host, every tick, unreliable (each packet repeats recent commands)
+##   commands  client -> host, every tick, unreliable (each packet repeats recent commands);
+##             each starts with the client's snapshot ack (s32), and a client that sent no
+##             commands in a tick sends the ack alone when it changed
 ##   snapshots host -> client, every snapshot tick, unreliable (newer ones replace older)
 ##   events    host -> client, reliable, tagged with a topic (e.g. bullets fired / ended)
 ##   requests  client -> host, reliable, tagged with a topic (e.g. ready up); the host checks them
@@ -12,6 +14,8 @@ extends Node
 
 ## Host: a client sent input commands.
 signal commands_received(peer_id: int, data: PackedByteArray)
+## Host: a client has every part of snapshot `tick` (-1: it needs whole states). Untrusted.
+signal snapshot_acked(peer_id: int, tick: int)
 ## Client: a snapshot (or part of one) arrived.
 signal snapshot_received(data: PackedByteArray)
 ## Client: a reliable event arrived.
@@ -21,11 +25,19 @@ signal request_received(peer_id: int, topic: int, data: PackedByteArray)
 
 enum Kind { COMMANDS, SNAPSHOT, EVENT, REQUEST }
 
+## The snapshot ack in front of every command packet.
+const ACK_BYTES: int = 4
+
 var simulator := NetSimulator.new()
 ## Host: how often each client may send commands and requests (set by configure()).
 var command_limit := RateLimiter.new(120.0, 40.0)
 var request_limit := RateLimiter.new(8.0, 16.0)
 var max_request_bytes: int = 64
+## Client: the newest snapshot tick it has whole (set by the Replicator), sent to the host.
+var snapshot_ack: int = -1
+
+var _sent_ack: int = -1
+var _sent_commands: bool = false
 
 ## Peer id -> when its last drop was logged (msec), so a flood logs once a second, not per packet.
 var _drop_logged_at: Dictionary[int, int] = {}
@@ -58,6 +70,7 @@ func configure(config: NetworkConfig) -> void:
 
 ## End of the tick: everything this tick queued goes out now.
 func _physics_process(_delta: float) -> void:
+	_send_lone_ack()
 	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	if enet != null and enet.host != null:
 		enet.host.flush()
@@ -78,7 +91,8 @@ func _process(_delta: float) -> void:
 
 
 func send_commands(data: PackedByteArray) -> void:
-	_send({"kind": Kind.COMMANDS, "peer": 1, "data": data})
+	_sent_commands = true
+	_send({"kind": Kind.COMMANDS, "peer": 1, "data": _with_ack(data)})
 
 
 func send_snapshot(peer_id: int, data: PackedByteArray) -> void:
@@ -95,6 +109,28 @@ func send_request(topic: int, data: PackedByteArray) -> void:
 
 func reset() -> void:
 	simulator.clear()
+	snapshot_ack = -1
+	_sent_ack = -1
+	_sent_commands = false
+
+
+## Client, end of a tick without commands (no player yet, a spectator): the ack alone, when it
+## changed, so the host can still send deltas.
+func _send_lone_ack() -> void:
+	var sent_commands: bool = _sent_commands
+	_sent_commands = false
+	if sent_commands or snapshot_ack == _sent_ack or multiplayer.is_server():
+		return
+	_send({"kind": Kind.COMMANDS, "peer": 1, "data": _with_ack(PackedByteArray())})
+
+
+func _with_ack(data: PackedByteArray) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(ACK_BYTES)
+	out.encode_s32(0, snapshot_ack)
+	out.append_array(data)
+	_sent_ack = snapshot_ack
+	return out
 
 
 func _send(packet: Dictionary) -> void:
@@ -134,13 +170,22 @@ func _receive(packet: Dictionary) -> void:
 func _deliver(packet: Dictionary) -> void:
 	match packet["kind"]:
 		Kind.COMMANDS:
-			commands_received.emit(packet["peer"], packet["data"])
+			_deliver_commands(packet["peer"], packet["data"])
 		Kind.SNAPSHOT:
 			snapshot_received.emit(packet["data"])
 		Kind.EVENT:
 			event_received.emit(packet["topic"], packet["data"])
 		Kind.REQUEST:
 			request_received.emit(packet["peer"], packet["topic"], packet["data"])
+
+
+## The ack in front, then the commands (none in a lone ack). Too short: dropped.
+func _deliver_commands(peer_id: int, data: PackedByteArray) -> void:
+	if data.size() < ACK_BYTES:
+		return
+	snapshot_acked.emit(peer_id, data.decode_s32(0))
+	if data.size() > ACK_BYTES:
+		commands_received.emit(peer_id, data.slice(ACK_BYTES))
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
