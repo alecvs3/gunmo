@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-07",
+  "pr": "#324",
+  "title": "New enemy: the Gunner, a mid-range fan shooter",
+  "area": "enemies",
+  "summary": "From wave 7 the Gunner keeps 220-380 px away, warns for 0.6 s, then fires a 50-degree fan of 5 small bullets (9 damage each). Backing straight off doesn't dodge it; stepping sideways through the gaps does. Data only: a VolleyAttack fan with its own Gunner pellet bullet.",
+  "verified": "check.ps1 -Changed, smoke F and H, wave_report before/after"
+}
