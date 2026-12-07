@@ -34,6 +34,9 @@ const MEASURE_SECONDS: float = 12.0
 ## player's owned nodes in the public snapshot (now one 1-byte piece of the mask per tick, #286).
 const HOST_TICK_P95_MS: float = 13.0
 const CLIENT_DOWNLOAD_AVG_BYTES: float = 64000.0
+## Delta snapshots (#331): almost every snapshot part must come as a delta (whole ones only
+## while joining).
+const MIN_DELTA_SHARE: float = 0.9
 ## The scene must really be this busy for the numbers to count.
 const MIN_AVG_ENEMIES: float = 25.0
 ## 4 players fire about 14 shots a second (8 fired about 25 with a minimum of 15, #298).
@@ -244,6 +247,11 @@ func _report_client() -> void:
 	_metric("client_frame_p95_ms", _percentile("frame_ms", 0.95))
 	_metric("client_download_avg_bytes", download)
 	_metric("client_download_p95_bytes", _percentile("received_bytes_per_sec", 0.95))
+	var stats: RefCounted = root.get_node("NetworkManager").stats
+	var parts: int = stats.snapshot_delta_parts + stats.snapshot_whole_parts
+	var delta_share: float = float(stats.snapshot_delta_parts) / parts if parts > 0 else 0.0
+	_metric("client_snapshot_delta_share", delta_share)
+	_check(delta_share >= MIN_DELTA_SHARE, "snapshots weren't sent as deltas (#331)")
 	_check(download > 0.0, "measured no download at all")
 	_check(
 		download <= CLIENT_DOWNLOAD_AVG_BYTES,

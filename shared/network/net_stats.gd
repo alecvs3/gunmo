@@ -18,6 +18,9 @@ var newest_snapshot_tick: int = 0
 ## Client: snapshots that never arrived (total). Jitter and the smoothing delay live on the
 ## NetClock, which uses them.
 var snapshots_missed: int = 0
+## Client: snapshot parts that came as deltas / as whole states (#331).
+var snapshot_delta_parts: int = 0
+var snapshot_whole_parts: int = 0
 ## Host: per player (peer id -> PeerInput) how their inputs arrive. Shared with clients.
 var peer_inputs: Dictionary = {}
 
@@ -75,4 +78,6 @@ func reset() -> void:
 	snapshot_bytes = 0
 	newest_snapshot_tick = 0
 	snapshots_missed = 0
+	snapshot_delta_parts = 0
+	snapshot_whole_parts = 0
 	peer_inputs.clear()
