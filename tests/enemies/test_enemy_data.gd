@@ -12,6 +12,7 @@ const TYPES: Array[String] = [
 	"charger",
 	"bomber",
 	"shielder",
+	"gunner",
 	"flanker",
 ]
 ## Types the waves never buy directly (they come from others).
@@ -132,6 +133,42 @@ func test_received_heal_scales_and_rounds() -> void:
 	assert_eq(data.received_heal(9), 1, "rounds to the nearest point")
 	data.heal_received = 0.0
 	assert_eq(data.received_heal(714), 0, "0 = never heals")
+
+
+func test_gunner_fires_a_telegraphed_fan_unlike_the_shooter() -> void:
+	var gunner: EnemyData = _load("gunner")
+	var shooter: EnemyData = _load("shooter")
+	var fan := gunner.attack as VolleyAttack
+	assert_not_null(fan, "gunner fires volleys")
+	if fan == null:
+		return
+	assert_false(fan.is_ring(), "a fan towards its target, not a ring")
+	assert_gt(fan.shots, 1, "several bullets at once")
+	assert_gt(
+		fan.windup, LatencyPolicy.new().aim_lock_seconds, "a readable warning, aim sent ahead"
+	)
+	assert_ne(fan.weapon, (shooter.attack as RangedAttack).weapon, "its own bullet")
+	assert_true(gunner.movement is KeepDistanceMovement, "it holds mid range")
+	var keep := gunner.movement as KeepDistanceMovement
+	var shooter_keep := shooter.movement as KeepDistanceMovement
+	assert_lt(keep.max_distance, shooter_keep.max_distance, "closer than the shooter")
+	assert_lte(keep.max_distance, fan.attack_range, "it can fire from where it stands")
+	assert_gt(gunner.first_wave, shooter.first_wave)
+
+
+func test_gunner_fan_is_dodged_sideways() -> void:
+	var fan := _load("gunner").attack as VolleyAttack
+	var aim := Vector2.RIGHT
+	var directions: Array[Vector2] = fan.directions(aim)
+	assert_eq(directions.size(), fan.shots)
+	var gap: float = absf(directions[0].angle_to(directions[1]))
+	var distance: float = (_load("gunner").movement as KeepDistanceMovement).max_distance
+	var player_radius: float = 21.0  # player hitbox (player/player.tscn)
+	var lane: float = 2.0 * (player_radius + fan.weapon.bullet_radius)
+	assert_gt(sin(gap) * distance, lane, "at range a player fits between two bullets")
+	assert_almost_eq(
+		directions[floori(fan.shots / 2.0)].angle(), 0.0, 0.001, "the middle bullet is aimed"
+	)
 
 
 func test_flanker_circles_round_and_hits_in_melee() -> void:
