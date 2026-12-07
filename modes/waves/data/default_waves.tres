@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://enemies/data/bosses/brood_mother.tres" id="11_brood"]
 [ext_resource type="Resource" path="res://enemies/data/bosses/warden.tres" id="12_warden"]
 [ext_resource type="Resource" path="res://enemies/data/bosses/overlord.tres" id="13_overlord"]
+[ext_resource type="Resource" path="res://enemies/data/bosses/buffalo_titan.tres" id="15_titan"]
 [ext_resource type="Script" path="res://modes/waves/difficulty/difficulty_curve.gd" id="14_curve"]
 
 [sub_resource type="Resource" id="Resource_curve"]
@@ -44,6 +45,6 @@ triple_modifier_wave = 21
 difficulty = SubResource("Resource_curve")
 shares_first = PackedFloat32Array(1, 0, 0, 0)
 shares_last = PackedFloat32Array(0.3958, 0.3021, 0.1208, 0.1813)
-boss_waves = PackedInt32Array(10, 20, 25)
-bosses = Array[ExtResource("1_67t42")]([ExtResource("11_brood"), ExtResource("12_warden"), ExtResource("13_overlord")])
+boss_waves = PackedInt32Array(10, 20, 25, 30)
+bosses = Array[ExtResource("1_67t42")]([ExtResource("11_brood"), ExtResource("12_warden"), ExtResource("13_overlord"), ExtResource("15_titan")])
 enemy_types = Array[ExtResource("1_67t42")]([ExtResource("2_5ao0f"), ExtResource("3_tsk5v"), ExtResource("4_jv2ol"), ExtResource("6_shooter"), ExtResource("7_tank"), ExtResource("8_swarmer"), ExtResource("9_splitter"), ExtResource("10_support"), ExtResource("20_charger"), ExtResource("21_bomber"), ExtResource("22_shielder"), ExtResource("23_gunner")])
