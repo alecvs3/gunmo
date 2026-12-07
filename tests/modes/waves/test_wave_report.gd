@@ -117,7 +117,7 @@ func test_every_default_wave_has_enemies() -> void:
 		for row in WaveReport.build(real, real_catalog, model, seed_value):
 			assert_gt(row.enemies, 0, "seed %d wave %d is empty" % [seed_value, row.wave])
 			assert_gt(row.total_health, 0)
-	assert_eq(WaveReport.build(real, real_catalog, model, 1).size(), 25)
+	assert_eq(WaveReport.build(real, real_catalog, model, 1).size(), 30)
 
 
 func test_effective_health_counts_an_enemy_s_own_armor() -> void:

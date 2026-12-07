@@ -93,7 +93,7 @@ func test_default_match_settings() -> void:
 	assert_eq(settings.first_break_seconds, 20.0)
 	assert_eq(settings.break_seconds, 15.0)
 	assert_not_null(settings.wave_schedule)
-	assert_eq(settings.wave_schedule.total_waves, 25)
+	assert_eq(settings.wave_schedule.total_waves, 30)
 
 
 func test_bots_are_ready_once_every_human_is() -> void:

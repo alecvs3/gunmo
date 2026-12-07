@@ -144,7 +144,7 @@ func test_the_buyer_takes_a_banker_early_but_not_on_the_last_wave() -> void:
 	Buyer.take_break(early, waves[9], difficulty, model, settings)
 	assert_gte(early.pet_tier, 2, "tiers 1 and 2 pay back with 16 waves left")
 	var late: SimPlayer = _earner()
-	Buyer.take_break(late, waves[24], difficulty, model, settings)
+	Buyer.take_break(late, waves[waves.size() - 1], difficulty, model, settings)
 	assert_eq(late.pet_tier, 0, "one wave can't pay it back")
 
 

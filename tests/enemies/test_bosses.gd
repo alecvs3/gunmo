@@ -120,13 +120,13 @@ func test_every_boss_has_telegraphed_phases() -> void:
 		assert_true(boss.resource_path.begins_with(ChaserEnemy.DATA_FOLDER), "clients load it")
 
 
-func test_bosses_come_at_10_20_25_and_the_last_ends_the_match() -> void:
+func test_bosses_come_at_10_20_25_and_the_overlord_ends_its_wave() -> void:
 	var schedule: WaveSchedule = load("res://modes/waves/data/default_waves.tres")
 	assert_eq(schedule.boss_for(10), _boss("brood_mother"))
 	assert_eq(schedule.boss_for(20), _boss("warden"))
 	assert_eq(schedule.boss_for(25), _boss("overlord"))
 	assert_null(schedule.boss_for(11))
-	assert_true(_boss("overlord").ends_wave_on_death, "beating it wins")
+	assert_true(_boss("overlord").ends_wave_on_death, "beating it clears wave 25")
 	assert_false(_boss("warden").ends_wave_on_death)
 	var rng := RandomNumberGenerator.new()
 	var model: DifficultyModel = DifficultyModel.load_default()

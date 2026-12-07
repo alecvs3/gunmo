@@ -66,7 +66,7 @@ A new axis also needs `handled(team, model)`: how much of it a team takes on (se
    axis counts and which modifier moves it. `test_the_default_model_has_named_axes` checks the
    axis count: update it.
 5. Adding an axis lowers every wave's score a little (the length averages over more weights).
-   Recalibrate the references, or the curve, so wave 25 stays near 10.
+   Recalibrate the references, or the curve, so the late waves keep their scores.
 
 ## A new attack behaviour
 Override `add_stats(stats, weight)` in it (see `MeleeAttack`, `VolleyAttack`, `SummonAttack`).
