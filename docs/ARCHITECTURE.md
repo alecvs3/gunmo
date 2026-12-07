@@ -4,7 +4,7 @@ On-demand reference moved out of root `CLAUDE.md` so daily agent sessions stay u
 
 ## What this is
 A 2D top-down multiplayer shooter in Godot **4.7.2** by **Alex** (Dev A) and **Yusuf** (Dev B). Bots fill empty slots.
-- **Waves (co-op):** players team up against 25 waves that escalate via emergent interacting systems, upgrading between waves.
+- **Waves (co-op):** players team up against 30 waves that escalate via emergent interacting systems, upgrading between waves.
 - **Gun Game (FFA):** players and bots climb a weapon ladder defined by `MatchSettings`.
 - **Controls:** WASD + mouse aim (twin-stick on controller). 2D nodes only (`CharacterBody2D`, `Area2D`, `NavigationAgent2D`, `TileMapLayer`).
 - **Open decisions (ask, don't assume):** [art style] · [target platform]

@@ -120,13 +120,16 @@ func test_every_boss_has_telegraphed_phases() -> void:
 		assert_true(boss.resource_path.begins_with(ChaserEnemy.DATA_FOLDER), "clients load it")
 
 
-func test_bosses_come_at_10_20_25_and_the_last_ends_the_match() -> void:
+func test_bosses_come_at_10_20_25_30_and_the_titan_is_last() -> void:
 	var schedule: WaveSchedule = load("res://modes/waves/data/default_waves.tres")
 	assert_eq(schedule.boss_for(10), _boss("brood_mother"))
 	assert_eq(schedule.boss_for(20), _boss("warden"))
 	assert_eq(schedule.boss_for(25), _boss("overlord"))
+	assert_eq(schedule.boss_for(30), _boss("buffalo_titan"))
+	assert_eq(schedule.total_waves, 30, "the Titan's wave is the last: beating it wins")
+	assert_true(_boss("buffalo_titan").ends_wave_on_death)
 	assert_null(schedule.boss_for(11))
-	assert_true(_boss("overlord").ends_wave_on_death, "beating it wins")
+	assert_true(_boss("overlord").ends_wave_on_death, "beating it clears wave 25")
 	assert_false(_boss("warden").ends_wave_on_death)
 	var rng := RandomNumberGenerator.new()
 	var model: DifficultyModel = DifficultyModel.load_default()
@@ -176,3 +179,24 @@ func test_a_boss_in_play_heals_slowly() -> void:
 func test_boss_bar_title() -> void:
 	assert_eq(BossBar.title("Warden", "Lockdown"), "Warden · Lockdown")
 	assert_eq(BossBar.title("Warden", ""), "Warden")
+
+
+## The Buffalo Titan charges (phases 1 and 3) and calls Chargers (phase 2). Its weakness is
+## the wall: a head-on charge into one stuns it and it takes more damage, so sidestepping a
+## charge near a wall is how players beat it. A classic boss: no revamped fight takes it over.
+func test_the_buffalo_titan_charges_calls_the_herd_and_fears_walls() -> void:
+	var titan: EnemyData = _boss("buffalo_titan")
+	assert_eq(titan.revamp_boss_id, 0, "keeps its own phases")
+	var stampede := titan.attack_in(0) as ChargeAttack
+	var herd := titan.attack_in(1) as SummonAttack
+	var rage := titan.attack_in(2) as ChargeAttack
+	assert_not_null(stampede, "phase 1 charges")
+	assert_not_null(herd, "phase 2 summons")
+	assert_not_null(rage, "phase 3 charges")
+	assert_eq(herd.into, load("res://enemies/data/charger.tres"), "the herd is Chargers")
+	assert_gt(stampede.stun_damage_bonus, 0.0, "a stunned Titan takes more damage")
+	assert_gt(stampede.dash_distance, 420.0, "charges farther than a Charger")
+	assert_lt(rage.windup, stampede.windup, "enraged: shorter warnings")
+	assert_lt(rage.interval, stampede.interval, "enraged: charges more often")
+	assert_gt(titan.speed_in(2), 1.0, "enraged: faster")
+	assert_gt(titan.max_health, _boss("overlord").max_health, "the toughest boss")

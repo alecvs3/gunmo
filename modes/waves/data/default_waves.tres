@@ -18,24 +18,26 @@
 [ext_resource type="Resource" path="res://enemies/data/bosses/brood_mother.tres" id="11_brood"]
 [ext_resource type="Resource" path="res://enemies/data/bosses/warden.tres" id="12_warden"]
 [ext_resource type="Resource" path="res://enemies/data/bosses/overlord.tres" id="13_overlord"]
+[ext_resource type="Resource" path="res://enemies/data/bosses/buffalo_titan.tres" id="15_titan"]
 [ext_resource type="Script" path="res://modes/waves/difficulty/difficulty_curve.gd" id="14_curve"]
 
 [sub_resource type="Resource" id="Resource_curve"]
 script = ExtResource("14_curve")
 first = 2.2
-last = 25.5
+last = 35.8992
 power = 1.95
 boss_bonus = 1.3
 last_wave_bonus = 1.0
 after_boss = PackedFloat32Array(0.3, 0.15)
 tolerance = 0.3
+overrides = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26.5, 28.4)
 player_scale = PackedFloat32Array(0.6, 1, 1.32, 1.65, 1.9, 2.16, 2.4, 2.64)
 
 [resource]
 script = ExtResource("5_cj0e0")
-total_waves = 25
+total_waves = 30
 first_spawn_interval = 0.8
-last_spawn_interval = 0.35
+last_spawn_interval = 0.25625
 max_alive = 72
 min_spawn_distance = 400.0
 first_modifier_wave = 6
@@ -43,7 +45,7 @@ double_modifier_wave = 16
 triple_modifier_wave = 21
 difficulty = SubResource("Resource_curve")
 shares_first = PackedFloat32Array(1, 0, 0, 0)
-shares_last = PackedFloat32Array(0.5, 0.25, 0.1, 0.15)
-boss_waves = PackedInt32Array(10, 20, 25)
-bosses = Array[ExtResource("1_67t42")]([ExtResource("11_brood"), ExtResource("12_warden"), ExtResource("13_overlord")])
+shares_last = PackedFloat32Array(0.3958, 0.3021, 0.1208, 0.1813)
+boss_waves = PackedInt32Array(10, 20, 25, 30)
+bosses = Array[ExtResource("1_67t42")]([ExtResource("11_brood"), ExtResource("12_warden"), ExtResource("13_overlord"), ExtResource("15_titan")])
 enemy_types = Array[ExtResource("1_67t42")]([ExtResource("2_5ao0f"), ExtResource("3_tsk5v"), ExtResource("4_jv2ol"), ExtResource("6_shooter"), ExtResource("7_tank"), ExtResource("8_swarmer"), ExtResource("9_splitter"), ExtResource("10_support"), ExtResource("20_charger"), ExtResource("21_bomber"), ExtResource("22_shielder"), ExtResource("23_gunner"), ExtResource("23_flanker")])

@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1_edata"]
+[ext_resource type="Script" path="res://enemies/behaviours/boss_phase.gd" id="2_phase"]
+[ext_resource type="Script" path="res://enemies/behaviours/charge_attack.gd" id="3_charge"]
+[ext_resource type="Script" path="res://enemies/behaviours/summon_attack.gd" id="4_summon"]
+[ext_resource type="Resource" path="res://enemies/behaviours/data/chase.tres" id="5_chase"]
+[ext_resource type="Resource" path="res://enemies/data/charger.tres" id="6_charger"]
+[ext_resource type="Script" path="res://enemies/looks/horns_look.gd" id="7_horns"]
+
+[sub_resource type="Resource" id="Resource_stampede"]
+script = ExtResource("3_charge")
+interval = 2.0
+windup = 1.0
+trigger_range = 460.0
+dash_speed = 700.0
+dash_distance = 620.0
+damage = 60
+knockback = 1400.0
+stun_seconds = 2.5
+stun_damage_bonus = 0.75
+recover_seconds = 0.7
+touch_damage = 15
+touch_interval = 1.0
+touch_knockback = 500.0
+
+[sub_resource type="Resource" id="Resource_herd"]
+script = ExtResource("4_summon")
+interval = 6.0
+windup = 1.5
+into = ExtResource("6_charger")
+count = 3
+max_alive = 30
+
+[sub_resource type="Resource" id="Resource_rage"]
+script = ExtResource("3_charge")
+interval = 1.1
+windup = 0.65
+trigger_range = 520.0
+dash_speed = 820.0
+dash_distance = 700.0
+damage = 60
+knockback = 1400.0
+stun_seconds = 2.0
+stun_damage_bonus = 0.75
+recover_seconds = 0.4
+touch_damage = 15
+touch_interval = 1.0
+touch_knockback = 500.0
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_phase")
+display_name = "Stampede"
+health_below = 1.0
+movement = ExtResource("5_chase")
+attack = SubResource("Resource_stampede")
+speed_multiplier = 1.0
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("2_phase")
+display_name = "Call the Herd"
+health_below = 0.6
+movement = ExtResource("5_chase")
+attack = SubResource("Resource_herd")
+speed_multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_p3"]
+script = ExtResource("2_phase")
+display_name = "Enraged"
+health_below = 0.3
+movement = ExtResource("5_chase")
+attack = SubResource("Resource_rage")
+speed_multiplier = 1.3
+
+[sub_resource type="Resource" id="Resource_horns"]
+script = ExtResource("7_horns")
+horn_color = Color(0.93, 0.88, 0.74, 1)
+horn_scale = 1.4
+dust_speed = 400.0
+
+[resource]
+script = ExtResource("1_edata")
+display_name = "Buffalo Titan"
+color = Color(0.52, 0.34, 0.2, 1)
+visual_scale = 3.0
+body_scale = 2.5
+look = SubResource("Resource_horns")
+max_health = 18000
+damage_taken = 0.75
+heal_received = 0.1
+move_speed = 85.0
+repath_interval = 0.3
+knockback_friction = 3000.0
+knockback_bounce = 0.1
+knockback_taken = 0.02
+flinch_degrees = 6.0
+first_wave = 1
+spawn_weight = 1.0
+bounty = 1000
+ends_wave_on_death = true
+movement = ExtResource("5_chase")
+attack = SubResource("Resource_stampede")
+phases = Array[ExtResource("2_phase")]([SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])

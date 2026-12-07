@@ -112,8 +112,8 @@ Each team is measured against the waves built for its own size.
   "hard but fair", +30 an average team almost always loses). The room under the top of its
   band is what later randomness can spend.
 - **The default waves are fitted to it:** the `DifficultyCurve` (first, last, power,
-  last_wave_bonus; boss_bonus 1.3 keeps boss waves above the next on the steep climb) and `player_scale` in `default_waves.tres` were chosen so average teams of
-  1–4 follow the StrainCurve (late waves weighted more, wave 25 most; seeds 1–3). Refit after
+  last_wave_bonus; boss_bonus 1.3 keeps boss waves above the next on the steep climb; `overrides` pins waves 26–27 so the wave after the wave-25 boss still dips, where the climb is steepest) and `player_scale` in `default_waves.tres` were chosen so average teams of
+  1–4 follow the StrainCurve (late waves weighted more, the last wave most; seeds 1–3). Refit after
   changing the progression estimates, the economy or the strain target. **Not fitted now:**
   since the 60-node Path and the new pets the curve is simply much steeper (mobs stronger, player
   power kept), so a build matters: without one late waves run over target, good ones far under.

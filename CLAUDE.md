@@ -1,6 +1,6 @@
 # Game Project Guide (Hot-Memory Constitution)
 
-2D top-down multiplayer shooter in **Godot 4.7.2** (GDScript, strict static typing, host-authoritative ENet listen server, GUT 9.7.1, `gdlint`/`gdformat`) by Alex and Yusuf. Two modes: **Waves** (25-wave co-op) and **Gun Game** (FFA weapon ladder).
+2D top-down multiplayer shooter in **Godot 4.7.2** (GDScript, strict static typing, host-authoritative ENet listen server, GUT 9.7.1, `gdlint`/`gdformat`) by Alex and Yusuf. Two modes: **Waves** (30-wave co-op) and **Gun Game** (FFA weapon ladder).
 
 ## Hard Invariants (Always Apply)
 1. **Godot 4.7.2 only** — verify APIs; static typing everywhere (`var hp: int`, `func f(x: float) -> void`).

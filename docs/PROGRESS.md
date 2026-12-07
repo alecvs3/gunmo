@@ -7,9 +7,17 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-07 — Waves: the match is 30 waves long (`modes`, #321)
+Waves mode now has 30 waves instead of 25. The curve, spawn speed and role mix were stretched so waves 1-24 are exactly as before; wave 25 (the Understudy) is 0.3 harder because it now gets the normal boss-wave bonus, and it no longer ends the match. Waves 26-27 are pinned so the waves after that boss still dip, then the climb goes on to 37 at wave 30, which is where the final boss will go (#322).
+- **Verified:** check.ps1 -Changed, wave_report before/after (seed 1, 2 players)
+
 ### 2026-12-07 — New enemy: the Gunner, a mid-range fan shooter (`enemies`, #324)
 From wave 7 the Gunner keeps 220-380 px away, warns for 0.6 s, then fires a 50-degree fan of 5 small bullets (9 damage each). Backing straight off doesn't dodge it; stepping sideways through the gaps does. Data only: a VolleyAttack fan with its own Gunner pellet bullet.
 - **Verified:** check.ps1 -Changed, smoke F and H, wave_report before/after
+
+### 2026-12-07 — Buffalo Titan: the wave 30 final boss (`enemies`, #322)
+A new final boss at wave 30; killing it wins the match. Stampede: huge charges with a warning line (running head-on into a wall stuns it for 2.5 s and it takes 75% more damage). Call the Herd (below 60%): it walks at you and calls 3 Chargers every 6 s. Enraged (below 30%): faster, with shorter warnings and more charges. A big brown body with large horns; pure data, no new code.
+- **Verified:** check.ps1 -Changed, wave_report (seed 1, 2 players)
 
 ### 2026-12-05 — New gun: Revolver (pistol sidegrade, Pierce) (`weapons`, claude/revolver-b26d38)
 Adds the Revolver, a 200-credit secondary that swaps with the pistol: 42 Pierce damage, 2 shots/s, 6 rounds, 1.5 s reload, goes through one enemy. It is also on the Gun Game ladder, the step before the final pistol. Data only: a WeaponData file, a held model, a lower-pitched pistol sound, and catalog/ladder entries.

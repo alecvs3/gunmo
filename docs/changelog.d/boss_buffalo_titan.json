@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-07",
+  "pr": "#322",
+  "title": "Buffalo Titan: the wave 30 final boss",
+  "area": "enemies",
+  "summary": "A new final boss at wave 30; killing it wins the match. Stampede: huge charges with a warning line (running head-on into a wall stuns it for 2.5 s and it takes 75% more damage). Call the Herd (below 60%): it walks at you and calls 3 Chargers every 6 s. Enraged (below 30%): faster, with shorter warnings and more charges. A big brown body with large horns; pure data, no new code.",
+  "verified": "check.ps1 -Changed, wave_report (seed 1, 2 players)"
+}
