@@ -27,9 +27,11 @@ var _crowd: Vector2 = Vector2.ZERO
 
 ## Host: its net id (set when it entered the tree) spreads enemies over the thinking ticks,
 ## the same way in every run.
-func configure_thinking(enemy: ChaserEnemy) -> void:
+## Returns its net id (the movement uses it too: a flanker picks its side from it).
+func configure_thinking(enemy: ChaserEnemy) -> int:
 	var entity: NetEntity = enemy.get_node(^"NetEntity")
 	_think.configure(entity.net_id)
+	return entity.net_id
 
 
 ## On its thinking ticks it picks the nearest living player and reads its crowd again; in

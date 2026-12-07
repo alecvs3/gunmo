@@ -6,10 +6,13 @@ extends RefCounted
 var facing := EnemyFacing.new()
 
 var _repath_left: float = 0.0
+var _id: int = 0
 
 
-func configure(data: EnemyData) -> void:
+## `id`: its net id, handed to the movement (a flanker picks its side from it).
+func configure(data: EnemyData, id: int) -> void:
 	facing.configure(data.flinch_degrees, data.flinch_recovery)
+	_id = id
 
 
 ## Host: its shield blocks a hit travelling along `incoming` from the front.
@@ -32,7 +35,9 @@ func step(
 	var chase: Vector2 = Vector2.ZERO
 	if target != null and not rooted:
 		var movement := enemy.enemy_data.movement_in(enemy.phase_index())
-		var goal: Vector2 = movement.goal(enemy.global_position, target.global_position)
+		var goal: Vector2 = movement.goal_towards(
+			enemy.global_position, target.global_position, aim_of(target), _id
+		)
 		if enemy.global_position.distance_squared_to(goal) > 1.0:
 			chase = _direction_towards(enemy, agent, goal, delta) * move_speed
 	if enemy.anchored:
@@ -48,6 +53,12 @@ func step(
 	# While winding up it faces exactly where it will go (no flinch): the dash line is drawn
 	# from this facing, so it never shows a direction the dash won't take.
 	return windup_aim.angle() if rooted else facing.angle()
+
+
+## Pure: where `target` aims (radians). A target that doesn't aim counts as aiming along +x.
+static func aim_of(target: Node2D) -> float:
+	var player := target as Player
+	return player.aim if player != null else 0.0
 
 
 ## Host: it faces where it walks (`walking`); a shield-bearer instead turns slowly to face its
