@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-08",
+  "pr": "#331",
+  "title": "Delta snapshots: clients get only the bytes that changed",
+  "area": "shared",
+  "summary": "Each client now acks the newest snapshot it has whole, and the host sends every entity as the bytes that changed since then (lossless), falling back to whole states with no usable ack. Client download in the stress test fell from 63 to 35 KB/s at 55 enemies alive (about 42 KB/s at 70), so far more enemies fit the 64 KB/s budget. New protocol id: older builds are refused.",
+  "verified": "check.ps1 -Fast, -Changed, full -Smoke; smoke F also at max_alive 90 and with 75 ms/10 ms/2% client lag (local, undone)"
+}

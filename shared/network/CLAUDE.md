@@ -19,7 +19,8 @@ Read `docs/NETCODE.md` for the full design. This page is the short version for w
 | `net_entity.gd` | Makes its parent replicated. The parent implements `capture_net_state()` / `apply_net_state()` |
 | `net_state.gd`, `states/` | Fixed binary layout per entity kind (`PlayerNetState`, `EnemyNetState`, `MatchNetState`) |
 | `net_kinds.gd` | Entity kind → `NetState` class |
-| `snapshot_codec.gd` | Packs states into packets under the MTU (4-byte header per entity) |
+| `snapshot_codec.gd` | Packs states into packets under the MTU (4-byte header per entity), and the byte deltas |
+| `delta_snapshots.gd`, `snapshot_history.gd` | Delta snapshots: the host sends each client only the bytes changed since the snapshot it acked (#331) |
 | `rate_limiter.gd` | Host: per-client limits on command packets and requests (NetChannel drops the extra; numbers in `NetworkConfig`) |
 | `command_queue.gd` | Host: one player's inputs waiting to run, with a small playout buffer only when they stall |
 | `lag_compensator.gd`, `position_history.gd` | Shots hit what the shooter saw (rewind up to `max_rewind`) |

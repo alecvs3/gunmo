@@ -34,6 +34,12 @@ extends Resource
 @export_range(1, 10) var snapshot_interval_ticks: int = 2
 ## Largest snapshot packet in bytes; bigger snapshots are split (stays under the network MTU).
 @export_range(200, 1400) var max_snapshot_bytes: int = 1100
+## Send each client only the bytes that changed since the newest snapshot it confirmed having
+## (#331). Off: whole states every time, as before.
+@export var delta_snapshots: bool = true
+## Host: how many recent snapshots it keeps to compare against (ticks). A client whose newest
+## confirmed snapshot is this old or older gets whole states. Clients keep twice as many.
+@export_range(4, 255) var snapshot_history_ticks: int = 32
 ## The smoothing buffer clients start with (seconds, on top of the one-way latency), so there
 ## are always two snapshots to blend between. From then on the buffer
 ## follows the measured snapshot jitter: one snapshot interval + jitter_scale x jitter +

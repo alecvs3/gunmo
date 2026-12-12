@@ -145,8 +145,22 @@ machine), and hard caps on top. Every stage:
 Snapshots go out every tick (60/s). A client gets its own player in full (91 bytes: prediction
 needs every detail) and other players in a 29-byte public form; enemies send quarter-pixel
 positions (6 bytes); each entity has a 4-byte header (u16 id, kind with a public-form flag,
-u8 size). That keeps 60/s at the bandwidth 30/s used to need (about 50 KB/s per player in the
-stress test).
+u8 size). That keeps 60/s at the bandwidth 30/s used to need.
+
+**Delta snapshots** (#331, `shared/network/delta_snapshots.gd`): every command packet starts with
+the client's *ack*, the newest snapshot tick it has whole (every part arrived; a client without
+commands that tick sends the ack alone). The host keeps the last `snapshot_history_ticks` (32)
+snapshots' bytes (`SnapshotHistory`) and sends each entity as a delta against that baseline: a
+bitmask of the bytes that changed, then those bytes (`SnapshotCodec.delta`). It is lossless, so
+the client rebuilds exactly the bytes it would have got (prediction and interpolation don't
+know the difference). A lost packet costs nothing extra: the next one is still against a
+snapshot the client has. With no usable ack (joining, half a second of loss, a pause repeating
+the same tick, an ack that makes no sense) the client gets whole states; a delta whose baseline
+it lacks is dropped and resets its ack. Enemies move every tick, so the gain is inside each
+state: an enemy's 8 bytes become about 4, the own player's 135 about 33. Stress test (4
+players): 50.9 -> 27.7 KB/s per client at 40 alive, 63.2 -> 34.7 KB/s at 55 (about 0.47 KB/s
+per enemy, so ~42 KB/s at 70); the same at 150 ms round trip with 2% loss.
+`NetworkConfig.delta_snapshots` turns it off.
 
 **Diagnostics:** F3 shows snapshot jitter, missed snapshots, how often smoothing ran dry, the
 delay split into latency + smoothing, and for every player how their inputs reach the host
@@ -258,8 +272,8 @@ delay, command budget, prediction snap distance, max rewind, simulator defaults)
   unevenly (the host shows the truth, not a smoothed version).
 - No interest management yet: every client gets every entity. Fine for one arena; needed for
   big maps later.
-- Snapshots are full states, not deltas (about 10 bytes per enemy). Fine for hundreds of enemies
-  at 30 snapshots per second; delta compression can be added inside `SnapshotCodec` later.
+- Delta snapshots still carry a 4-byte header per entity (about half of an enemy's bytes now);
+  a shorter header would save about 4 KB/s at 70 enemies.
 - Exported (non-editor) builds compare by version number only, not by build fingerprint.
 - **A melee shove isn't predicted.** Your PC learns of a knockback one round trip later, so for a
   moment your screen has you where the host no longer does; a hit in that moment (bullet or
