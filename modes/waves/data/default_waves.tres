@@ -26,14 +26,14 @@
 
 [sub_resource type="Resource" id="Resource_curve"]
 script = ExtResource("14_curve")
-first = 2.2
-last = 35.8992
+first = 2.926
+last = 47.746
 power = 1.95
-boss_bonus = 1.3
-last_wave_bonus = 1.0
-after_boss = PackedFloat32Array(0.3, 0.15)
+boss_bonus = 1.73
+last_wave_bonus = 1.33
+after_boss = PackedFloat32Array(0.4, 0.2)
 tolerance = 0.3
-overrides = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26.5, 28.4)
+overrides = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35.245, 37.772)
 player_scale = PackedFloat32Array(0.6, 1, 1.32, 1.65, 1.9, 2.16, 2.4, 2.64)
 
 [sub_resource type="Resource" id="Resource_hive_limit"]

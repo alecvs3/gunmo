@@ -41,4 +41,4 @@ knockback_taken = 0.4
 body_push = 40.0
 first_wave = 3
 spawn_weight = 0.8
-bounty = 15
+bounty = 9

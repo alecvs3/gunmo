@@ -40,4 +40,4 @@ body_push = 60.0
 flinch_degrees = 0.0
 first_wave = 7
 spawn_weight = 0.7
-bounty = 13
+bounty = 8

@@ -7,7 +7,7 @@ const BOSS_UPTIME_SHARE: float = 0.35
 const ENEMY_HP_BY_PLAYERS: Array[float] = [0.85, 1.00, 1.20, 1.40]
 const ENEMY_DMG_BY_PLAYERS: Array[float] = [0.85, 1.00, 1.05, 1.10]
 const WAVE_SCALE_BY_PLAYERS: Array[float] = [0.62, 1.00, 1.42, 1.85]
-const MAX_ALIVE_BY_PLAYERS: Array[int] = [30, 40, 48, 56]
+const MAX_ALIVE_BY_PLAYERS: Array[int] = [38, 50, 54, 54]
 const SPAWN_INTERVAL_BY_PLAYERS: Array[float] = [1.15, 1.00, 0.88, 0.78]
 
 
