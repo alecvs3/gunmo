@@ -8,9 +8,11 @@ extends RefCounted
 ##            the host had us somewhere else than our own screen (displaced: a knockback, like a
 ##            Runner's shove, that our prediction only learns of one round trip later), which
 ##            no drawing of the bullet can fix either
-##   hurt_feedback_ms  from the bullet first drawn on us to our hurt sound: the moment it
-##            reached us on our screen (Bullet.reached_us) or, without that, when the host's
-##            EVENT_HURT arrived
+##   hurt_feedback_frames  rendered frames from the first frame the bullet as we drew it touched
+##            our hitbox as we drew it (their real radii) to the frame our hurt sound played:
+##            when it reached us on our screen (Bullet.reached_us) or, without that, when the
+##            host's EVENT_HURT arrived. 0 = the same frame. Counted in frames, not ms: a
+##            headless client sleeps ~6.9 ms a frame, so ms only come in frame-sized steps
 ## Positions are by tick of our own timeline (what our inputs are stamped with): the scene
 ## script records our player's, this records the drawn bullets'. It names no project classes
 ## (smoke scripts run before the autoloads exist).
@@ -44,24 +46,28 @@ var no_sample: int = 0
 ## reads one enemy's share from it).
 var by_shooter: Dictionary = {}
 
-## Tick -> our player's hitbox centre, and tick -> usec it was recorded (the scene script's).
+## Tick -> our player's hitbox centre (the scene script's).
 var _own_positions: Dictionary
-var _tick_usec: Dictionary
 ## (name: String, value: float): stores one measurement (the smoke script's _add).
 var _add: Callable
 ## Shot key -> {tick: where we drew it}.
 var _drawn: Dictionary = {}
 ## Shot key -> the bullet's radius.
 var _radius: Dictionary = {}
-## Shot key -> usec our hurt sound played for it.
-var _hurt_usec: Dictionary = {}
-## Shot key -> usec it reached us on our screen (before the host's EVENT_HURT).
-var _reached_usec: Dictionary = {}
+## Shot key -> frame our hurt sound played for it.
+var _hurt_frame: Dictionary = {}
+## Shot key -> frame it reached us on our screen (before the host's EVENT_HURT).
+var _reached_frame: Dictionary = {}
+## Shot key -> first frame it was drawn touching our hitbox as drawn in that frame.
+var _touch_frame: Dictionary = {}
+## Rendered frames so far (record() counts them), and our hitbox as the last frame had it.
+var _frame: int = 0
+var _own_center: Vector2 = Vector2.INF
+var _own_radius: float = 0.0
 
 
-func _init(own_positions: Dictionary, tick_usec: Dictionary, add: Callable) -> void:
+func _init(own_positions: Dictionary, add: Callable) -> void:
 	_own_positions = own_positions
-	_tick_usec = tick_usec
 	_add = add
 
 
@@ -69,17 +75,24 @@ func watch(projectiles: Node) -> void:
 	projectiles.child_entered_tree.connect(_on_projectile)
 
 
-## Every rendered frame: where we drew each remote bullet in the last rendered frame, whose
-## present was our own `tick`.
-func record(tick: int, projectiles: Node) -> void:
+## Every rendered frame, before its _process: where we drew each remote bullet in the last
+## rendered frame, whose present was our own `tick`, and whether it touched our `hitbox` (null
+## while we have none) as that frame had it. Bullets check reaching us in that same spot.
+func record(tick: int, projectiles: Node, hitbox: Node) -> void:
+	_frame += 1
 	for bullet: Node in projectiles.get_children():
 		if bullet.get("mode") != REMOTE or not (bullet as Node2D).visible:
 			continue
 		var key: String = bullet.get("shot").call("key")
+		var drawn: Vector2 = (bullet as Node2D).global_position
 		_radius[key] = bullet.get("shot").get("radius")
 		var track: Dictionary = _drawn.get(key, {})
-		track[tick] = (bullet as Node2D).global_position
+		track[tick] = drawn
 		_drawn[key] = track
+		if not _touch_frame.has(key) and _touches_own(drawn, _radius[key]):
+			_touch_frame[key] = _frame - 1
+	_own_center = hitbox.call("center") if hitbox != null else Vector2.INF
+	_own_radius = hitbox.call("circle_radius") if hitbox != null else 0.0
 
 
 ## A bullet's EVENT_HURT, after its kind and source bytes: the host says shot `key` hurt us.
@@ -87,7 +100,7 @@ func on_hurt(buffer: StreamPeerBuffer) -> void:
 	buffer.get_float()
 	buffer.get_float()
 	var key: String = "%d:%d" % [buffer.get_32(), buffer.get_u32()]
-	_hurt_usec[key] = _reached_usec.get(key, Time.get_ticks_usec())
+	_hurt_frame[key] = _reached_frame.get(key, _frame)
 
 
 ## EVENT_ENDED, after its kind byte: judge it if it was a bot's or enemy's shot that hurt us.
@@ -97,10 +110,13 @@ func on_ended(buffer: StreamPeerBuffer) -> void:
 	var end_point := Vector2(buffer.get_float(), buffer.get_float())
 	var tick: int = roundi(buffer.get_double())
 	var hit_something: bool = buffer.get_u8() == 1
-	if not _hurt_usec.has(key) or not hit_something or shooter_id >= 0:
+	var touch_frame: int = _touch_frame.get(key, -1)
+	_touch_frame.erase(key)
+	_reached_frame.erase(key)
+	if not _hurt_frame.has(key) or not hit_something or shooter_id >= 0:
 		return
-	var hurt_usec: int = _hurt_usec[key]
-	_hurt_usec.erase(key)
+	var hurt_frame: int = _hurt_frame[key]
+	_hurt_frame.erase(key)
 	hurt_count += 1
 	if not _own_positions.has(tick):
 		no_sample += 1
@@ -122,9 +138,8 @@ func on_ended(buffer: StreamPeerBuffer) -> void:
 		visible += 1
 	else:
 		hidden += 1
-	var first: int = _first_touch(track, reach)
-	if first >= 0 and _tick_usec.has(first):
-		_add.call("hurt_feedback_ms", (hurt_usec - int(_tick_usec[first])) / 1000.0)
+	if touch_frame >= 0:
+		_add.call("hurt_feedback_frames", float(hurt_frame - touch_frame))
 
 
 ## Hits judged fair or unfair (every hit we had an own position for).
@@ -154,7 +169,7 @@ func _on_projectile(node: Node) -> void:
 
 
 func _on_reached_us(bullet: Node) -> void:
-	_reached_usec[bullet.get("shot").call("key")] = Time.get_ticks_usec()
+	_reached_frame[bullet.get("shot").call("key")] = _frame
 
 
 func _judge_fair(shooter_id: int, fair: bool) -> void:
@@ -168,6 +183,11 @@ func _judge_fair(shooter_id: int, fair: bool) -> void:
 
 func _on_player(point: Vector2, tick: int, reach: float) -> bool:
 	return (_own_positions[tick] as Vector2).distance_to(point) <= reach
+
+
+## A bullet of `radius` drawn at `point` in the last frame touched our hitbox as drawn then.
+func _touches_own(point: Vector2, radius: float) -> bool:
+	return _own_center.is_finite() and _own_center.distance_to(point) <= _own_radius + radius
 
 
 ## Where we drew a bullet at our own `tick`. Rendered frames and ticks don't line up (a slow
@@ -186,13 +206,3 @@ func _drawn_at(track: Dictionary, tick: int) -> Vector2:
 				return (track[before] as Vector2).lerp(track[after], weight)
 		break
 	return Vector2.INF
-
-
-## The first tick a bullet was drawn on our player (-1 = never).
-func _first_touch(track: Dictionary, reach: float) -> int:
-	var ticks: Array = track.keys()
-	ticks.sort()
-	for tick: int in ticks:
-		if _own_positions.has(tick) and _on_player(track[tick], tick, reach):
-			return tick
-	return -1

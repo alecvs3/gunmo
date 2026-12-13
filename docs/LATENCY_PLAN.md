@@ -258,7 +258,7 @@ feels. Build the measuring tool first, as the roadmap did with the wave report.
 | `bullet_visible_share` | For every enemy bullet that hit us: where *we drew* that bullet at our own tick `end_tick` vs where our player was then. Record the REMOTE bullet positions every physics frame, by shot key and `round(server_tick_now())`. Visible = within `ON_PLAYER_DISTANCE` (33 px). | low for close shots | ≥ 0.85 |
 | `melee_fair_share` | For every melee hit on us: did the enemy we *drew* touch our player at the judged tick? Needs the host to say which tick and which enemy. See the note below this table. | low (expect < 0.5) | ≥ 0.85 |
 | `melee_gap_px` p50/p95 | Distance between the drawn enemy's edge and our hitbox at those hits | about 45 / 60 | ≤ 5 / 12 |
-| `hurt_feedback_ms` p50 | Time from the moment a hit was visible on our screen to our hurt sound | about RTT | ≤ 20 for bullets (step 4) |
+| `hurt_feedback_frames` p50 | Rendered frames from the first frame the bullet as drawn touched our hitbox as drawn to our hurt sound (frames, not ms: the headless client sleeps ~6.9 ms a frame, so ms come in frame-sized steps) | about RTT | 0 (same frame) for bullets (step 4) |
 
 **How the host reports melee hits in the test, before step 5 exists:**
 - The host script connects to the client player's `HealthComponent.damaged`.
@@ -422,8 +422,8 @@ catch-up and the host-only hurt.
   - the snap happens under 2 ticks
 - GUT: `EVENT_HURT` encode/decode round trip with the shot key; a garbage case in
   `tests/shared/network/test_garbage_input.gd`.
-- Smoke: turn on `bullet_visible_share` ≥ 0.85 (I and H) and `hurt_feedback_ms` p50 ≤ 20 for
-  bullets. The existing H `fair_share` and `enemy_fair_share` must not drop.
+- Smoke: turn on `bullet_visible_share` ≥ 0.85 (I and H) and `hurt_feedback_frames` p50 = 0 for
+  bullets (was `hurt_feedback_ms` ≤ 20 until #337). The existing H `fair_share` and `enemy_fair_share` must not drop.
 
 **Checks:** `.\tools\check.ps1 -Changed`.
 
