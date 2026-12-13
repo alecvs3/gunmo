@@ -15,7 +15,7 @@ this for you. Otherwise:
 1. Install **Godot 4.7.2** (standard build, not .NET). Exactly this version, so scene files don't flip back and forth.
 2. Install **Git LFS** once: `git lfs install`
 3. Clone and open `project.godot` in Godot.
-4. For lint and format checks, install Python 3 and then: `pip install "gdtoolkit==4.*"`
+4. For lint and format checks, install Python 3 and then: `pip install "gdtoolkit==4.5.0"`
 
 ## Checks before opening a PR
 

@@ -34,8 +34,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Pinned: 4.8.0 added lint rules that flag existing code (#335). Bump on purpose, with
+      # README.md and docs/ONBOARDING.md, after fixing what the new version reports.
       - name: Install gdtoolkit
-        run: python -m pip install "gdtoolkit==4.*"
+        run: python -m pip install "gdtoolkit==4.5.0"
 
       # The C++ extension (native/CLAUDE.md): when a pull request changes it, check that the
       # source still compiles with MSVC. The tests then use the committed .dll again (MSVC builds
