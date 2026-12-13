@@ -22,7 +22,7 @@ Active branch: m1-core (Milestone 1, PR #3). If PR #3 is already merged, use mai
 2. Install what's missing. On Windows use winget; on macOS use Homebrew.
    - Git (on Windows, Git for Windows already includes Git LFS)
    - GitHub CLI (gh)
-   - Python 3, then: python -m pip install "gdtoolkit==4.*"
+   - Python 3, then: python -m pip install "gdtoolkit==4.5.0"
    - Godot **4.7.2 exactly**, standard build, not .NET. Don't use winget for Godot, because it may install a different version. Download the official build from https://github.com/godotengine/godot/releases/tag/4.7.2-stable (on Windows: Godot_v4.7.2-stable_win64.exe.zip). Unzip it to a permanent folder such as C:\Tools\Godot and tell me where it is. Also note the path of the _console.exe, so you can run headless commands.
    - Tailscale (Windows: winget install Tailscale.Tailscale; macOS: the App Store or brew install --cask tailscale). Don't sign in for me: start it and tell me to log in myself.
 3. Run `git lfs install`. It must happen before cloning, or the image files come down broken.

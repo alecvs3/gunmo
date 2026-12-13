@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-14",
+  "pr": "#335",
+  "title": "CI: pin gdtoolkit 4.5.0",
+  "area": "tools",
+  "summary": "GitHub's checks installed whatever gdtoolkit 4.x was newest; 4.8.0 added lint rules that flag existing code, so every PR failed lint. CI, README.md and docs/ONBOARDING.md now install 4.5.0, the version used locally.",
+  "verified": "GitHub checks on this PR"
+}
