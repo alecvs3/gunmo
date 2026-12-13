@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-14 — CI: pin gdtoolkit 4.5.0 (`tools`, #335)
+GitHub's checks installed whatever gdtoolkit 4.x was newest; 4.8.0 added lint rules that flag existing code, so every PR failed lint. CI, README.md and docs/ONBOARDING.md now install 4.5.0, the version used locally.
+- **Verified:** GitHub checks on this PR
+
 ### 2026-12-08 — Delta snapshots: clients get only the bytes that changed (`shared`, #331)
 Each client now acks the newest snapshot it has whole, and the host sends every entity as the bytes that changed since then (lossless), falling back to whole states with no usable ack. Client download in the stress test fell from 63 to 35 KB/s at 55 enemies alive (about 42 KB/s at 70), so far more enemies fit the 64 KB/s budget. New protocol id: older builds are refused.
 - **Verified:** check.ps1 -Fast, -Changed, full -Smoke; smoke F also at max_alive 90 and with 75 ms/10 ms/2% client lag (local, undone)
