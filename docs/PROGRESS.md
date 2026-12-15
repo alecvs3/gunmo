@@ -11,6 +11,10 @@ _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. D
 Adds the Machine Pistol, a 150-credit secondary that swaps with the pistol: 9 Kinetic damage, 10 shots/s (about 90 damage per second, between the Pistol and the Revolver), 20 rounds, 1.2 s reload, wide spread. Tagged sidearm and automatic for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched pistol sound and a shop catalog entry.
 - **Verified:** check.ps1 -Changed
 
+### 2026-12-15 — New gun: Assault Rifle (top-tier automatic) (`weapons`, #351)
+Adds the Assault Rifle, a 425-credit primary: 20 Kinetic damage at 8 shots/s (160 damage per second, between the Rifle and the Rocket Launcher on the price ladder), 30 rounds, 1.8 s reload, moderate spread and medium range. Tagged automatic and rifle for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched rifle sound and a shop catalog entry.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-15 — Fix: a cheating client can no longer dodge a boss Pull with an old timestamp (`shared`, #345)
 The host now clamps each remote player's client_tick (used for boss Pull fields) to between now and max_rewind ago, the same limit shots use, before simulating their input. Honest players are unaffected. The unused ForceFields.clamp_client_tick is gone.
 - **Verified:** check.ps1 -Changed, -Smoke
