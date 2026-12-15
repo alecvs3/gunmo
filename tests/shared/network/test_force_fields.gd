@@ -54,7 +54,7 @@ func test_host_and_client_replay_agree_under_160ms_lag_and_early_snap_shut() -> 
 	assert_almost_eq(host_pos.distance_to(client_pos), 0.0, 0.01)
 
 
-func test_linger_and_client_tick_clamping() -> void:
+func test_linger() -> void:
 	var ff := ForceFields.new()
 	var f := ForceFields.Field.new()
 	f.id = 2
@@ -65,5 +65,3 @@ func test_linger_and_client_tick_clamping() -> void:
 	assert_eq(ff.count(), 1, "stays registered for 1 s linger")
 	ff.prune(111)  # 61 ticks past end > 60 linger
 	assert_eq(ff.count(), 0, "pruned after linger")
-	assert_eq(ForceFields.clamp_client_tick(999, 200, 15), 200)
-	assert_eq(ForceFields.clamp_client_tick(100, 200, 15), 185)

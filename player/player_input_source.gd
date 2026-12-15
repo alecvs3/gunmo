@@ -50,7 +50,18 @@ func take_host_commands(player: Player, is_local_host: bool) -> Array[InputComma
 		_commands.push([player.bot.next_command()])
 	elif is_local_host:
 		_commands.push([next_command()])
-	return _commands.take_for_tick()
+	var taken: Array[InputCommand] = _commands.take_for_tick()
+	if player.bot == null and not is_local_host:
+		clamp_client_ticks(taken, NetworkManager.lag_compensator)
+	return taken
+
+
+## Host: a remote player's `client_tick` comes from the client, and simulate() uses it for boss
+## Pull fields (ForceFields). Never in the future, never further back than max_rewind (the
+## limit shots use), so a stale stamp can't dodge a pull. Honest stamps are always inside it.
+static func clamp_client_ticks(commands: Array[InputCommand], lag: LagCompensator) -> void:
+	for command in commands:
+		command.client_tick = lag.clamped_tick(command.client_tick)
 
 
 func report_remote_stats(peer_id: int, display_name: String) -> void:
