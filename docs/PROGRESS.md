@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-15 — New gun: Machine Pistol (fast-firing sidearm) (`weapons`, #349)
+Adds the Machine Pistol, a 150-credit secondary that swaps with the pistol: 9 Kinetic damage, 10 shots/s (about 90 damage per second, between the Pistol and the Revolver), 20 rounds, 1.2 s reload, wide spread. Tagged sidearm and automatic for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched pistol sound and a shop catalog entry.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-15 — Fix: a cheating client can no longer dodge a boss Pull with an old timestamp (`shared`, #345)
 The host now clamps each remote player's client_tick (used for boss Pull fields) to between now and max_rewind ago, the same limit shots use, before simulating their input. Honest players are unaffected. The unused ForceFields.clamp_client_tick is gone.
 - **Verified:** check.ps1 -Changed, -Smoke
