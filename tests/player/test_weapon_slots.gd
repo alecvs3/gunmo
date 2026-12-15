@@ -31,7 +31,7 @@ func before_each() -> void:
 func test_only_sidearms_are_secondary() -> void:
 	for index in catalog.weapons.size():
 		var data: WeaponData = catalog.weapon(index)
-		var sidearm: bool = data.display_name in ["Pistol", "Revolver"]
+		var sidearm: bool = data.display_name in ["Pistol", "Revolver", "Machine Pistol"]
 		var expected: int = SECONDARY if sidearm else PRIMARY
 		if data.consumable:
 			expected = UTILITY

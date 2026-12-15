@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/machine_pistol_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/machine_pistol_shot.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Machine Pistol"
+slot = 1
+tags = Array[StringName]([&"sidearm", &"automatic"])
+price = 150
+pellets = 1
+pierce = 0
+damage = 9
+fire_rate = 10.0
+bullet_speed = 900.0
+bullet_lifetime = 0.65
+spread = 10.0
+magazine_size = 20
+reload_time = 1.2
+bullet_radius = 3.0
+knockback = 35.0
+damage_per_level = 1
+fire_rate_per_level = 1.0
+magazine_per_level = 4
+reload_per_level = 0.12
+knockback_per_level = 7.0
+held_model = ExtResource("2_model")
+fire_sound = ExtResource("90_sound")
