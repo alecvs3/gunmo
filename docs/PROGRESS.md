@@ -19,6 +19,10 @@ One rule, PathRules.steps_limit, gives each player's step limit per break: the m
 Damage and Fire rate upgrades now have 10 levels instead of 5, and each level costs 1.3x the last instead of 1.5x. With both maxed, every shop gun deals 4x (SMG) to 5.2x (rocket) its starting damage per second, up from about 2.6x, so late Waves enemies die faster.
 - **Verified:** check.ps1 -Only tests (977/977 passed); python tools/build_progress.py --check
 
+### 2026-12-15 — The Listener (wave 20 boss) has half the health (`enemies`, #347)
+Playtesting solo, the Listener took far too long to kill. Its two-player health drops from 68,000 to 34,000; the usual squad scaling still applies, so solo is 20,400 (was 40,800) and four players 68,000 (was 136,000). Its shield, attacks and the other bosses are unchanged.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-15 — Pricier shop guns deal clearly more damage per second (`weapons`, #340)
 Shop guns now step up in damage per second with price: pistol 80, revolver 101, SMG 115, shotgun 125, DMR 135, rifle 150 (pierces 3), rocket 171 with a bigger blast. The revolver is now a paid upgrade over the pistol instead of a sidegrade. The gains come mostly from fire rate and magazine size, so per-shot damage (and shots to kill a 100-health Gun Game player) stays the same; fire-rate upgrades were scaled to match so maxed upgrades still give every gun over 4x.
 - **Verified:** check.ps1 -Changed (977/978 tests, then the revolver fix passed check.ps1 -Fast 91/91; lint, format, arch, export, smoke A,B,D,E,H,I all passed)
