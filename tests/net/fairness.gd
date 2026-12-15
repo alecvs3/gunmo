@@ -32,9 +32,10 @@ const MAX_HIT_FEEDBACK_P50_MS: float = 20.0
 const MAX_HIT_FEEDBACK_P95_MS: float = 35.0
 const MIN_CONFIRM_SHARE: float = 0.9
 ## Hits on us (latency plan step 4): the bullet was drawn on us when it hit, and the hurt sound
-## played within about a frame of that.
+## played in the same rendered frame it visibly touched us (counted in frames: a headless client
+## sleeps ~6.9 ms a frame, so a ms budget would only see frame-sized steps).
 const MIN_VISIBLE_SHARE: float = 0.85
-const MAX_HURT_FEEDBACK_P50_MS: float = 20.0
+const MAX_HURT_FEEDBACK_P50_FRAMES: float = 0.0
 const SPITTER_PATH: String = "res://tests/net/data/test_spitter.tres"
 const CHASER_SCENE_PATH: String = "res://enemies/chaser.tscn"
 const SPITTERS: int = 2
@@ -61,8 +62,6 @@ const HURT_CONTACT: int = 1
 
 ## Client: tick of its own timeline -> where its player was.
 var _own_positions: Dictionary = {}
-## Client: tick of its own timeline -> Time.get_ticks_usec() when it was recorded.
-var _tick_usec: Dictionary = {}
 ## Host: enemy bolts fired (shooter ids at or below ENEMY_SHOOTER_BASE).
 var _enemy_bolts: int = 0
 ## Client: how it moves and whether it fires (at the nearest of _aim_targets()).
@@ -192,7 +191,7 @@ func _start_watching(net: Node) -> void:
 		level.get_node("Projectiles"), level.get_node("ProjectileSystem"), root.get_node("EventBus")
 	)
 	process_frame.connect(_meter.poll)
-	_incoming = IncomingHitJudge.new(_own_positions, _tick_usec, _add)
+	_incoming = IncomingHitJudge.new(_own_positions, _add)
 	_incoming.watch(level.get_node("Projectiles"))
 	process_frame.connect(_on_process_frame)
 
@@ -227,7 +226,9 @@ func _on_process_frame() -> void:
 	_frames += 1
 	var projectiles: Node = root.get_node_or_null(_level_path() + "/Projectiles")
 	if projectiles != null:
-		_incoming.record(_present(), projectiles)
+		var player: Node2D = _own_player()
+		var hitbox: Node = player.get_node("HitboxComponent") if player != null else null
+		_incoming.record(_present(), projectiles, hitbox)
 
 
 ## Our view of the host's present tick (what our inputs are stamped with).
@@ -245,7 +246,6 @@ func _record_own_position() -> void:
 	if _stamp >= 0:
 		_own_positions[_stamp] = player.get_node("HitboxComponent").call("center")
 	_stamp = maxi(_present(), _stamp + 1)
-	_tick_usec[_stamp] = Time.get_ticks_usec()
 
 
 ## Moves as _play() says and aims at (and, while firing, shoots) the nearest target.
@@ -349,15 +349,18 @@ func _report_counts() -> void:
 ## reported, not budgeted.
 func _report_incoming() -> void:
 	var share: float = IncomingHitJudge.share(_incoming.visible, _incoming.hidden)
-	var hurt_p50: float = _percentile("hurt_feedback_ms", 0.5)
+	var hurt_p50: float = _percentile("hurt_feedback_frames", 0.5)
 	_metric("bullet_hits_on_client", _incoming.bullet_hits())
 	_metric("bullet_visible_share", share)
 	_metric("bullet_hits_before_drawn", _incoming.never_drawn)
 	_metric("bullet_hits_while_displaced", _incoming.displaced)
-	_metric("hurt_feedback_ms_p50", hurt_p50)
-	_metric("hurt_feedback_ms_p95", _percentile("hurt_feedback_ms", 0.95))
+	_metric("hurt_feedback_frames_p50", hurt_p50)
+	_metric("hurt_feedback_frames_p95", _percentile("hurt_feedback_frames", 0.95))
 	_check(share >= MIN_VISIBLE_SHARE, "only %.0f%% of hits on us were drawn on us" % (share * 100))
-	_check(hurt_p50 <= MAX_HURT_FEEDBACK_P50_MS, "hurt sound %.0f ms after (p50)" % hurt_p50)
+	_check(
+		hurt_p50 <= MAX_HURT_FEEDBACK_P50_FRAMES,
+		"hurt sound %.0f frames after the bullet touched us (p50)" % hurt_p50
+	)
 
 
 ## The client's own hit feedback: it must play within a frame of the bullet landing, and the host

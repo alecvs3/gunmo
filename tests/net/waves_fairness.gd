@@ -10,7 +10,7 @@ extends "res://tests/net/fairness.gd"
 ##                          (tests/net/hit_feedback_meter.gd)
 ##   predicted_confirm_share  hits our screen predicted that the host confirmed
 ##   bullet_visible_share   enemy bullets that hit us: drawn on our player at the judged tick
-##   hurt_feedback_ms       such a bullet first drawn on us -> our hurt sound
+##   hurt_feedback_frames   such a bullet first drawn touching us -> our hurt sound, in frames
 ##                          (both: tests/net/incoming_hit_judge.gd)
 ##   melee_fair_share       melee hits on us where the enemy we drew touched us at the judged tick
 ##   melee_gap_px           how far that drawn enemy's contact square was from our hitbox
@@ -19,7 +19,7 @@ extends "res://tests/net/fairness.gd"
 ## us at that tick (test-only topic): a hit while a shove had moved us without our screen knowing
 ## yet is counted apart (melee_hits_while_displaced), like bullet hits while displaced.
 ## Each step of the plan turns on the budget of the number it fixes: hit_feedback_ms and
-## predicted_confirm_share (step 3), bullet_visible_share and hurt_feedback_ms (step 4),
+## predicted_confirm_share (step 3), bullet_visible_share and hurt_feedback_frames (step 4),
 ## melee_fair_share and melee_gap_px (step 5), volley_visible_share (step 6).
 ## Usage: -s res://tests/net/waves_fairness.gd -- <waveshost|wavesclient> <port>
 ## [latency,jitter,loss%]. It runs before the autoloads exist, so it names no project classes.
@@ -137,7 +137,7 @@ func _on_physics_frame() -> void:
 	super._on_physics_frame()
 	var tick: int = roundi(root.get_node("NetworkManager").clock.server_tick_now())
 	_record_drawn_enemies(tick)
-	for old: Dictionary in [_own_positions, _tick_usec, _drawn_enemies]:
+	for old: Dictionary in [_own_positions, _drawn_enemies]:
 		old.erase(tick - KEEP_TICKS)
 
 

@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-14",
+  "pr": "#337",
+  "title": "Smoke I/H: hurt-sound check counts frames, so it no longer flakes at 21 ms",
+  "area": "tools",
+  "summary": "The headless test client draws a frame every ~6.9 ms and the old check started ~2 frames early (6 px slack, tick-based start), so a healthy result read ~14 ms next to the 20 ms limit and sometimes 21. It now counts frames from the first frame the bullet as drawn touched our hitbox as drawn to the hurt sound, and requires p50 = 0 (same frame); a sound one frame late fails.",
+  "verified": "check.ps1 -Fast; smoke I 5 runs (all p50 0, p95 0 frames); a temporary one-frame sound delay made I fail with p50 1 frame; check.ps1 -Changed"
+}
