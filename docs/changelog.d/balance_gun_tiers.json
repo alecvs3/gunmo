@@ -1,8 +1,8 @@
 {
   "date": "2026-12-15",
-  "pr": "claude/gun-tiers",
+  "pr": "#340",
   "title": "Pricier shop guns deal clearly more damage per second",
   "area": "weapons",
-  "summary": "Shop guns now step up in damage per second with price: pistol 80, revolver 101, SMG 115, shotgun 125, DMR 135, rifle 150 (pierces 3), rocket 171 with a bigger blast. The gains come mostly from fire rate and magazine size, so per-shot damage (and shots to kill a 100-health Gun Game player) stays the same; fire-rate upgrades were scaled to match so maxed upgrades still give every gun over 4x.",
-  "verified": "gdlint, gdformat, arch_lint, build_progress --check; GUT not run (no Godot in this environment)"
+  "summary": "Shop guns now step up in damage per second with price: pistol 80, revolver 101, SMG 115, shotgun 125, DMR 135, rifle 150 (pierces 3), rocket 171 with a bigger blast. The revolver is now a paid upgrade over the pistol instead of a sidegrade. The gains come mostly from fire rate and magazine size, so per-shot damage (and shots to kill a 100-health Gun Game player) stays the same; fire-rate upgrades were scaled to match so maxed upgrades still give every gun over 4x.",
+  "verified": "check.ps1 -Changed (977/978 tests, then the revolver fix passed check.ps1 -Fast 91/91; lint, format, arch, export, smoke A,B,D,E,H,I all passed)"
 }
