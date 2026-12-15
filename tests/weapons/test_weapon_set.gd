@@ -189,3 +189,21 @@ func test_guns_draw_their_own_model_and_bullet() -> void:
 		var weapon: WeaponData = _named(display_name)
 		assert_not_null(weapon.held_model, display_name + " has its own model")
 		assert_eq(weapon.projectile, expected[display_name], display_name + " bullet look")
+
+
+## The automatic for medium range: an SMG's fire rate and magazine with more reach, accuracy
+## and damage per shot; the most damage per second of any bullet gun, so it costs more (#351).
+func test_assault_rifle_is_a_long_range_automatic() -> void:
+	var assault: WeaponData = _named("Assault Rifle")
+	var smg: WeaponData = _named("SMG")
+	var rifle: WeaponData = _named("Rifle")
+	assert_not_null(assault)
+	assert_gt(assault.price, rifle.price, "a top-tier gun")
+	assert_gte(assault.magazine_size, smg.magazine_size * 0.75, "a big magazine")
+	assert_gt(assault.fire_rate, rifle.fire_rate * 2, "automatic")
+	assert_lt(assault.spread, smg.spread, "more accurate than the SMG")
+	var assault_range: float = assault.bullet_speed * assault.bullet_lifetime
+	assert_gt(assault_range, smg.bullet_speed * smg.bullet_lifetime, "reaches further")
+	var rifle_range: float = rifle.bullet_speed * rifle.bullet_lifetime
+	assert_lt(assault_range, rifle_range, "the Rifle still outranges it")
+	assert_eq(assault.pierce, 0, "stops at the first enemy, unlike the Rifle")
