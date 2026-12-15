@@ -41,7 +41,7 @@ Tuning lives in `default_network_config.tres` (`NetworkConfig`), never in code.
   `InputCommand`, the snapshot header, and event or request payloads.
 - **Never use a continuous `MultiplayerSynchronizer`.** Spawn-time properties (`SpawnSync`) are fine.
 - **Clients' data is untrusted.** Clamp and check everything decoded from a client: sizes,
-  indices, ticks (see how `player_timeline.gd` clamps `client_tick`). A new decoder of client
+  indices, ticks (see how `player_timeline.gd` and `player_input_source.gd` clamp `client_tick`). A new decoder of client
   data gets a case in `tests/shared/network/test_garbage_input.gd` (random bytes, seeded).
 - **Snapshots go to each client separately.** A client gets its own player in full and everyone
   else in the public form. A private field (credits, ammo, upgrades) must stay out of

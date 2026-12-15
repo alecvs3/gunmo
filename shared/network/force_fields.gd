@@ -47,11 +47,6 @@ static func speed_scale(move_speed: float) -> float:
 	return 1.0 + 0.7 * maxf(move_speed / BASE_PLAYER_SPEED - 1.0, 0.0)
 
 
-## Clamps an untrusted client tick before evaluating force fields on the host.
-static func clamp_client_tick(client_tick: int, host_tick: int, max_rewind_ticks: int) -> int:
-	return clampi(client_tick, maxi(host_tick - max_rewind_ticks, 0), host_tick)
-
-
 ## Pull speed (px/s) at distance `dist` from mouth for a player with `move_speed`.
 static func pull_speed_at(dist: float, radius: float, strength: float, move_speed: float) -> float:
 	if dist >= radius or strength <= 0.0:
