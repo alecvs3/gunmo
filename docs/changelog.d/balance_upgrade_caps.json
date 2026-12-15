@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#339",
+  "title": "Damage and Fire rate upgrades go to level 10",
+  "area": "weapons",
+  "summary": "Damage and Fire rate upgrades now have 10 levels instead of 5, and each level costs 1.3x the last instead of 1.5x. With both maxed, every shop gun deals 4x (SMG) to 5.2x (rocket) its starting damage per second, up from about 2.6x, so late Waves enemies die faster.",
+  "verified": "check.ps1 -Only tests (977/977 passed); python tools/build_progress.py --check"
+}

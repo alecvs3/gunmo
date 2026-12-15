@@ -126,6 +126,27 @@ func test_every_shop_gun_gains_on_every_gun_upgrade() -> void:
 		assert_gt(five_levels, PlayerStats.MIN_RELOAD_TIME, label + " reload stays above the floor")
 
 
+func test_maxed_damage_and_fire_rate_quadruple_every_guns_dps() -> void:
+	var real: ShopCatalog = ShopCatalog.load_default()
+	var maxed := PackedByteArray()
+	maxed.resize(ShopCatalog.MAX_UPGRADES)
+	maxed.fill(0)
+	for i in real.upgrades.size():
+		var stat: UpgradeData.Stat = real.upgrades[i].stat
+		if stat in [UpgradeData.Stat.DAMAGE, UpgradeData.Stat.FIRE_RATE]:
+			maxed[i] = real.upgrades[i].max_level
+	for weapon in real.weapons:
+		if weapon.consumable:
+			continue
+		var upgraded: WeaponData = PlayerStats.effective_weapon(weapon, real, maxed)
+		var ratio: float = _dps(upgraded) / _dps(weapon)
+		assert_gt(ratio, 4.0, "%s maxed is only %.2fx" % [weapon.display_name, ratio])
+
+
+func _dps(weapon: WeaponData) -> float:
+	return (weapon.damage + weapon.blast_damage) * weapon.fire_rate
+
+
 func test_player_stats() -> void:
 	var base := PlayerData.new()
 	base.move_speed = 200.0
