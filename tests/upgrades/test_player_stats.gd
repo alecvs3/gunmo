@@ -143,8 +143,21 @@ func test_maxed_damage_and_fire_rate_quadruple_every_guns_dps() -> void:
 		assert_gt(ratio, 4.0, "%s maxed is only %.2fx" % [weapon.display_name, ratio])
 
 
+func test_pricier_shop_guns_deal_more_damage_per_second() -> void:
+	var guns: Array[WeaponData] = []
+	for weapon in ShopCatalog.load_default().weapons:
+		if not weapon.consumable:
+			guns.append(weapon)
+	guns.sort_custom(func(a: WeaponData, b: WeaponData) -> bool: return a.price < b.price)
+	for i in range(1, guns.size()):
+		var cheaper: WeaponData = guns[i - 1]
+		var label: String = "%s beats %s" % [guns[i].display_name, cheaper.display_name]
+		assert_gt(_dps(guns[i]), _dps(cheaper) * 1.05, label)
+
+
+## Damage per second before reloads: every pellet plus the blast, times shots per second.
 func _dps(weapon: WeaponData) -> float:
-	return (weapon.damage + weapon.blast_damage) * weapon.fire_rate
+	return (weapon.damage * weapon.pellets + weapon.blast_damage) * weapon.fire_rate
 
 
 func test_player_stats() -> void:

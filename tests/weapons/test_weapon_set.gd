@@ -61,20 +61,21 @@ func test_shotgun_wins_up_close() -> void:
 	assert_lt(slide, shotgun_range * 0.25, "a blast keeps the grunt in range")
 
 
-## The pistol's sidegrade: about the same damage per second, in half as many heavier shots
-## that go through one enemy, a smaller magazine and a longer reload.
+## The pistol's paid upgrade: over twice the damage per shot at a slower fire rate, and
+## more damage per second than the free pistol because it costs credits (#340).
 func test_revolver_is_a_slow_heavy_pistol() -> void:
 	var revolver: WeaponData = _named("Revolver")
 	var pistol: WeaponData = _named("Pistol")
 	assert_not_null(revolver)
 	assert_eq(revolver.slot, pistol.slot, "swaps with the pistol")
+	assert_gt(revolver.price, pistol.price, "costs more than the pistol")
 	assert_gte(revolver.damage, pistol.damage * 2, "about twice the damage per shot")
-	assert_lte(revolver.fire_rate, pistol.fire_rate * 0.5, "about half the fire rate")
+	assert_lt(revolver.fire_rate, pistol.fire_rate * 0.75, "clearly slower fire rate")
 	var dps_ratio: float = (
 		(revolver.damage * revolver.fire_rate) / (pistol.damage * pistol.fire_rate)
 	)
-	assert_almost_eq(dps_ratio, 1.0, 0.15, "a sidegrade, not an upgrade")
-	assert_eq(revolver.magazine_size, 6)
+	assert_gt(dps_ratio, 1.1, "an upgrade over the free pistol")
+	assert_lt(revolver.magazine_size, pistol.magazine_size, "smaller magazine")
 	assert_gt(revolver.reload_time, pistol.reload_time, "slower reload")
 	assert_eq(revolver.pierce, 1, "goes through one enemy")
 	assert_gt(revolver.price, 0, "costs credits")

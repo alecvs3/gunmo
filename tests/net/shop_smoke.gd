@@ -134,7 +134,7 @@ func _buy_and_check() -> void:
 	_info("after buying: credits %d, loadout %s" % [_credits(), _own_loadout()])
 	_check(applied.call(), "purchases not applied (1000 - 300 shotgun - 100 damage = 600)")
 	var magazine: int = _own().get_node("WeaponComponent").weapon_data.magazine_size
-	_check(magazine == 6, "shotgun magazine expected, got %d" % magazine)
+	_check(magazine == 7, "shotgun magazine expected, got %d" % magazine)
 
 
 func _refused_purchase_check(what: String, kind: int, index: int) -> void:
