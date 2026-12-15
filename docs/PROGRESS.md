@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-15 — Fix: the Banker's extra Path step now works (Path window, bots, Boss Rehearsal) (`modes`, #343)
+One rule, PathRules.steps_limit, gives each player's step limit per break: the match's setting plus the Banker's Mint-tier extra step, with 0 (Boss Rehearsal) staying unlimited. The host, bots, the balance model and the Path window all use it; the match setting now reaches clients in MatchNetState.path_steps (one more byte, new protocol id).
+- **Verified:** check.ps1 -Changed, -Smoke
+
 ### 2026-12-15 — Damage and Fire rate upgrades go to level 10 (`weapons`, #339)
 Damage and Fire rate upgrades now have 10 levels instead of 5, and each level costs 1.3x the last instead of 1.5x. With both maxed, every shop gun deals 4x (SMG) to 5.2x (rocket) its starting damage per second, up from about 2.6x, so late Waves enemies die faster.
 - **Verified:** check.ps1 -Only tests (977/977 passed); python tools/build_progress.py --check
