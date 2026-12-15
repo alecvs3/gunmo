@@ -29,24 +29,13 @@ func step_bots_shop(
 	if not shop_open or _bot_shop_ticks > 0:
 		return
 	_bot_shop_ticks = BOT_SHOP_TICKS
-	var steps_limit: int = settings.path_steps_per_break if settings != null else 1
+	var base_steps: int = settings.path_steps_per_break if settings != null else 1
 	for player in players:
 		if not player.is_bot:
 			continue
 		var loadout: PlayerLoadout = player.get_loadout()
 		if is_break:
-			var step_idx: int = BotPathPlanner.choose_step(
-				loadout.path_tree,
-				loadout.path,
-				loadout.arsenal.current_weapon(),
-				loadout.pet(),
-				[] as Array[StringName],
-				player.peer_id,
-				true,
-				steps_limit
-			)
-			if step_idx >= 0:
-				take_path_step(level, player.peer_id, step_idx, true, steps_limit)
+			_step_bot_path(level, player, base_steps)
 		var choice: Array[int] = BotShopping.choose(
 			loadout.catalog, loadout.arsenal.primary(), loadout.levels, player.get_wallet().credits
 		)
@@ -57,6 +46,25 @@ func step_bots_shop(
 			choice = [ShopRules.KIND_PET, pet_choice]
 		if not choice.is_empty():
 			buy(level, player.peer_id, choice[0], choice[1], shop_open)
+
+
+## Host, in a break: the bot's next step along its planned Path route (BotPathPlanner), within
+## its own step limit (the match's plus its pet's extra steps).
+func _step_bot_path(level: Level, player: Player, base_steps: int) -> void:
+	var loadout: PlayerLoadout = player.get_loadout()
+	var steps_limit: int = PathRules.steps_limit(base_steps, loadout.pet_mods.extra_path_steps)
+	var step_idx: int = BotPathPlanner.choose_step(
+		loadout.path_tree,
+		loadout.path,
+		loadout.arsenal.current_weapon(),
+		loadout.pet(),
+		[] as Array[StringName],
+		player.peer_id,
+		true,
+		steps_limit
+	)
+	if step_idx >= 0:
+		take_path_step(level, player.peer_id, step_idx, true, steps_limit)
 
 
 ## Host: Path rules decide (a step only in a break, configurable steps per break).

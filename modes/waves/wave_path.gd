@@ -97,7 +97,9 @@ static func handle_request(
 	if req.is_empty():
 		return "Malformed Path request."
 	var loadout: PlayerLoadout = player.get_loadout()
-	var steps: int = settings.path_steps_per_break + loadout.pet_mods.extra_path_steps
+	var steps: int = PathRules.steps_limit(
+		settings.path_steps_per_break, loadout.pet_mods.extra_path_steps
+	)
 	var op: int = req["op"]
 	if op == OP_TAKE:
 		return take(player, req["index"], in_break, steps)

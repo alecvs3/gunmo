@@ -54,7 +54,7 @@ static func take_path_step(
 ) -> void:
 	PathRules.start_break(player.path)
 	var base_limit: int = settings.path_steps_per_break if settings != null else 1
-	var limit: int = base_limit + player.pet_mods().extra_path_steps
+	var limit: int = PathRules.steps_limit(base_limit, player.pet_mods().extra_path_steps)
 	var max_steps: int = limit if limit > 0 else MAX_BUYS
 	for _s in max_steps:
 		var best: int = PlannedBuyer.NO_GOAL

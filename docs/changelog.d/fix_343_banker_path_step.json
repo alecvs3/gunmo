@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#343",
+  "title": "Fix: the Banker's extra Path step now works (Path window, bots, Boss Rehearsal)",
+  "area": "modes",
+  "summary": "One rule, PathRules.steps_limit, gives each player's step limit per break: the match's setting plus the Banker's Mint-tier extra step, with 0 (Boss Rehearsal) staying unlimited. The host, bots, the balance model and the Path window all use it; the match setting now reaches clients in MatchNetState.path_steps (one more byte, new protocol id).",
+  "verified": "check.ps1 -Changed, -Smoke"
+}
