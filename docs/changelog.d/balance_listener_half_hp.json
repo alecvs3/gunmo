@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#347",
+  "title": "The Listener (wave 20 boss) has half the health",
+  "area": "enemies",
+  "summary": "Playtesting solo, the Listener took far too long to kill. Its two-player health drops from 68,000 to 34,000; the usual squad scaling still applies, so solo is 20,400 (was 40,800) and four players 68,000 (was 136,000). Its shield, attacks and the other bosses are unchanged.",
+  "verified": "check.ps1 -Changed"
+}

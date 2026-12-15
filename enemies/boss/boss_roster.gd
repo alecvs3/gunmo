@@ -3,7 +3,7 @@ extends RefCounted
 ## Central registry mapping boss_id (1=Foster, 2=Listener, 3=Understudy) to profiles, factories,
 ## procedural looks, and duo HP targets.
 
-const DUO_HP_BY_BOSS: Dictionary = {1: 9000, 2: 68000, 3: 236000}
+const DUO_HP_BY_BOSS: Dictionary = {1: 9000, 2: 34000, 3: 236000}
 
 
 ## The revamped fight that takes over a boss with `data` (0 = none: a classic boss). A
