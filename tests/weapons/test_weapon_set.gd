@@ -26,7 +26,7 @@ func test_damage_types() -> void:
 		var expected: int = DamageType.Type.KINETIC
 		if weapon.display_name in ["Rocket Launcher", "Frag Grenade"]:
 			expected = DamageType.Type.BLAST
-		elif weapon.display_name in ["Marksman DMR", "Revolver"]:
+		elif weapon.display_name in ["Marksman DMR", "Revolver", "Slug Shotgun"]:
 			expected = DamageType.Type.PIERCE
 		assert_eq(weapon.damage_type, expected, weapon.display_name)
 
@@ -243,3 +243,21 @@ func test_lmg_trades_reload_for_a_huge_magazine() -> void:
 	assert_gt(lmg.magazine_size / lmg.fire_rate, 6.0, "over six seconds of fire per magazine")
 	assert_gt(lmg.spread, 5.0, "sprays")
 	assert_lt(lmg.spread, smg.spread, "but less than the SMG")
+
+
+## One strong Pierce slug instead of a spread of pellets: more damage per trigger pull than a
+## full buckshot blast, twice the reach, goes through one enemy and counters Armored (#355).
+func test_slug_shotgun_fires_one_strong_slug() -> void:
+	var slug: WeaponData = _named("Slug Shotgun")
+	var shotgun: WeaponData = _named("Shotgun")
+	assert_not_null(slug)
+	assert_eq(slug.pellets, 1, "one slug")
+	assert_eq(slug.pose, shotgun.pose, "held like a shotgun")
+	assert_gt(slug.damage, shotgun.damage * shotgun.pellets, "beats a full buckshot blast")
+	assert_lt(slug.spread, shotgun.spread / 4.0, "tight")
+	var slug_range: float = slug.bullet_speed * slug.bullet_lifetime
+	var buckshot_range: float = shotgun.bullet_speed * shotgun.bullet_lifetime
+	assert_gte(slug_range, buckshot_range * 2.0, "twice the reach")
+	assert_eq(slug.pierce, 1, "goes through one enemy")
+	assert_gt(slug.knockback, shotgun.knockback * shotgun.pellets * 0.9, "a strong push")
+	assert_gt(slug.price, shotgun.price, "costs more than the shotgun")
