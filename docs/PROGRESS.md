@@ -11,6 +11,10 @@ _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. D
 Adds the Machine Pistol, a 150-credit secondary that swaps with the pistol: 9 Kinetic damage, 10 shots/s (about 90 damage per second, between the Pistol and the Revolver), 20 rounds, 1.2 s reload, wide spread. Tagged sidearm and automatic for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched pistol sound and a shop catalog entry.
 - **Verified:** check.ps1 -Changed
 
+### 2026-12-15 — New gun: LMG (huge magazine, slow reload) (`weapons`, #353)
+Adds the LMG, a 500-credit primary: 19 Kinetic damage at 10 shots/s (190 damage per second, the top of the price ladder so far), 80 rounds, but the slowest reload of any gun (3.2 s) and a wide spread. Data only: a WeaponData file, a held model, a deeper rifle sound and a shop catalog entry.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-15 — New gun: Assault Rifle (top-tier automatic) (`weapons`, #351)
 Adds the Assault Rifle, a 425-credit primary: 20 Kinetic damage at 8 shots/s (160 damage per second, between the Rifle and the Rocket Launcher on the price ladder), 30 rounds, 1.8 s reload, moderate spread and medium range. Tagged automatic and rifle for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched rifle sound and a shop catalog entry.
 - **Verified:** check.ps1 -Changed
