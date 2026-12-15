@@ -148,10 +148,10 @@ Every hit has a damage type (`DamageType.Type`: Kinetic, Pierce, Blast, Arcane;
   - Every default Armored wave (seed 1) gives Pierce with `min_edge` 0.1 (tested).
 
 ## MatchNetState fields by mode
-`shared/network/states/match_net_state.gd` holds both modes' fields in one 34-byte state.
+`shared/network/states/match_net_state.gd` holds both modes' fields in one 35-byte state.
 That's kept on purpose: splitting it would change the network format for little gain.
 - **Both:** `mode_kind`, `phase`, `phase_end_tick`, `ready_count`, `player_count`, `living_count`, `winner_id`
-- **Waves:** `wave`, `total_waves`, `enemies_left`, `modifier_mask`, `shop_open`, `call_open`, `call_votes`,
+- **Waves:** `wave`, `total_waves`, `enemies_left`, `modifier_mask`, `shop_open`, `call_open`, `call_votes`, `path_steps`,
   and in the lobby and breaks the forecast (`forecast`, `forecast_boss`, `forecast_modifier_mask`,
   `forecast_scores`: one byte per difficulty axis, so adding an axis changes the format)
 - **Gun Game:** `ladder_length`, `kills_per_tier`, `final_tier_kills`

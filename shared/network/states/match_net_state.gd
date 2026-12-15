@@ -16,8 +16,9 @@ const FLAG_FORECAST_BOSS: int = 2
 ## the network format).
 const FORECAST_AXES: int = 5
 ## u8 mode + 3 x u8 + f64 + u16 + 3 x u8 + u8 modifier mask + u8 flags + i32 winner
-## + 3 x u8 ladder + u8 call votes + forecast (u8 flags + u8 modifier mask + 5 x u8 scores).
-const SIZE: int = 34
+## + 3 x u8 ladder + u8 call votes + u8 Path steps + forecast (u8 flags + u8 modifier mask
+## + 5 x u8 scores).
+const SIZE: int = 35
 
 var mode_kind: int = ModeKind.WAVES
 var phase: int = 0
@@ -35,6 +36,8 @@ var shop_open: bool = false
 ## Waves: the next wave may be called early now, and how many have voted for it.
 var call_open: bool = false
 var call_votes: int = 0
+## Waves: MatchSettings.path_steps_per_break (0 = no limit), so every peer's Path window knows it.
+var path_steps: int = 1
 ## Waves, in the lobby and breaks: the next wave (WaveForecast), when `forecast` is set.
 var forecast: bool = false
 var forecast_boss: bool = false
@@ -70,6 +73,7 @@ func encode(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(kills_per_tier, 0, 255))
 	buffer.put_u8(clampi(final_tier_kills, 0, 255))
 	buffer.put_u8(clampi(call_votes, 0, 255))
+	buffer.put_u8(clampi(path_steps, 0, 255))
 	buffer.put_u8((FLAG_FORECAST if forecast else 0) | (FLAG_FORECAST_BOSS if forecast_boss else 0))
 	buffer.put_u8(forecast_modifier_mask & 0xFF)
 	for i in FORECAST_AXES:
@@ -95,6 +99,7 @@ func decode(buffer: StreamPeerBuffer) -> void:
 	kills_per_tier = buffer.get_u8()
 	final_tier_kills = buffer.get_u8()
 	call_votes = buffer.get_u8()
+	path_steps = buffer.get_u8()
 	var forecast_flags: int = buffer.get_u8()
 	forecast = forecast_flags & FLAG_FORECAST != 0
 	forecast_boss = forecast_flags & FLAG_FORECAST_BOSS != 0

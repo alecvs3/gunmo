@@ -185,6 +185,12 @@ static func is_solo(humans: int, bots: int) -> bool:
 	return humans == 1 and bots == 0
 
 
+## A player's step limit this break: the match's `base` (MatchSettings.path_steps_per_break) plus
+## their own `extra` (the Banker's Mint tier). 0 means no limit, and extra steps keep it that way.
+static func steps_limit(base: int, extra: int) -> int:
+	return base + maxi(extra, 0) if base > 0 else 0
+
+
 static func _break_error(progress: PathProgress, in_break: bool, steps_per_break: int) -> String:
 	if not in_break:
 		return "The Path opens between waves."

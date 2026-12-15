@@ -274,4 +274,5 @@ func _refresh_state(player_count: int, living: int, ready: int) -> void:
 	state.set_forecast(_planner.forecast if waiting else null)
 	state.call_open = call_open()
 	state.call_votes = _votes.count_call(level.players()) if state.call_open else 0
+	state.path_steps = settings.path_steps_per_break
 	publish_state()

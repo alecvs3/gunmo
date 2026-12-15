@@ -14,6 +14,10 @@ var _wave: int = 0
 var _total_waves: int = 0
 var _last_progress := PathProgress.new()
 var _last_in_break: bool = false
+## The match's steps per break (MatchNetState.path_steps, 0 = no limit), and this player's own
+## limit with their pet's extra steps (PathRules.steps_limit).
+var _match_steps: int = 1
+var _steps: int = 1
 var _quick_next: int = -1
 
 var _board := PathBoard.new()
@@ -93,6 +97,7 @@ func _build_content(into: PanelContainer) -> void:
 func _refresh(player: Player) -> void:
 	var in_break: bool = _phase == GameMode.Phase.BREAK
 	var progress: PathProgress = player.get_loadout().path
+	_steps = PathRules.steps_limit(_match_steps, player.get_loadout().pet_mods.extra_path_steps)
 	if _board.sync_unlock_vfx(progress.owned_mask) > 0:
 		_sound.play(_sounds.bought)
 	_show(progress, in_break, _team_owners(player), player)
@@ -101,6 +106,7 @@ func _refresh(player: Player) -> void:
 func _on_match_state_changed(state: RefCounted) -> void:
 	super(state)
 	var match_state := state as MatchNetState
+	_match_steps = match_state.path_steps
 	if match_state.wave != _wave or match_state.total_waves != _total_waves:
 		_wave = match_state.wave
 		_total_waves = match_state.total_waves
@@ -112,7 +118,7 @@ func _on_match_state_changed(state: RefCounted) -> void:
 func _select(index: int) -> void:
 	_selected = index
 	_sound.play(_sounds.click)
-	_detail.show_node(_tree, _selected, _last_progress, _last_in_break, _selected == _bookmarked)
+	_show_detail(_last_progress, _last_in_break)
 
 
 func _take_pressed() -> void:
@@ -133,7 +139,11 @@ func _toggle_bookmark(index: int) -> void:
 	_board.set_bookmarked(_bookmarked)
 	_sound.play(_sounds.click)
 	_update_quick_bar(_last_progress, _last_in_break)
-	_detail.show_node(_tree, _selected, _last_progress, _last_in_break, _selected == _bookmarked)
+	_show_detail(_last_progress, _last_in_break)
+
+
+func _show_detail(progress: PathProgress, in_break: bool) -> void:
+	_detail.show_node(_tree, _selected, progress, in_break, _selected == _bookmarked, _steps)
 
 
 ## Node index -> names of the other players who own it.
@@ -156,8 +166,8 @@ func _show(
 	_last_progress = progress
 	_last_in_break = in_break
 	_cores.text = PathDetail.cores_text(progress.cores)
-	_board.show_state(progress, in_break, _selected, owners)
-	_detail.show_node(_tree, _selected, progress, in_break, _selected == _bookmarked)
+	_board.show_state(progress, in_break, _selected, owners, _steps)
+	_show_detail(progress, in_break)
 	if _stats.visible:
 		if player != null:
 			_stats.update_stats(
