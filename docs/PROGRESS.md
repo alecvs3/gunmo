@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-14 — Smoke I/H: hurt-sound check counts frames, so it no longer flakes at 21 ms (`tools`, #337)
+The headless test client draws a frame every ~6.9 ms and the old check started ~2 frames early (6 px slack, tick-based start), so a healthy result read ~14 ms next to the 20 ms limit and sometimes 21. It now counts frames from the first frame the bullet as drawn touched our hitbox as drawn to the hurt sound, and requires p50 = 0 (same frame); a sound one frame late fails.
+- **Verified:** check.ps1 -Fast; smoke I 5 runs (all p50 0, p95 0 frames); a temporary one-frame sound delay made I fail with p50 1 frame; check.ps1 -Changed
+
 ### 2026-12-14 — CI: pin gdtoolkit 4.5.0 (`tools`, #335)
 GitHub's checks installed whatever gdtoolkit 4.x was newest; 4.8.0 added lint rules that flag existing code, so every PR failed lint. CI, README.md and docs/ONBOARDING.md now install 4.5.0, the version used locally.
 - **Verified:** GitHub checks on this PR
