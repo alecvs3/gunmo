@@ -7,6 +7,10 @@ Update this file in the same PR that finishes a feature or adds/fixes a known li
 
 _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. Do not edit this section manually; add a new JSON fragment instead._
 
+### 2026-12-15 — New gun: Slug Shotgun (one strong Pierce slug) (`weapons`, #355)
+Adds the Slug Shotgun, a 550-credit primary held like the shotgun: one 125-damage Pierce slug at 1.65 shots/s (about 206 damage per second, the top of the price ladder), goes through one enemy, strong knockback, twice the buckshot's reach, 6 shells and a 1.7 s reload. Counters Armored. Data only: a WeaponData file, a held model, a deeper shotgun sound and a shop catalog entry.
+- **Verified:** check.ps1 -Changed
+
 ### 2026-12-15 — New gun: Machine Pistol (fast-firing sidearm) (`weapons`, #349)
 Adds the Machine Pistol, a 150-credit secondary that swaps with the pistol: 9 Kinetic damage, 10 shots/s (about 90 damage per second, between the Pistol and the Revolver), 20 rounds, 1.2 s reload, wide spread. Tagged sidearm and automatic for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched pistol sound and a shop catalog entry.
 - **Verified:** check.ps1 -Changed
