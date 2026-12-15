@@ -34,4 +34,4 @@ knockback_bounce = 0.3
 knockback_taken = 1.2
 first_wave = 5
 spawn_weight = 0.8
-bounty = 6
+bounty = 4

@@ -7,10 +7,10 @@ func test_squad_scaling_svals_differentiate_solo_duo_trio_and_squad() -> void:
 	assert_almost_eq(SquadScaling.enemy_hp_mult(2), 1.00, 0.001)
 	assert_almost_eq(SquadScaling.enemy_hp_mult(3), 1.20, 0.001)
 	assert_almost_eq(SquadScaling.enemy_hp_mult(4), 1.40, 0.001)
-	assert_eq(SquadScaling.max_alive_cap(1), 30)
-	assert_eq(SquadScaling.max_alive_cap(2), 40)
-	assert_eq(SquadScaling.max_alive_cap(3), 48)
-	assert_eq(SquadScaling.max_alive_cap(4), 56)
+	assert_eq(SquadScaling.max_alive_cap(1), 38)
+	assert_eq(SquadScaling.max_alive_cap(2), 50)
+	assert_eq(SquadScaling.max_alive_cap(3), 50)
+	assert_eq(SquadScaling.max_alive_cap(4), 50)
 	assert_gt(SquadScaling.spawn_interval_mult(1), SquadScaling.spawn_interval_mult(4))
 	assert_gt(SquadScaling.wave_difficulty_scale(4), SquadScaling.wave_difficulty_scale(3))
 
@@ -18,7 +18,7 @@ func test_squad_scaling_svals_differentiate_solo_duo_trio_and_squad() -> void:
 func test_alive_cap_never_passes_the_schedule_limit() -> void:
 	assert_eq(SquadScaling.alive_cap(40, 8), 40, "a stress schedule keeps its 40")
 	assert_eq(SquadScaling.alive_cap(72, 8), 72, "a high limit lets the team size decide")
-	assert_eq(SquadScaling.alive_cap(72, 4), 56)
+	assert_eq(SquadScaling.alive_cap(72, 4), 50)
 	assert_eq(SquadScaling.alive_cap(10, 2), 10)
 	assert_eq(SquadScaling.alive_cap(40, 0), 40, "no players: the schedule's limit")
 

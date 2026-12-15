@@ -196,8 +196,9 @@ func test_default_schedule_shape() -> void:
 	assert_eq(real.total_waves, 30)
 	var catalog: ModifierCatalog = ModifierCatalog.load_default()
 	var rows: Array[WaveReport.Row] = WaveReport.build(real, catalog, model, 1)
-	assert_between(rows[0].enemies, 3, 10, "wave 1 is a few grunts")
-	assert_between(rows[24].enemies, 15, 110, "wave 25 is a crowd around its boss")
+	# Waves carry about 1.5x the enemies since the curve was raised by a third.
+	assert_between(rows[0].enemies, 5, 16, "wave 1 is a handful of grunts")
+	assert_between(rows[24].enemies, 20, 190, "wave 25 is a crowd around its boss")
 
 
 ## Boss waves put much of their difficulty in the boss, so they may skip a role. Swarms have

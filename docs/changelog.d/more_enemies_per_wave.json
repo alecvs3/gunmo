@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-13",
+  "pr": "#333",
+  "title": "Waves: about 1.5x the enemies in every wave",
+  "summary": "The wave difficulty curve (and its boss bumps) is a third higher, so every wave is built with about 1.5x the enemies at full strength: waves are harder. More can be alive at once (38/50/50/50 for 1-4 players, was 30/40/48/56; 50 keeps the host inside its CI tick budget), smoke F now measures 50 alive, and normal enemies pay about a third less bounty so credits by wave 22 stay where they were.",
+  "area": "modes",
+  "verified": "check.ps1 -Changed (976/976 tests; all smoke, H passed on rerun), smoke F at ~52 alive: host p95 6.9 ms, client download p95 35.9 KB/s; wave_report before/after (seed 1, 2 players)"
+}
