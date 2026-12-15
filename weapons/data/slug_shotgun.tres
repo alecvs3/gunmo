@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/slug_shotgun_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/slug_shotgun_shot.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "Slug Shotgun"
+tags = Array[StringName]([&"shotgun"])
+pose = 2
+price = 550
+pellets = 1
+pierce = 1
+damage = 125
+fire_rate = 1.65
+bullet_speed = 1000.0
+bullet_lifetime = 0.6
+spread = 1.5
+magazine_size = 6
+reload_time = 1.7
+bullet_radius = 6.0
+knockback = 280.0
+damage_type = 1
+damage_per_level = 18
+fire_rate_per_level = 0.165
+magazine_per_level = 1
+reload_per_level = 0.17
+knockback_per_level = 50.0
+projectile = 2
+held_model = ExtResource("2_model")
+fire_sound = ExtResource("90_sound")
