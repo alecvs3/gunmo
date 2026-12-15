@@ -11,6 +11,10 @@ _Auto-generated from `docs/changelog.d/` via `python tools/build_progress.py`. D
 Damage and Fire rate upgrades now have 10 levels instead of 5, and each level costs 1.3x the last instead of 1.5x. With both maxed, every shop gun deals 4x (SMG) to 5.2x (rocket) its starting damage per second, up from about 2.6x, so late Waves enemies die faster.
 - **Verified:** check.ps1 -Only tests (977/977 passed); python tools/build_progress.py --check
 
+### 2026-12-15 — Pricier shop guns deal clearly more damage per second (`weapons`, #340)
+Shop guns now step up in damage per second with price: pistol 80, revolver 101, SMG 115, shotgun 125, DMR 135, rifle 150 (pierces 3), rocket 171 with a bigger blast. The revolver is now a paid upgrade over the pistol instead of a sidegrade. The gains come mostly from fire rate and magazine size, so per-shot damage (and shots to kill a 100-health Gun Game player) stays the same; fire-rate upgrades were scaled to match so maxed upgrades still give every gun over 4x.
+- **Verified:** check.ps1 -Changed (977/978 tests, then the revolver fix passed check.ps1 -Fast 91/91; lint, format, arch, export, smoke A,B,D,E,H,I all passed)
+
 ### 2026-12-14 — Smoke I/H: hurt-sound check counts frames, so it no longer flakes at 21 ms (`tools`, #337)
 The headless test client draws a frame every ~6.9 ms and the old check started ~2 frames early (6 px slack, tick-based start), so a healthy result read ~14 ms next to the 20 ms limit and sometimes 21. It now counts frames from the first frame the bullet as drawn touched our hitbox as drawn to the hurt sound, and requires p50 = 0 (same frame); a sound one frame late fails.
 - **Verified:** check.ps1 -Fast; smoke I 5 runs (all p50 0, p95 0 frames); a temporary one-frame sound delay made I fail with p50 1 frame; check.ps1 -Changed
