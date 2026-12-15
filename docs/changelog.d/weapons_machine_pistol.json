@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#349",
+  "title": "New gun: Machine Pistol (fast-firing sidearm)",
+  "area": "weapons",
+  "summary": "Adds the Machine Pistol, a 150-credit secondary that swaps with the pistol: 9 Kinetic damage, 10 shots/s (about 90 damage per second, between the Pistol and the Revolver), 20 rounds, 1.2 s reload, wide spread. Tagged sidearm and automatic for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched pistol sound and a shop catalog entry.",
+  "verified": "check.ps1 -Changed"
+}
