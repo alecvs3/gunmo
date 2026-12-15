@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://shared/feedback/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/pixabay_sounds/rifle_1.wav" id="2_rifle_1"]
+[ext_resource type="AudioStream" path="res://assets/pixabay_sounds/rifle_2.wav" id="3_rifle_2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shot"]
+random_pitch = 1.06
+streams_count = 2
+stream_0/stream = ExtResource("2_rifle_1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("3_rifle_2")
+stream_1/weight = 1.0
+
+[resource]
+script = ExtResource("1_cue")
+stream = SubResource("AudioStreamRandomizer_shot")
+volume_db = -20.0
+pitch_scale = 1.15
+max_at_once = 3
