@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#351",
+  "title": "New gun: Assault Rifle (top-tier automatic)",
+  "area": "weapons",
+  "summary": "Adds the Assault Rifle, a 425-credit primary: 20 Kinetic damage at 8 shots/s (160 damage per second, between the Rifle and the Rocket Launcher on the price ladder), 30 rounds, 1.8 s reload, moderate spread and medium range. Tagged automatic and rifle for Path bonuses. Data only: a WeaponData file, a held model, a higher-pitched rifle sound and a shop catalog entry.",
+  "verified": "check.ps1 -Changed"
+}

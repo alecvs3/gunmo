@@ -191,6 +191,41 @@ func test_guns_draw_their_own_model_and_bullet() -> void:
 		assert_eq(weapon.projectile, expected[display_name], display_name + " bullet look")
 
 
+## The sidearm that sprays: the pistol's damage per second from many small shots, with a
+## bigger magazine, wider spread and a modest price below the Revolver (#349).
+func test_machine_pistol_is_a_fast_light_sidearm() -> void:
+	var machine: WeaponData = _named("Machine Pistol")
+	var pistol: WeaponData = _named("Pistol")
+	var revolver: WeaponData = _named("Revolver")
+	assert_not_null(machine)
+	assert_eq(machine.slot, pistol.slot, "swaps with the pistol")
+	assert_gt(machine.price, pistol.price, "costs credits")
+	assert_lt(machine.price, revolver.price, "cheaper than the revolver")
+	assert_gte(machine.fire_rate, pistol.fire_rate * 2, "fires at least twice as fast")
+	assert_lt(machine.damage, pistol.damage, "each shot is weaker")
+	assert_gt(machine.magazine_size, pistol.magazine_size, "bigger magazine")
+	assert_gt(machine.spread, pistol.spread, "less accurate")
+	assert_eq(machine.pierce, 0, "stops at the first enemy")
+
+
+## The automatic for medium range: an SMG's fire rate and magazine with more reach, accuracy
+## and damage per shot; the most damage per second of any bullet gun, so it costs more (#351).
+func test_assault_rifle_is_a_long_range_automatic() -> void:
+	var assault: WeaponData = _named("Assault Rifle")
+	var smg: WeaponData = _named("SMG")
+	var rifle: WeaponData = _named("Rifle")
+	assert_not_null(assault)
+	assert_gt(assault.price, rifle.price, "a top-tier gun")
+	assert_gte(assault.magazine_size, smg.magazine_size * 0.75, "a big magazine")
+	assert_gt(assault.fire_rate, rifle.fire_rate * 2, "automatic")
+	assert_lt(assault.spread, smg.spread, "more accurate than the SMG")
+	var assault_range: float = assault.bullet_speed * assault.bullet_lifetime
+	assert_gt(assault_range, smg.bullet_speed * smg.bullet_lifetime, "reaches further")
+	var rifle_range: float = rifle.bullet_speed * rifle.bullet_lifetime
+	assert_lt(assault_range, rifle_range, "the Rifle still outranges it")
+	assert_eq(assault.pierce, 0, "stops at the first enemy, unlike the Rifle")
+
+
 ## Sustained fire for big waves: the largest magazine and a high damage per second, paid for
 ## with the slowest reload of any gun and a wide spread (#353).
 func test_lmg_trades_reload_for_a_huge_magazine() -> void:

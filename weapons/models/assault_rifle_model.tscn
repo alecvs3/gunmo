@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[node name="AssaultRifleModel" type="Node2D"]
+
+[node name="Stock" type="Polygon2D" parent="."]
+color = Color(0.14, 0.15, 0.13, 1)
+polygon = PackedVector2Array(-42, -3, -30, -2.5, -30, 2.5, -42, 3.5)
+
+[node name="Magazine" type="Polygon2D" parent="."]
+color = Color(0.13, 0.13, 0.12, 1)
+polygon = PackedVector2Array(-22, 3, -16, 3, -13, 12, -18, 13)
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.3, 0.33, 0.25, 1)
+polygon = PackedVector2Array(-30, -3, -10, -3, -10, 3, -30, 3)
+
+[node name="Shine" type="Polygon2D" parent="."]
+color = Color(0.42, 0.46, 0.36, 1)
+polygon = PackedVector2Array(-30, -3, -10, -3, -10, -1.5, -30, -1.5)
+
+[node name="Sight" type="Polygon2D" parent="."]
+color = Color(0.12, 0.12, 0.13, 1)
+polygon = PackedVector2Array(-26, -2, -20, -2, -20, 1, -26, 1)
+
+[node name="Handguard" type="Polygon2D" parent="."]
+color = Color(0.165, 0.17, 0.18, 1)
+polygon = PackedVector2Array(-10, -2.6, -3, -2.6, -3, 2.6, -10, 2.6)
+
+[node name="Muzzle" type="Polygon2D" parent="."]
+color = Color(0.12, 0.12, 0.13, 1)
+polygon = PackedVector2Array(-3, -2.2, 0, -2.2, 0, 2.2, -3, 2.2)
