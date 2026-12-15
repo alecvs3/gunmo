@@ -224,3 +224,22 @@ func test_assault_rifle_is_a_long_range_automatic() -> void:
 	var rifle_range: float = rifle.bullet_speed * rifle.bullet_lifetime
 	assert_lt(assault_range, rifle_range, "the Rifle still outranges it")
 	assert_eq(assault.pierce, 0, "stops at the first enemy, unlike the Rifle")
+
+
+## Sustained fire for big waves: the largest magazine and a high damage per second, paid for
+## with the slowest reload of any gun and a wide spread (#353).
+func test_lmg_trades_reload_for_a_huge_magazine() -> void:
+	var lmg: WeaponData = _named("LMG")
+	var smg: WeaponData = _named("SMG")
+	var rocket: WeaponData = _named("Rocket Launcher")
+	assert_not_null(lmg)
+	assert_gt(lmg.price, rocket.price, "a top-tier gun")
+	for weapon in catalog.weapons:
+		if weapon == lmg or weapon.consumable:
+			continue
+		var other: String = weapon.display_name
+		assert_gt(lmg.magazine_size, weapon.magazine_size, "bigger magazine than " + other)
+		assert_gt(lmg.reload_time, weapon.reload_time, "slower reload than " + other)
+	assert_gt(lmg.magazine_size / lmg.fire_rate, 6.0, "over six seconds of fire per magazine")
+	assert_gt(lmg.spread, 5.0, "sprays")
+	assert_lt(lmg.spread, smg.spread, "but less than the SMG")
