@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_data.gd" id="1_wdata"]
+[ext_resource type="PackedScene" path="res://weapons/models/lmg_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://shared/feedback/data/guns/lmg_shot.tres" id="90_sound"]
+
+[resource]
+script = ExtResource("1_wdata")
+display_name = "LMG"
+tags = Array[StringName]([&"automatic"])
+pose = 1
+price = 500
+pellets = 1
+pierce = 0
+damage = 19
+fire_rate = 10.0
+bullet_speed = 1100.0
+bullet_lifetime = 0.75
+spread = 7.0
+magazine_size = 80
+reload_time = 3.2
+bullet_radius = 3.5
+knockback = 60.0
+damage_per_level = 3
+fire_rate_per_level = 1.0
+magazine_per_level = 12
+reload_per_level = 0.3
+knockback_per_level = 12.0
+projectile = 3
+held_model = ExtResource("2_model")
+fire_sound = ExtResource("90_sound")

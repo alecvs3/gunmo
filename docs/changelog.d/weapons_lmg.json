@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "pr": "#353",
+  "title": "New gun: LMG (huge magazine, slow reload)",
+  "area": "weapons",
+  "summary": "Adds the LMG, a 500-credit primary: 19 Kinetic damage at 10 shots/s (190 damage per second, the top of the price ladder so far), 80 rounds, but the slowest reload of any gun (3.2 s) and a wide spread. Data only: a WeaponData file, a held model, a deeper rifle sound and a shop catalog entry.",
+  "verified": "check.ps1 -Changed"
+}
